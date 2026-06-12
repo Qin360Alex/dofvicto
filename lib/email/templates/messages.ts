@@ -1,0 +1,376 @@
+import { getAppUrl } from '@/lib/email/config'
+import { escapeHtml, nl2br } from '@/lib/email/escape'
+import {
+  detailRow,
+  detailsTable,
+  lineItemsTable,
+  renderEmailLayout,
+} from '@/lib/email/templates/layout'
+import { LEAD_STATUS_LABELS, type LeadStatus } from '@/lib/lead-types'
+import { ORDER_STATUS_LABELS, type OrderStatus } from '@/lib/order-types'
+import { ROLE_LABELS, type Role } from '@/lib/roles'
+
+export type LineItemEmail = {
+  description: string
+  quantity: string
+  unit: string
+  unitPrice: string
+  lineTotal: string
+}
+
+function formatKes(amount: string | number): string {
+  const n = typeof amount === 'string' ? parseFloat(amount) : amount
+  return `KES ${n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+export function newLeadStaffEmail(payload: {
+  leadId: number
+  name: string
+  phone: string
+  email?: string
+  productInterest?: string
+  message?: string
+}) {
+  const rows = [
+    detailRow('Name', escapeHtml(payload.name)),
+    detailRow('Phone', escapeHtml(payload.phone)),
+    ...(payload.email ? [detailRow('Email', escapeHtml(payload.email))] : []),
+    ...(payload.productInterest
+      ? [detailRow('Produce', escapeHtml(payload.productInterest))]
+      : []),
+    ...(payload.message ? [detailRow('Message', nl2br(payload.message))] : []),
+    detailRow('Lead ID', `#${payload.leadId}`),
+  ].join('')
+
+  const html = renderEmailLayout({
+    preheader: `New inquiry from ${payload.name}`,
+    title: 'New quotation request',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        A new lead has arrived on the website. Follow up promptly to keep the conversation warm.
+      </p>
+      ${detailsTable(rows)}`,
+    cta: {
+      label: 'Open in pipeline',
+      href: `${getAppUrl()}/dashboard/leads/${payload.leadId}`,
+    },
+    footerNote: 'Internal notification for the sales team.',
+  })
+
+  return {
+    subject: `New lead: ${payload.name} — ${payload.productInterest || 'General inquiry'}`,
+    html,
+    text: `New lead #${payload.leadId}\nName: ${payload.name}\nPhone: ${payload.phone}`,
+  }
+}
+
+export function quoteConfirmationCustomerEmail(payload: {
+  name: string
+  productInterest?: string
+  message?: string
+}) {
+  const rows = [
+    ...(payload.productInterest
+      ? [detailRow('Produce interest', escapeHtml(payload.productInterest))]
+      : []),
+    ...(payload.message ? [detailRow('Your message', nl2br(payload.message))] : []),
+  ].join('')
+
+  const html = renderEmailLayout({
+    preheader: 'We received your request — our team will be in touch shortly.',
+    title: `Thanks, ${escapeHtml(payload.name.split(' ')[0])}!`,
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        We've received your quotation request at <strong>DOFVICTO</strong>. A member of our sales team will review your needs and contact you shortly with pricing and availability.
+      </p>
+      ${rows ? detailsTable(rows) : ''}
+      <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#3d5248;">
+        Need something urgently? Call us or message on WhatsApp — we're happy to help with wholesale, retail, and export orders.
+      </p>`,
+    footerNote: 'This confirms we received your request. It is not a formal quotation.',
+  })
+
+  return {
+    subject: 'We received your quotation request — DOFVICTO',
+    html,
+    text: `Hi ${payload.name}, we received your quotation request. Our team will be in touch soon.`,
+  }
+}
+
+export function leadAssignedStaffEmail(payload: {
+  assigneeName: string
+  leadId: number
+  leadName: string
+  phone: string
+  productInterest?: string
+}) {
+  const html = renderEmailLayout({
+    preheader: `Lead assigned: ${payload.leadName}`,
+    title: 'Lead assigned to you',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Hi ${escapeHtml(payload.assigneeName.split(' ')[0])}, a lead has been assigned to you for follow-up.
+      </p>
+      ${detailsTable(
+        [
+          detailRow('Contact', escapeHtml(payload.leadName)),
+          detailRow('Phone', escapeHtml(payload.phone)),
+          ...(payload.productInterest
+            ? [detailRow('Interest', escapeHtml(payload.productInterest))]
+            : []),
+        ].join(''),
+      )}`,
+    cta: {
+      label: 'View lead',
+      href: `${getAppUrl()}/dashboard/leads/${payload.leadId}`,
+    },
+    footerNote: 'Staff notification — DOFVICTO sales pipeline.',
+  })
+
+  return {
+    subject: `Lead assigned: ${payload.leadName}`,
+    html,
+    text: `Lead ${payload.leadName} assigned to you. Phone: ${payload.phone}`,
+  }
+}
+
+export function leadStatusCustomerEmail(payload: {
+  name: string
+  status: LeadStatus
+  productInterest?: string
+  notes?: string
+}) {
+  const statusLabel = LEAD_STATUS_LABELS[payload.status]
+  const intro =
+    payload.status === 'quoted'
+      ? 'Great news — we have prepared pricing for your request.'
+      : payload.status === 'won'
+        ? 'Welcome aboard! We are delighted to confirm you as a DOFVICTO customer.'
+        : `Your inquiry status has been updated to: ${statusLabel}.`
+
+  const html = renderEmailLayout({
+    preheader: intro,
+    title: `Update on your inquiry`,
+    bodyHtml: `
+      <p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Hi ${escapeHtml(payload.name.split(' ')[0])},
+      </p>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        ${escapeHtml(intro)}
+      </p>
+      ${detailsTable(
+        [
+          detailRow('Status', escapeHtml(statusLabel)),
+          ...(payload.productInterest
+            ? [detailRow('Produce', escapeHtml(payload.productInterest))]
+            : []),
+          ...(payload.notes ? [detailRow('Note', nl2br(payload.notes))] : []),
+        ].join(''),
+      )}
+      <p style="margin:16px 0 0;font-size:14px;color:#3d5248;">
+        Questions? Reply to this email or reach us on WhatsApp anytime.
+      </p>`,
+  })
+
+  return {
+    subject: `Your DOFVICTO inquiry — ${statusLabel}`,
+    html,
+    text: `Hi ${payload.name}, ${intro}`,
+  }
+}
+
+export function staffWelcomeEmail(payload: {
+  name: string
+  email: string
+  role: Role
+  loginUrl?: string
+}) {
+  const login = payload.loginUrl ?? `${getAppUrl()}/login`
+  const html = renderEmailLayout({
+    preheader: 'Your DOFVICTO staff portal account is ready.',
+    title: 'Welcome to the team',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Hi ${escapeHtml(payload.name.split(' ')[0])}, your staff account for the DOFVICTO operations portal has been created.
+      </p>
+      ${detailsTable(
+        [
+          detailRow('Email', escapeHtml(payload.email)),
+          detailRow('Role', escapeHtml(ROLE_LABELS[payload.role])),
+        ].join(''),
+      )}
+      <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#3d5248;">
+        Sign in with the password provided by your administrator. Change it after your first login if your organisation requires it.
+      </p>`,
+    cta: { label: 'Sign in to portal', href: login },
+    footerNote: 'Confidential — for authorised staff only.',
+  })
+
+  return {
+    subject: 'Your DOFVICTO staff portal account',
+    html,
+    text: `Welcome ${payload.name}. Sign in at ${login} as ${ROLE_LABELS[payload.role]}.`,
+  }
+}
+
+export function quotationCustomerEmail(payload: {
+  customerName: string
+  quoteNumber: string
+  validUntil?: string
+  items: LineItemEmail[]
+  subtotal: string
+  total: string
+  notes?: string
+}) {
+  const itemRows = payload.items.map((item) => ({
+    cols: [item.description, `${item.quantity} ${item.unit}`, item.unitPrice, item.lineTotal] as [
+      string,
+      string,
+      string,
+      string,
+    ],
+  }))
+
+  const html = renderEmailLayout({
+    preheader: `Quotation ${payload.quoteNumber} from DOFVICTO`,
+    title: `Quotation ${escapeHtml(payload.quoteNumber)}`,
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Dear ${escapeHtml(payload.customerName)}, please find your quotation below. Prices are in Kenyan Shillings (KES).
+      </p>
+      ${payload.validUntil ? `<p style="margin:0 0 12px;font-size:13px;color:#5c6b63;">Valid until: <strong>${escapeHtml(payload.validUntil)}</strong></p>` : ''}
+      ${lineItemsTable(['Item', 'Qty', 'Unit price', 'Total'], itemRows, 'Total', formatKes(payload.total))}
+      ${payload.notes ? `<p style="margin:12px 0 0;font-size:13px;color:#5c6b63;"><strong>Notes:</strong> ${nl2br(payload.notes)}</p>` : ''}
+      <p style="margin:16px 0 0;font-size:14px;color:#3d5248;">To accept or discuss this quote, reply to this email or contact our sales team.</p>`,
+    cta: { label: 'View our produce', href: getAppUrl() },
+  })
+
+  return {
+    subject: `Quotation ${payload.quoteNumber} — DOFVICTO Fresh Produce`,
+    html,
+    text: `Quotation ${payload.quoteNumber} for ${payload.customerName}. Total: ${formatKes(payload.total)}`,
+  }
+}
+
+export function orderStatusCustomerEmail(payload: {
+  customerName: string
+  orderNumber: string
+  status: OrderStatus
+  items?: LineItemEmail[]
+  total?: string
+}) {
+  const statusLabel = ORDER_STATUS_LABELS[payload.status]
+  const html = renderEmailLayout({
+    preheader: `Order ${payload.orderNumber} — ${statusLabel}`,
+    title: `Order ${escapeHtml(payload.orderNumber)}`,
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Hi ${escapeHtml(payload.customerName.split(' ')[0])}, your order status is now <strong>${escapeHtml(statusLabel)}</strong>.
+      </p>
+      ${
+        payload.items && payload.items.length > 0 && payload.total
+          ? lineItemsTable(
+              ['Item', 'Qty', 'Unit price', 'Total'],
+              payload.items.map((item) => ({
+                cols: [
+                  item.description,
+                  `${item.quantity} ${item.unit}`,
+                  item.unitPrice,
+                  item.lineTotal,
+                ] as [string, string, string, string],
+              })),
+              'Total',
+              formatKes(payload.total),
+            )
+          : ''
+      }
+      <p style="margin:16px 0 0;font-size:14px;color:#3d5248;">Thank you for choosing DOFVICTO fresh produce.</p>`,
+    cta: { label: 'My orders', href: `${getAppUrl()}/portal/orders` },
+  })
+
+  return {
+    subject: `Order ${payload.orderNumber} — ${statusLabel}`,
+    html,
+    text: `Order ${payload.orderNumber} is now ${statusLabel}.`,
+  }
+}
+
+export function invoiceCustomerEmail(payload: {
+  customerName: string
+  invoiceNumber: string
+  orderNumber: string
+  items: LineItemEmail[]
+  total: string
+  dueDate?: string
+  amountPaid?: string
+}) {
+  const balance =
+    payload.amountPaid != null
+      ? parseFloat(payload.total) - parseFloat(payload.amountPaid)
+      : parseFloat(payload.total)
+
+  const html = renderEmailLayout({
+    preheader: `Invoice ${payload.invoiceNumber}`,
+    title: `Invoice ${escapeHtml(payload.invoiceNumber)}`,
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Dear ${escapeHtml(payload.customerName)}, please find your invoice for order <strong>${escapeHtml(payload.orderNumber)}</strong>.
+      </p>
+      ${payload.dueDate ? `<p style="margin:0 0 12px;font-size:13px;color:#5c6b63;">Due date: <strong>${escapeHtml(payload.dueDate)}</strong></p>` : ''}
+      ${lineItemsTable(
+        ['Item', 'Qty', 'Unit price', 'Total'],
+        payload.items.map((item) => ({
+          cols: [item.description, `${item.quantity} ${item.unit}`, item.unitPrice, item.lineTotal] as [
+            string,
+            string,
+            string,
+            string,
+          ],
+        })),
+        'Amount due',
+        formatKes(balance),
+      )}
+      <p style="margin:16px 0 0;font-size:14px;color:#3d5248;">For payment instructions or queries, contact our accounts team.</p>`,
+    footerNote: 'Official invoice from DOFVICTO.',
+  })
+
+  return {
+    subject: `Invoice ${payload.invoiceNumber} — DOFVICTO`,
+    html,
+    text: `Invoice ${payload.invoiceNumber} for order ${payload.orderNumber}. Amount due: ${formatKes(balance)}`,
+  }
+}
+
+export function orderStaffNotificationEmail(payload: {
+  orderNumber: string
+  customerName: string
+  status: OrderStatus
+  total: string
+}) {
+  const html = renderEmailLayout({
+    preheader: `Order ${payload.orderNumber} updated`,
+    title: 'Order update',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Order <strong>${escapeHtml(payload.orderNumber)}</strong> for ${escapeHtml(payload.customerName)} is now <strong>${escapeHtml(ORDER_STATUS_LABELS[payload.status])}</strong>.
+      </p>
+      ${detailsTable(
+        [
+          detailRow('Customer', escapeHtml(payload.customerName)),
+          detailRow('Total', escapeHtml(formatKes(payload.total))),
+          detailRow('Status', escapeHtml(ORDER_STATUS_LABELS[payload.status])),
+        ].join(''),
+      )}`,
+    cta: {
+      label: 'View order',
+      href: `${getAppUrl()}/dashboard/orders`,
+    },
+    footerNote: 'Internal operations notification.',
+  })
+
+  return {
+    subject: `Order ${payload.orderNumber} — ${ORDER_STATUS_LABELS[payload.status]}`,
+    html,
+    text: `Order ${payload.orderNumber} (${payload.customerName}) — ${ORDER_STATUS_LABELS[payload.status]}`,
+  }
+}

@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono, Fraunces } from 'next/font/google'
+import { buildPageMetadata, getSiteUrl, siteSeo } from '@/lib/seo'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -14,11 +15,25 @@ const fraunces = Fraunces({
   weight: ['400', '500', '600', '700'],
 })
 
+const rootSeo = buildPageMetadata({
+  title: `${siteSeo.name} — Fresh Produce, Grown with Care`,
+  description: siteSeo.description,
+  path: '/',
+})
+
 export const metadata: Metadata = {
-  title: 'DOFVICTO Limited — Fresh Produce, Grown with Care',
-  description:
-    'DOFVICTO Limited supplies quality fruits and vegetables from Kenyan farms and trusted farmers to local and export markets. Retail and wholesale, with delivery available.',
-  generator: 'v0.app',
+  ...rootSeo,
+  metadataBase: new URL(getSiteUrl()),
+  applicationName: siteSeo.name,
+  keywords: [
+    'fresh produce Kenya',
+    'wholesale fruits vegetables',
+    'export produce Kenya',
+    'DOFVICTO',
+    'passion fruit supplier',
+    'strawberry supplier Kenya',
+    'hotel restaurant produce supply',
+  ],
   icons: {
     icon: [
       {
@@ -34,7 +49,8 @@ export const metadata: Metadata = {
         type: 'image/svg+xml',
       },
     ],
-    apple: '/apple-icon.png',
+    apple: '/brand/logo.png',
+    shortcut: '/brand/logo.png',
   },
 }
 

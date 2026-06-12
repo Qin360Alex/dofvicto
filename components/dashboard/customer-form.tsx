@@ -1,0 +1,154 @@
+'use client'
+
+import { useActionState, useEffect } from 'react'
+import Link from 'next/link'
+import { Loader2, ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  createCustomer,
+  updateCustomer,
+  type CustomerActionState,
+} from '@/app/actions/customers'
+import {
+  CUSTOMER_SEGMENTS,
+  CUSTOMER_SEGMENT_LABELS,
+  type CustomerRow,
+} from '@/lib/customer-types'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+const initial: CustomerActionState = { success: false, message: '' }
+
+type CustomerFormProps = {
+  mode: 'create' | 'edit'
+  customerId?: number
+  initial?: Partial<CustomerRow>
+}
+
+export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
+  const action =
+    mode === 'create' ? createCustomer : updateCustomer.bind(null, customerId!)
+
+  const [state, formAction, pending] = useActionState(action, initial)
+
+  useEffect(() => {
+    if (!state.message || mode === 'create') return
+    if (state.success) toast.success(state.message)
+    else toast.error(state.message)
+  }, [state, mode])
+
+  return (
+    <Card>
+      <CardHeader>
+        <Button
+          nativeButton={false}
+          render={<Link href="/dashboard/customers" />}
+          variant="ghost"
+          size="sm"
+          className="-ml-2 mb-2 w-fit text-muted-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to customers
+        </Button>
+        <CardTitle>{mode === 'create' ? 'New customer' : 'Edit customer'}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="name">Contact name *</Label>
+            <Input
+              id="name"
+              name="name"
+              required
+              defaultValue={initial?.name ?? ''}
+              disabled={pending}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="businessName">Business name</Label>
+            <Input
+              id="businessName"
+              name="businessName"
+              defaultValue={initial?.businessName ?? ''}
+              disabled={pending}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="phone">Phone *</Label>
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              required
+              defaultValue={initial?.phone ?? ''}
+              disabled={pending}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              defaultValue={initial?.email ?? ''}
+              disabled={pending}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="location">Location</Label>
+            <Input
+              id="location"
+              name="location"
+              placeholder="Nairobi, Westlands…"
+              defaultValue={initial?.location ?? ''}
+              disabled={pending}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="segment">Segment</Label>
+            <select
+              id="segment"
+              name="segment"
+              defaultValue={initial?.segment ?? 'retail'}
+              disabled={pending}
+              className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+            >
+              {CUSTOMER_SEGMENTS.map((s) => (
+                <option key={s} value={s}>
+                  {CUSTOMER_SEGMENT_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="notes">Notes</Label>
+            <Textarea
+              id="notes"
+              name="notes"
+              rows={3}
+              defaultValue={initial?.notes ?? ''}
+              disabled={pending}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={pending}>
+              {pending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Saving…
+                </>
+              ) : mode === 'create' ? (
+                'Create customer'
+              ) : (
+                'Save changes'
+              )}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}

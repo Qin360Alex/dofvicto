@@ -1,35 +1,42 @@
-import { cn } from "@/lib/utils"
+'use client'
 
-export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import { cn } from '@/lib/utils'
+
+const FALLBACK_LOGO = '/brand/logo.png'
+
+type LogoProps = {
+  className?: string
+  inverted?: boolean
+  logoUrl?: string
+  priority?: boolean
+}
+
+export function Logo({ className, inverted = false, logoUrl, priority }: LogoProps) {
+  const [src, setSrc] = useState(logoUrl || FALLBACK_LOGO)
+
+  useEffect(() => {
+    setSrc(logoUrl || FALLBACK_LOGO)
+  }, [logoUrl])
+
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
-      <span
+    <div className={cn('flex items-center', className)}>
+      <Image
+        src={src}
+        alt="DOFVICTO Limited"
+        width={200}
+        height={56}
+        priority={priority}
+        onError={() => {
+          if (src !== FALLBACK_LOGO) setSrc(FALLBACK_LOGO)
+        }}
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-md font-heading text-lg font-bold tracking-tight",
-          inverted ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
+          'h-11 w-auto max-w-[200px] object-contain object-left',
+          inverted && 'brightness-0 invert',
         )}
-        aria-hidden="true"
-      >
-        DV
-      </span>
-      <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "font-heading text-lg font-semibold tracking-tight",
-            inverted ? "text-primary-foreground" : "text-primary",
-          )}
-        >
-          DOFVICTO
-        </span>
-        <span
-          className={cn(
-            "text-[0.6rem] font-medium uppercase tracking-[0.35em]",
-            inverted ? "text-primary-foreground/70" : "text-muted-foreground",
-          )}
-        >
-          Limited
-        </span>
-      </span>
+        unoptimized={src.startsWith('http')}
+      />
     </div>
   )
 }

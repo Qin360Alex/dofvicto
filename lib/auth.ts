@@ -1,50 +1,61 @@
 import { betterAuth } from 'better-auth'
+
+import { nextCookies } from 'better-auth/next-js'
+
 import { pool } from '@/lib/db'
 
+import { getAuthBaseUrl, getTrustedOrigins } from '@/lib/auth-config'
+
+
+
 export const auth = betterAuth({
+
   database: pool,
-  baseURL:
-    process.env.BETTER_AUTH_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : process.env.V0_RUNTIME_URL),
+
+  secret: process.env.BETTER_AUTH_SECRET,
+
+  plugins: [nextCookies()],
+
+  baseURL: getAuthBaseUrl(),
+
   emailAndPassword: {
+
     enabled: true,
+
     autoSignIn: true,
+
   },
+
   user: {
+
     additionalFields: {
+
       role: {
+
         type: 'string',
+
         required: false,
+
         defaultValue: 'customer',
-        input: false, // role is never set by the client at sign-up
+
+        input: false,
+
       },
+
     },
+
   },
-  trustedOrigins: [
-    ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
-    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-    ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
-      : []),
-  ],
+
+  trustedOrigins: getTrustedOrigins(),
+
   session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 days
-    updateAge: 60 * 60 * 24, // 1 day
+
+    expiresIn: 60 * 60 * 24 * 7,
+
+    updateAge: 60 * 60 * 24,
+
   },
-  ...(process.env.NODE_ENV === 'development'
-    ? {
-        advanced: {
-          // In dev (v0 preview iframe), force cross-site cookies so the
-          // session cookie is stored by the browser.
-          defaultCookieAttributes: {
-            sameSite: 'none' as const,
-            secure: true,
-          },
-        },
-      }
-    : {}),
+
 })
+
+

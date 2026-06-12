@@ -84,9 +84,15 @@ export const products = pgTable('products', {
   // grade/variety, e.g. "Export Grade A"
   grade: text('grade'),
   unit: text('unit').notNull().default('kg'), // kg, crate, punnet, piece
+  // unitPrice = retail; wholesalePrice for bulk buyers
   unitPrice: numeric('unitPrice', { precision: 10, scale: 2 })
     .notNull()
     .default('0'),
+  wholesalePrice: numeric('wholesalePrice', { precision: 10, scale: 2 })
+    .notNull()
+    .default('0'),
+  featured: boolean('featured').notNull().default(false),
+  sortOrder: integer('sortOrder').notNull().default(0),
   // current stock is derived from the movement ledger, cached here for speed
   stockQty: numeric('stockQty', { precision: 12, scale: 2 })
     .notNull()
@@ -113,4 +119,183 @@ export const inventoryMovements = pgTable('inventory_movements', {
   recordedBy: text('recordedBy').notNull(),
   expiryDate: timestamp('expiryDate'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+// --- CRM -------------------------------------------------------------------
+
+export const leads = pgTable('leads', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  productInterest: text('productInterest'),
+  message: text('message'),
+  // website | whatsapp | referral | trade_fair | other
+  source: text('source').notNull().default('website'),
+  // new | interested | quoted | negotiating | won | lost
+  status: text('status').notNull().default('new'),
+  assignedTo: text('assignedTo').references(() => user.id, { onDelete: 'set null' }),
+  notes: text('notes'),
+  customerId: integer('customerId'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const customers = pgTable('customers', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  businessName: text('businessName'),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  location: text('location'),
+  // retail | wholesale | hotel | restaurant | supermarket | export
+  segment: text('segment').notNull().default('retail'),
+  notes: text('notes'),
+  leadId: integer('leadId'),
+  userId: text('userId').references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+// --- Sales -----------------------------------------------------------------
+
+export const quotations = pgTable('quotations', {
+  id: serial('id').primaryKey(),
+  quoteNumber: text('quoteNumber').notNull().unique(),
+  customerId: integer('customerId').notNull(),
+  leadId: integer('leadId'),
+  // draft | sent | accepted | rejected | expired
+  status: text('status').notNull().default('draft'),
+  subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
+  total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
+  notes: text('notes'),
+  validUntil: timestamp('validUntil'),
+  createdBy: text('createdBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const quotationItems = pgTable('quotation_items', {
+  id: serial('id').primaryKey(),
+  quotationId: integer('quotationId').notNull(),
+  productId: integer('productId'),
+  description: text('description').notNull(),
+  quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
+  unit: text('unit').notNull().default('kg'),
+  unitPrice: numeric('unitPrice', { precision: 10, scale: 2 }).notNull(),
+  lineTotal: numeric('lineTotal', { precision: 12, scale: 2 }).notNull(),
+})
+
+export const orders = pgTable('orders', {
+  id: serial('id').primaryKey(),
+  orderNumber: text('orderNumber').notNull().unique(),
+  customerId: integer('customerId').notNull(),
+  quotationId: integer('quotationId'),
+  // draft | confirmed | packed | dispatched | delivered | completed | cancelled
+  status: text('status').notNull().default('draft'),
+  subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
+  total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
+  notes: text('notes'),
+  deliveryAddress: text('deliveryAddress'),
+  createdBy: text('createdBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const orderItems = pgTable('order_items', {
+  id: serial('id').primaryKey(),
+  orderId: integer('orderId').notNull(),
+  productId: integer('productId'),
+  description: text('description').notNull(),
+  quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
+  unit: text('unit').notNull().default('kg'),
+  unitPrice: numeric('unitPrice', { precision: 10, scale: 2 }).notNull(),
+  lineTotal: numeric('lineTotal', { precision: 12, scale: 2 }).notNull(),
+})
+
+export const invoices = pgTable('invoices', {
+  id: serial('id').primaryKey(),
+  invoiceNumber: text('invoiceNumber').notNull().unique(),
+  orderId: integer('orderId').notNull(),
+  customerId: integer('customerId').notNull(),
+  // draft | sent | paid | overdue | cancelled
+  status: text('status').notNull().default('draft'),
+  subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
+  total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
+  amountPaid: numeric('amountPaid', { precision: 12, scale: 2 }).notNull().default('0'),
+  dueDate: timestamp('dueDate'),
+  notes: text('notes'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const invoiceItems = pgTable('invoice_items', {
+  id: serial('id').primaryKey(),
+  invoiceId: integer('invoiceId').notNull(),
+  description: text('description').notNull(),
+  quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
+  unit: text('unit').notNull().default('kg'),
+  unitPrice: numeric('unitPrice', { precision: 10, scale: 2 }).notNull(),
+  lineTotal: numeric('lineTotal', { precision: 12, scale: 2 }).notNull(),
+})
+
+// --- Procurement -----------------------------------------------------------
+
+export const suppliers = pgTable('suppliers', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  farmName: text('farmName'),
+  location: text('location'),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  productsSupplied: text('productsSupplied'),
+  rating: numeric('rating', { precision: 3, scale: 1 }),
+  notes: text('notes'),
+  isActive: boolean('isActive').notNull().default(true),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const purchaseOrders = pgTable('purchase_orders', {
+  id: serial('id').primaryKey(),
+  poNumber: text('poNumber').notNull().unique(),
+  supplierId: integer('supplierId').notNull(),
+  // draft | approved | sent | received | cancelled
+  status: text('status').notNull().default('draft'),
+  subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
+  total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
+  notes: text('notes'),
+  expectedDate: timestamp('expectedDate'),
+  receivedAt: timestamp('receivedAt'),
+  createdBy: text('createdBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+/** Public website & brand media — editable by super_admin in /dashboard/website */
+export const marketingMediaSlots = pgTable('marketing_media_slots', {
+  slot: text('slot').primaryKey(),
+  label: text('label').notNull(),
+  description: text('description'),
+  usageHint: text('usageHint'),
+  mediaType: text('mediaType').notNull().default('image'),
+  url: text('url').notNull(),
+  cloudinaryPublicId: text('cloudinaryPublicId'),
+  alt: text('alt'),
+  sortOrder: integer('sortOrder').notNull().default(0),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const purchaseOrderItems = pgTable('purchase_order_items', {
+  id: serial('id').primaryKey(),
+  purchaseOrderId: integer('purchaseOrderId').notNull(),
+  productId: integer('productId'),
+  description: text('description').notNull(),
+  quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
+  unit: text('unit').notNull().default('kg'),
+  unitCost: numeric('unitCost', { precision: 10, scale: 2 }).notNull(),
+  lineTotal: numeric('lineTotal', { precision: 12, scale: 2 }).notNull(),
+  quantityReceived: numeric('quantityReceived', { precision: 12, scale: 2 })
+    .notNull()
+    .default('0'),
 })

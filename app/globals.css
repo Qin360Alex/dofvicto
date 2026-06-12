@@ -129,3 +129,31 @@
     @apply font-sans;
   }
 }
+
+@layer utilities {
+  @keyframes ken-burns-slow {
+    from {
+      transform: scale(1) translate(0, 0);
+    }
+    to {
+      transform: scale(1.1) translate(-2%, -1%);
+    }
+  }
+
+  @keyframes ken-burns-alt {
+    from {
+      transform: scale(1.05) translate(0, 0);
+    }
+    to {
+      transform: scale(1.12) translate(1%, -2%);
+    }
+  }
+
+  .animate-ken-burns-slow {
+    animation: ken-burns-slow 20s ease-in-out infinite alternate;
+  }
+
+  .animate-ken-burns-alt {
+    animation: ken-burns-alt 14s ease-in-out infinite alternate;
+  }
+}

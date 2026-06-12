@@ -1,33 +1,39 @@
-# fresh-produce-system
+# DOFVICTO Fresh Produce System
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+Next.js application for DOFVICTO Limited — public marketing site, customer portal, and staff operations dashboard.
 
-## Built with v0
+## Stack
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+- **Next.js 16** (App Router)
+- **Neon Postgres** + Drizzle ORM
+- **Better Auth** (staff + customer roles)
+- **Cloudinary** (product and brand media)
+- **Tailwind CSS 4** + shadcn/ui
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_9i5WJ1TwJtW2MBz8GQlwpZTHdoLh)
-
-## Getting Started
-
-First, run the development server:
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # fill in DATABASE_URL, auth secret, Cloudinary, email
+pnpm db:push
+pnpm db:seed
+pnpm db:seed-admin
+pnpm db:seed-marketing       # optional: upload visuals/ to Cloudinary + DB
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key routes
 
-## Learn More
+| Area | Path |
+|------|------|
+| Public site | `/`, `/produce`, `/about`, `/contact` |
+| Customer portal | `/portal` (login required) |
+| Staff dashboard | `/dashboard` |
+| Brand media admin | `/dashboard/website` (super admin) |
 
-To learn more, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+- `pnpm build` — production build
+- `pnpm db:seed-marketing` — sync `visuals/` assets to Cloudinary and `marketing_media_slots`

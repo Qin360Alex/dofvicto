@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { useFormStatus } from "react-dom"
 import { MessageCircle, Send } from "lucide-react"
 import { toast } from "sonner"
@@ -9,7 +10,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { submitQuote, type QuoteState } from "@/app/actions/quote"
-import { allProduce, contact } from "@/lib/produce"
+import { contact } from "@/lib/produce"
+
+type ProductOption = { id: number; name: string; slug: string }
 
 const initialState: QuoteState = { success: false, message: "" }
 
@@ -23,24 +26,101 @@ function SubmitButton() {
   )
 }
 
-export function QuoteSection() {
+export function QuoteSection({
+  products,
+  defaultProduct = '',
+  embedded = false,
+}: {
+  products: ProductOption[]
+  defaultProduct?: string
+  embedded?: boolean
+}) {
+  const router = useRouter()
   const [state, formAction] = useActionState(submitQuote, initialState)
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
-    if (state.message) {
-      if (state.success) {
-        toast.success(state.message)
-        formRef.current?.reset()
-      } else {
-        toast.error(state.message)
+    if (!state.message) return
+
+    if (state.success) {
+      if (state.redirectTo) {
+        router.push(state.redirectTo)
+        return
       }
+      toast.success(state.message)
+      formRef.current?.reset()
+    } else {
+      toast.error(state.message)
     }
-  }, [state])
+  }, [state, router])
 
   const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(
     "Hello DOFVICTO, I would like to request a quote for fresh produce.",
   )}`
+
+  const matchedProduct =
+    defaultProduct &&
+    (products.find((p) => p.name.toLowerCase() === defaultProduct.toLowerCase())?.name ??
+      defaultProduct)
+
+  const form = (
+          <form ref={formRef} action={formAction} className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <div className="grid gap-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Full name *</Label>
+                  <Input id="name" name="name" placeholder="Jane Wanjiru" required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="phone">Phone number *</Label>
+                  <Input id="phone" name="phone" type="tel" placeholder="+254 7..." required />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email (optional)</Label>
+                <Input id="email" name="email" type="email" placeholder="you@example.com" />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="product">Produce of interest</Label>
+                <select
+                  id="product"
+                  name="product"
+                  key={matchedProduct || 'empty'}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  defaultValue={matchedProduct || ''}
+                >
+                  <option value="" disabled>
+                    Select produce
+                  </option>
+                  {products.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                  <option value="Mixed / Other">Mixed / Other</option>
+                </select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="message">Details (volumes, destination, timing)</Label>
+                <Textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  placeholder="e.g. 200kg yellow passion fruit weekly for export to UAE"
+                />
+              </div>
+
+              <SubmitButton />
+            </div>
+          </form>
+  )
+
+  if (embedded) {
+    return form
+  }
 
   return (
     <section id="quote" className="scroll-mt-20 bg-secondary/40">
@@ -80,57 +160,7 @@ export function QuoteSection() {
             </div>
           </div>
 
-          <form ref={formRef} action={formAction} className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-            <div className="grid gap-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="name">Full name *</Label>
-                  <Input id="name" name="name" placeholder="Jane Wanjiru" required />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="phone">Phone number *</Label>
-                  <Input id="phone" name="phone" type="tel" placeholder="+254 7..." required />
-                </div>
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email (optional)</Label>
-                <Input id="email" name="email" type="email" placeholder="you@example.com" />
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="product">Produce of interest</Label>
-                <select
-                  id="product"
-                  name="product"
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  defaultValue=""
-                >
-                  <option value="" disabled>
-                    Select produce
-                  </option>
-                  {allProduce.map((item) => (
-                    <option key={item.slug} value={item.name}>
-                      {item.name}
-                    </option>
-                  ))}
-                  <option value="Mixed / Other">Mixed / Other</option>
-                </select>
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="message">Details (volumes, destination, timing)</Label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  placeholder="e.g. 200kg yellow passion fruit weekly for export to UAE"
-                />
-              </div>
-
-              <SubmitButton />
-            </div>
-          </form>
+          {form}
         </div>
       </div>
     </section>
