@@ -1,0 +1,138 @@
+"use client"
+
+import { useActionState, useEffect, useRef } from "react"
+import { useFormStatus } from "react-dom"
+import { MessageCircle, Send } from "lucide-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
+import { submitQuote, type QuoteState } from "@/app/actions/quote"
+import { allProduce, contact } from "@/lib/produce"
+
+const initialState: QuoteState = { success: false, message: "" }
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return (
+    <Button type="submit" size="lg" className="w-full" disabled={pending}>
+      <Send className="h-4 w-4" aria-hidden="true" />
+      {pending ? "Sending..." : "Send Request"}
+    </Button>
+  )
+}
+
+export function QuoteSection() {
+  const [state, formAction] = useActionState(submitQuote, initialState)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    if (state.message) {
+      if (state.success) {
+        toast.success(state.message)
+        formRef.current?.reset()
+      } else {
+        toast.error(state.message)
+      }
+    }
+  }, [state])
+
+  const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(
+    "Hello DOFVICTO, I would like to request a quote for fresh produce.",
+  )}`
+
+  return (
+    <section id="quote" className="scroll-mt-20 bg-secondary/40">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
+          <div className="space-y-6">
+            <span className="text-sm font-semibold uppercase tracking-wider text-accent">Get in touch</span>
+            <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl text-balance">
+              Request a quotation
+            </h2>
+            <p className="max-w-md leading-relaxed text-muted-foreground text-pretty">
+              Tell us what you need and your preferred volumes. We supply retail and wholesale, locally and for export,
+              with delivery available at a fee.
+            </p>
+
+            <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+              <p className="text-sm font-medium text-foreground">Prefer to chat instantly?</p>
+              <Button
+                nativeButton={false}
+                render={
+                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer" />
+                }
+                variant="outline"
+                className="w-full justify-center bg-transparent"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Message us on WhatsApp
+              </Button>
+              <div className="grid gap-1 pt-1 text-sm text-muted-foreground">
+                <a className="hover:text-primary" href={`tel:${contact.phonePrimary.replace(/\s/g, "")}`}>
+                  {contact.phonePrimary}
+                </a>
+                <a className="hover:text-primary" href={`tel:${contact.phoneSecondary.replace(/\s/g, "")}`}>
+                  {contact.phoneSecondary}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <form ref={formRef} action={formAction} className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <div className="grid gap-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Full name *</Label>
+                  <Input id="name" name="name" placeholder="Jane Wanjiru" required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="phone">Phone number *</Label>
+                  <Input id="phone" name="phone" type="tel" placeholder="+254 7..." required />
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email (optional)</Label>
+                <Input id="email" name="email" type="email" placeholder="you@example.com" />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="product">Produce of interest</Label>
+                <select
+                  id="product"
+                  name="product"
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    Select produce
+                  </option>
+                  {allProduce.map((item) => (
+                    <option key={item.slug} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                  <option value="Mixed / Other">Mixed / Other</option>
+                </select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="message">Details (volumes, destination, timing)</Label>
+                <Textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  placeholder="e.g. 200kg yellow passion fruit weekly for export to UAE"
+                />
+              </div>
+
+              <SubmitButton />
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  )
+}
