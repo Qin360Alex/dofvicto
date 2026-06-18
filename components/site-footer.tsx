@@ -17,12 +17,12 @@ const accountLinks = [
   { href: "/login", label: "Staff portal" },
 ]
 
-export function SiteFooter({ logoUrl }: { logoUrl?: string }) {
+export function SiteFooter({ logoUrl, logoCacheKey }: { logoUrl?: string; logoCacheKey?: string }) {
   return (
     <footer className="bg-sidebar text-sidebar-foreground">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4 lg:col-span-2">
-          <Logo inverted logoUrl={logoUrl} />
+          <Logo inverted logoUrl={logoUrl} logoCacheKey={logoCacheKey} />
           <p className="max-w-sm text-sm leading-relaxed text-sidebar-foreground/70">
             Quality fruits and vegetables from Kenyan farms and trusted growers — retail, wholesale and export. Fresh.
             Natural. Reliable.

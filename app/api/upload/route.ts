@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireRole } from '@/lib/rbac'
 import { isCloudinaryConfigured, uploadProductImage } from '@/lib/cloudinary'
+import { getProductUploadMaxBytes, productUploadMaxLabel } from '@/lib/upload-config'
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,9 +21,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 
-    const maxSize = 5 * 1024 * 1024
+    const maxSize = getProductUploadMaxBytes()
     if (file.size > maxSize) {
-      return NextResponse.json({ error: 'File must be under 5 MB' }, { status: 400 })
+      return NextResponse.json({ error: `File must be under ${productUploadMaxLabel()}.` }, { status: 400 })
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())

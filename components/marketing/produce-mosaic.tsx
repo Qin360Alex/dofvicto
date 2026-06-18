@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { getProduceMosaicItems } from '@/lib/media'
+import { getProduceMosaicItems } from '@/lib/marketing-produce-visuals'
 import { MarketingImage } from '@/components/marketing/marketing-image'
 import { cn } from '@/lib/utils'
 
@@ -9,8 +9,8 @@ type ProduceMosaicProps = {
   linkToCatalog?: boolean
 }
 
-export function ProduceMosaic({ className, linkToCatalog = true }: ProduceMosaicProps) {
-  const items = getProduceMosaicItems(4)
+export async function ProduceMosaic({ className, linkToCatalog = true }: ProduceMosaicProps) {
+  const items = await getProduceMosaicItems(4)
   if (items.length < 4) return null
 
   const [a, b, c, d] = items
@@ -55,7 +55,6 @@ function MosaicTile({
       href={`/produce/${item.slug}`}
       className={cn(
         'group relative block overflow-hidden rounded-2xl border border-border bg-card shadow-sm',
-        'relative',
         'transition-all duration-300 hover:border-accent/40 hover:shadow-md',
         className,
       )}

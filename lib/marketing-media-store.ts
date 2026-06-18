@@ -10,7 +10,11 @@ import {
   type MarketingSlotId,
   type SlotDefinition,
 } from '@/lib/marketing-media-slots'
-import { cloudinaryImageUrl, cloudinaryVideoUrl, type TransformOpts } from '@/lib/media'
+import {
+  extractCloudinaryVersion,
+  resolveDeliveryUrl,
+  type TransformOpts,
+} from '@/lib/media'
 import { MARKETING_MEDIA_CACHE_TAG } from '@/lib/marketing-revalidate'
 
 export type ResolvedMediaSlot = {
@@ -19,9 +23,12 @@ export type ResolvedMediaSlot = {
   description: string
   usageHint: string
   mediaType: 'image' | 'video'
+  /** Raw secure_url from Cloudinary (versioned). */
   url: string
-  /** CDN-optimized URL for display (images). */
+  /** Optimized, version-busted URL for `<img>` / `<video>`. */
   displayUrl: string
+  /** Changes on every upload — use as React `key` to force remount. */
+  cacheKey: string
   cloudinaryPublicId: string | null
   alt: string
   updatedAt: string | null
@@ -29,43 +36,63 @@ export type ResolvedMediaSlot = {
 
 export type MarketingMediaMap = Record<MarketingSlotId, ResolvedMediaSlot>
 
+function cacheKeyForSlot(
+  slot: MarketingSlotId,
+  url: string,
+  updatedAt: string | null,
+  cloudinaryPublicId: string | null,
+): string {
+  const version = extractCloudinaryVersion(url)
+  if (version) return version
+  if (updatedAt) return updatedAt
+  return cloudinaryPublicId ?? slot
+}
+
 function definitionToResolved(def: SlotDefinition, url?: string): ResolvedMediaSlot {
   const resolvedUrl = url ?? def.defaultLocal
-  return {
+  const updatedAt = null
+  const base = {
     slot: def.slot,
     label: def.label,
     description: def.description,
     usageHint: def.usageHint,
     mediaType: def.mediaType,
     url: resolvedUrl,
-    displayUrl: resolvedUrl,
     cloudinaryPublicId: def.cloudinaryId,
     alt: def.defaultAlt,
-    updatedAt: null,
+    updatedAt,
+  }
+  const displayUrl = buildSlotDisplayUrl(base, def.defaultLocal)
+  return {
+    ...base,
+    displayUrl,
+    cacheKey: cacheKeyForSlot(def.slot, resolvedUrl, updatedAt, def.cloudinaryId),
   }
 }
 
-function buildDisplayUrl(
-  slot: Pick<ResolvedMediaSlot, 'mediaType' | 'url' | 'cloudinaryPublicId'>,
+function buildSlotDisplayUrl(
+  slot: Pick<
+    ResolvedMediaSlot,
+    'mediaType' | 'url' | 'cloudinaryPublicId' | 'updatedAt' | 'slot'
+  >,
+  localFallback: string,
   opts?: TransformOpts,
 ): string {
-  if (slot.mediaType === 'video') {
-    if (slot.cloudinaryPublicId) {
-      return cloudinaryVideoUrl(slot.cloudinaryPublicId) ?? slot.url
-    }
-    return slot.url
-  }
-  if (slot.cloudinaryPublicId) {
-    const optimized = cloudinaryImageUrl(slot.cloudinaryPublicId, opts)
-    if (optimized) return optimized
-  }
-  return slot.url
+  return resolveDeliveryUrl({
+    publicId: slot.cloudinaryPublicId,
+    secureUrl: slot.url.startsWith('http') ? slot.url : null,
+    localFallback: slot.url.startsWith('/') ? slot.url : localFallback,
+    opts: opts ?? displayOptsForSlot(slot.slot),
+    cacheToken: slot.updatedAt ?? cacheKeyForSlot(slot.slot, slot.url, slot.updatedAt, slot.cloudinaryPublicId),
+    resourceType: slot.mediaType,
+  })
 }
 
 function displayOptsForSlot(slot: MarketingSlotId): TransformOpts {
   if (slot === 'logo') return { width: 280, crop: 'scale', quality: 'auto:good' }
   if (slot === 'hero') return { width: 1600, height: 900, crop: 'fill' }
-  return { width: 1200, height: 800, crop: 'fill' }
+  if (slot === 'heroVideo') return {}
+  return { width: 1200, height: 800, crop: 'fill', gravity: 'auto' }
 }
 
 async function fetchMarketingMediaMap(): Promise<MarketingMediaMap> {
@@ -79,9 +106,12 @@ async function fetchMarketingMediaMap(): Promise<MarketingMediaMap> {
     const rows = await db.select().from(marketingMediaSlots)
     for (const row of rows) {
       const slot = row.slot as MarketingSlotId
+      const def = getSlotDefinition(slot)
       if (!(slot in map)) continue
+
+      const updatedAt = row.updatedAt?.toISOString() ?? null
       const base = {
-        ...map[slot],
+        slot,
         label: row.label,
         description: row.description ?? map[slot].description,
         usageHint: row.usageHint ?? map[slot].usageHint,
@@ -89,11 +119,13 @@ async function fetchMarketingMediaMap(): Promise<MarketingMediaMap> {
         url: row.url,
         cloudinaryPublicId: row.cloudinaryPublicId,
         alt: row.alt ?? map[slot].alt,
-        updatedAt: row.updatedAt?.toISOString() ?? null,
+        updatedAt,
       }
+      const displayUrl = buildSlotDisplayUrl(base, def.defaultLocal)
       map[slot] = {
         ...base,
-        displayUrl: buildDisplayUrl(base, displayOptsForSlot(slot)),
+        displayUrl,
+        cacheKey: cacheKeyForSlot(slot, row.url, updatedAt, row.cloudinaryPublicId),
       }
     }
   } catch {
@@ -101,9 +133,16 @@ async function fetchMarketingMediaMap(): Promise<MarketingMediaMap> {
   }
 
   for (const def of MARKETING_SLOT_DEFINITIONS) {
+    const current = map[def.slot]
     map[def.slot] = {
-      ...map[def.slot],
-      displayUrl: buildDisplayUrl(map[def.slot], displayOptsForSlot(def.slot)),
+      ...current,
+      displayUrl: buildSlotDisplayUrl(current, def.defaultLocal),
+      cacheKey: cacheKeyForSlot(
+        def.slot,
+        current.url,
+        current.updatedAt,
+        current.cloudinaryPublicId,
+      ),
     }
   }
 
@@ -123,44 +162,66 @@ export const loadMarketingMedia = cache(async (): Promise<MarketingMediaMap> => 
 })
 
 export async function getBrandLogoUrl(): Promise<string> {
+  const logo = await getBrandLogo()
+  return logo.url
+}
+
+export async function getBrandLogo(): Promise<{ url: string; cacheKey: string }> {
   const media = await loadMarketingMedia()
-  return media.logo.displayUrl || media.logo.url || '/brand/logo.png'
+  return {
+    url: media.logo.displayUrl || media.logo.url || '/brand/logo.png',
+    cacheKey: media.logo.cacheKey,
+  }
+}
+
+export async function getDefaultHeroImageUrl(): Promise<string> {
+  const media = await loadMarketingMedia()
+  return media.hero.displayUrl || media.hero.url || '/brand/hero.png'
 }
 
 export async function getHeroVideoSource(): Promise<{
   videoUrl: string | null
   posterUrl: string
   posterAlt: string
+  videoCacheKey: string
 }> {
   const media = await loadMarketingMedia()
   const videoSlot = media.heroVideo
   const poster = media.farmField
 
-  let videoUrl: string | null = null
-  if (videoSlot.url && videoSlot.mediaType === 'video') {
-    videoUrl = videoSlot.displayUrl || videoSlot.url
-  } else if (videoSlot.cloudinaryPublicId) {
-    videoUrl = cloudinaryVideoUrl(videoSlot.cloudinaryPublicId)
-  }
-
   return {
-    videoUrl,
+    videoUrl: videoSlot.displayUrl || videoSlot.url || null,
     posterUrl: poster.displayUrl || poster.url,
     posterAlt: poster.alt,
+    videoCacheKey: videoSlot.cacheKey,
   }
 }
 
 export async function resolveMediaUrl(
   key: HeroMediaKey,
   opts?: TransformOpts,
-): Promise<{ src: string; alt: string }> {
+): Promise<{ src: string; alt: string; cacheKey: string }> {
   const media = await loadMarketingMedia()
   const slot = media[key]
-  if (slot.cloudinaryPublicId) {
-    const optimized = cloudinaryImageUrl(slot.cloudinaryPublicId, opts)
-    if (optimized) return { src: optimized, alt: slot.alt }
+  const def = getSlotDefinition(key)
+  const src = buildSlotDisplayUrl(slot, def.defaultLocal, opts)
+  return { src, alt: slot.alt, cacheKey: slot.cacheKey }
+}
+
+export async function resolveMarketingSlot(
+  slotId: MarketingSlotId,
+  opts?: TransformOpts,
+): Promise<{ src: string; alt: string; cacheKey: string; label: string; description: string }> {
+  const media = await loadMarketingMedia()
+  const slot = media[slotId]
+  const def = getSlotDefinition(slotId)
+  return {
+    src: buildSlotDisplayUrl(slot, def.defaultLocal, opts),
+    alt: slot.alt,
+    cacheKey: slot.cacheKey,
+    label: slot.label,
+    description: slot.description,
   }
-  return { src: slot.displayUrl || slot.url, alt: slot.alt }
 }
 
 export async function getOperationsGallery() {

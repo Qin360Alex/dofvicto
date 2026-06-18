@@ -23,7 +23,16 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
-export function MarketingMediaManager({ slots }: { slots: ResolvedMediaSlot[] }) {
+export function MarketingMediaManager({
+  slots,
+  uploadLimits,
+}: {
+  slots: ResolvedMediaSlot[]
+  uploadLimits?: { image: string; video: string }
+}) {
+  const imageLimit = uploadLimits?.image ?? '8 MB'
+  const videoLimit = uploadLimits?.video ?? '25 MB'
+
   return (
     <div className="space-y-8">
       <div className="rounded-2xl border border-accent/20 bg-gradient-to-br from-accent/5 to-primary/5 p-6">
@@ -32,7 +41,7 @@ export function MarketingMediaManager({ slots }: { slots: ResolvedMediaSlot[] })
           <li>Each card is a <strong className="text-foreground">placement</strong> on the public website — logo, hero, packhouse, brand film, etc.</li>
           <li>Upload replaces the asset on Cloudinary and updates the live site immediately.</li>
           <li>Product photos are managed separately under <strong className="text-foreground">Products</strong> — they feed the catalog automatically.</li>
-          <li>Recommended: PNG or WebP for images, MP4 (H.264) under 25 MB for video.</li>
+          <li>Recommended: PNG or WebP for images ({imageLimit} max), MP4 (H.264) under {videoLimit} for video. Limits are configurable in <code className="text-xs">.env.local</code>.</li>
         </ul>
       </div>
 
@@ -51,6 +60,7 @@ function MediaSlotCard({ slot }: { slot: ResolvedMediaSlot }) {
   const [pending, startTransition] = useTransition()
   const [uploading, setUploading] = useState(false)
   const previewSrc = slot.displayUrl || slot.url
+  const previewKey = slot.cacheKey
 
   async function handleUpload(file: File) {
     setUploading(true)
@@ -92,7 +102,7 @@ function MediaSlotCard({ slot }: { slot: ResolvedMediaSlot }) {
         {previewSrc ? (
           isVideo ? (
             <video
-              key={previewSrc}
+              key={previewKey}
               src={previewSrc}
               className="h-full w-full object-cover"
               muted
@@ -102,7 +112,7 @@ function MediaSlotCard({ slot }: { slot: ResolvedMediaSlot }) {
             />
           ) : (
             <Image
-              key={previewSrc}
+              key={previewKey}
               src={previewSrc}
               alt={slot.alt}
               fill
@@ -201,6 +211,12 @@ function MediaSlotCard({ slot }: { slot: ResolvedMediaSlot }) {
             </Button>
           )}
         </div>
+
+        {slot.updatedAt && (
+          <p className="text-[10px] text-muted-foreground">
+            Last updated {new Date(slot.updatedAt).toLocaleString()}
+          </p>
+        )}
 
         {slot.cloudinaryPublicId && (
           <p className="truncate text-[10px] text-muted-foreground" title={slot.cloudinaryPublicId}>

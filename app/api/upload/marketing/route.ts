@@ -4,7 +4,13 @@ import { isCloudinaryConfigured, uploadMarketingAsset } from '@/lib/cloudinary'
 import { getSlotDefinition } from '@/lib/marketing-media-slots'
 import type { MarketingSlotId } from '@/lib/marketing-media-slots'
 import { upsertMarketingSlot } from '@/lib/marketing-media-store'
+import { syncMarketingAssetToPublic } from '@/lib/marketing-brand-sync'
 import { revalidateMarketingMedia } from '@/lib/marketing-revalidate'
+import {
+  getMarketingImageMaxBytes,
+  getMarketingVideoMaxBytes,
+  marketingUploadLimitMessage,
+} from '@/lib/upload-config'
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,10 +30,10 @@ export async function POST(request: NextRequest) {
 
     const def = getSlotDefinition(slot)
     const isVideo = def.mediaType === 'video'
-    const maxSize = isVideo ? 25 * 1024 * 1024 : 8 * 1024 * 1024
+    const maxSize = isVideo ? getMarketingVideoMaxBytes() : getMarketingImageMaxBytes()
 
     if (file.size > maxSize) {
-      return NextResponse.json({ error: 'File is too large.' }, { status: 400 })
+      return NextResponse.json({ error: marketingUploadLimitMessage(isVideo) }, { status: 400 })
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
@@ -45,6 +51,10 @@ export async function POST(request: NextRequest) {
       cloudinaryPublicId: uploaded.publicId,
       alt,
     })
+
+    if (def.mediaType === 'image') {
+      syncMarketingAssetToPublic(slot, buffer)
+    }
 
     revalidateMarketingMedia()
 

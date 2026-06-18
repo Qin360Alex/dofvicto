@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
-import { getBrandLogoUrl } from '@/lib/marketing-media-store'
+import { getBrandLogo } from '@/lib/marketing-media-store'
 import { Sprout, ArrowLeft } from 'lucide-react'
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const logoUrl = await getBrandLogoUrl()
+  const logo = await getBrandLogo()
 
   return (
     <div className="flex min-h-screen">
@@ -28,7 +28,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
 
         <div className="relative z-10 p-10">
-          <Logo inverted logoUrl={logoUrl} />
+          <Logo inverted logoUrl={logo.url} logoCacheKey={logo.cacheKey} />
         </div>
 
         <div className="relative z-10 flex flex-1 flex-col justify-center px-10 pb-16">
@@ -70,7 +70,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             Back to website
           </Link>
           <div className="lg:hidden">
-            <Logo logoUrl={logoUrl} />
+            <Logo logoUrl={logo.url} logoCacheKey={logo.cacheKey} />
           </div>
         </div>
 

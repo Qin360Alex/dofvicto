@@ -8,6 +8,7 @@ import {
   MarketingMediaRefreshHint,
 } from '@/components/dashboard/marketing-media-manager'
 import { Button } from '@/components/ui/button'
+import { marketingImageMaxLabel, marketingVideoMaxLabel } from '@/lib/upload-config'
 
 export const metadata = {
   title: 'Website & Brand Media — DOFVICTO',
@@ -43,7 +44,13 @@ export default async function WebsiteMediaPage() {
         </Button>
       </div>
 
-      <MarketingMediaManager slots={slots} />
+      <MarketingMediaManager
+        slots={slots}
+        uploadLimits={{
+          image: marketingImageMaxLabel(),
+          video: marketingVideoMaxLabel(),
+        }}
+      />
     </div>
   )
 }

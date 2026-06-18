@@ -1,13 +1,17 @@
 'use server'
 
-import { mkdirSync, writeFileSync } from 'fs'
-import { join } from 'path'
 import { requireRole } from '@/lib/rbac'
 import type { MarketingSlotId } from '@/lib/marketing-media-slots'
 import { upsertMarketingSlot, updateMarketingSlotMeta } from '@/lib/marketing-media-store'
 import { isCloudinaryConfigured, uploadMarketingAsset } from '@/lib/cloudinary'
 import { getSlotDefinition } from '@/lib/marketing-media-slots'
+import { syncMarketingAssetToPublic } from '@/lib/marketing-brand-sync'
 import { revalidateMarketingMedia } from '@/lib/marketing-revalidate'
+import {
+  getMarketingImageMaxBytes,
+  getMarketingVideoMaxBytes,
+  marketingUploadLimitMessage,
+} from '@/lib/upload-config'
 
 export type MarketingMediaActionState = {
   success: boolean
@@ -27,11 +31,11 @@ export async function uploadMarketingSlotMedia(
 
   const def = getSlotDefinition(slot)
   const isVideo = def.mediaType === 'video'
-  const maxSize = isVideo ? 25 * 1024 * 1024 : 8 * 1024 * 1024
+  const maxSize = isVideo ? getMarketingVideoMaxBytes() : getMarketingImageMaxBytes()
   if (file.size > maxSize) {
     return {
       success: false,
-      message: isVideo ? 'Video must be under 25 MB.' : 'Image must be under 8 MB.',
+      message: marketingUploadLimitMessage(isVideo),
     }
   }
 
@@ -56,10 +60,8 @@ export async function uploadMarketingSlotMedia(
       alt,
     })
 
-    if (slot === 'logo' && def.mediaType === 'image') {
-      const brandDir = join(process.cwd(), 'public', 'brand')
-      mkdirSync(brandDir, { recursive: true })
-      writeFileSync(join(brandDir, 'logo.png'), buffer)
+    if (def.mediaType === 'image') {
+      syncMarketingAssetToPublic(slot, buffer)
     }
 
     revalidateMarketingMedia()

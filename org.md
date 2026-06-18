@@ -159,6 +159,7 @@ Registered customer (B2B)
 | Brand hero film (`dofvicFilm.mp4` on Cloudinary) | ✅ |
 | Swappable logo sitewide (header, footer, portal, dashboard) | ✅ |
 | Admin **Website & brand media** (`/dashboard/website`) — upload + alt text per slot | ✅ |
+| Version-busted CDN URLs — admin replace invalidates Cloudinary + Next.js cache instantly | ✅ |
 | Portal catalog uses same `ProduceCard` as public site | ✅ |
 | Seed script `pnpm db:seed-marketing` (visuals → `public/brand/` + Cloudinary) | ✅ |
 

@@ -24,11 +24,12 @@ export async function OperationsGallery() {
             >
               <div className="relative aspect-[4/3] overflow-hidden">
                 <MarketingImage
-                  src={item.url}
+                  src={item.displayUrl}
                   alt={item.alt}
                   fill
                   sizes="(max-width: 768px) 50vw, 25vw"
                   className="transition-transform duration-500 group-hover:scale-105"
+                  remountKey={item.cacheKey}
                 />
               </div>
               <figcaption className="p-4">

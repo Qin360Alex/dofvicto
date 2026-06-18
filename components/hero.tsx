@@ -57,6 +57,7 @@ export async function Hero() {
                 alt={hero.alt}
                 fill
                 priority
+                remountKey={hero.cacheKey}
                 className="object-cover animate-ken-burns-slow"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />

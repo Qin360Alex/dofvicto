@@ -14,6 +14,7 @@ type SidebarProps = {
   open: boolean
   onClose: () => void
   logoUrl?: string
+  logoCacheKey?: string
 }
 
 function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
@@ -61,7 +62,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
   )
 }
 
-export function Sidebar({ role, open, onClose, logoUrl }: SidebarProps) {
+export function Sidebar({ role, open, onClose, logoUrl, logoCacheKey }: SidebarProps) {
   const pathname = usePathname()
   const navItems = getNavForRole(role)
 
@@ -84,7 +85,7 @@ export function Sidebar({ role, open, onClose, logoUrl }: SidebarProps) {
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
           <Link href="/dashboard" className="rounded-lg outline-none ring-sidebar-ring focus-visible:ring-2" onClick={onClose}>
-            <Logo inverted logoUrl={logoUrl} />
+            <Logo inverted logoUrl={logoUrl} logoCacheKey={logoCacheKey} />
           </Link>
           <button
             type="button"

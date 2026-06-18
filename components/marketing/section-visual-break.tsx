@@ -28,7 +28,7 @@ export async function SectionVisualBreak({
   return (
     <section className={cn('relative overflow-hidden', className)}>
       <div className="relative min-h-[220px] md:min-h-[280px]">
-        <MarketingImage src={media.src} alt={media.alt} fill sizes="100vw" className="object-cover" />
+        <MarketingImage src={media.src} alt={media.alt} fill sizes="100vw" remountKey={media.cacheKey} className="object-cover" />
         <div
           className={cn(
             'absolute inset-0',

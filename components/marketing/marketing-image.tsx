@@ -10,6 +10,8 @@ type MarketingImageProps = {
   priority?: boolean
   className?: string
   sizes?: string
+  /** Force remount when media slot is replaced (pass slot cacheKey). */
+  remountKey?: string
 }
 
 export function MarketingImage({
@@ -21,12 +23,15 @@ export function MarketingImage({
   priority,
   className,
   sizes,
+  remountKey,
 }: MarketingImageProps) {
   const isRemote = src.startsWith('http')
+  const imageKey = remountKey ? `${remountKey}-${src}` : src
 
   if (fill) {
     return (
       <Image
+        key={imageKey}
         src={src}
         alt={alt}
         fill
@@ -40,6 +45,7 @@ export function MarketingImage({
 
   return (
     <Image
+      key={imageKey}
       src={src}
       alt={alt}
       width={width ?? 720}

@@ -8,7 +8,7 @@ import {
   Globe,
 } from 'lucide-react'
 import { requireCustomerSession } from '@/lib/rbac'
-import { getBrandLogoUrl } from '@/lib/marketing-media-store'
+import { getBrandLogo } from '@/lib/marketing-media-store'
 import { Logo } from '@/components/logo'
 import { PortalSignOut } from '@/components/portal/portal-sign-out'
 import { cn } from '@/lib/utils'
@@ -25,14 +25,14 @@ const navItems = [
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   await requireCustomerSession()
-  const logoUrl = await getBrandLogoUrl()
+  const logo = await getBrandLogo()
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/30 to-background">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/portal" className="flex items-center gap-2">
-            <Logo logoUrl={logoUrl} />
+            <Logo logoUrl={logo.url} logoCacheKey={logo.cacheKey} />
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Portal navigation">

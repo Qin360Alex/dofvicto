@@ -12,7 +12,7 @@ export async function HomeAboutTeaser() {
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-2">
         <div className="relative order-2 overflow-hidden rounded-3xl border border-primary-foreground/10 shadow-xl lg:order-1">
           <div className="relative aspect-[4/3]">
-            <MarketingImage src={farm.src} alt={farm.alt} fill sizes="(max-width: 1024px) 100vw, 50vw" />
+            <MarketingImage src={farm.src} alt={farm.alt} fill sizes="(max-width: 1024px) 100vw, 50vw" remountKey={farm.cacheKey} />
           </div>
         </div>
 

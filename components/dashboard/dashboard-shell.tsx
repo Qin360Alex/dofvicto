@@ -11,15 +11,22 @@ type DashboardShellProps = {
   title: string
   subtitle?: string
   logoUrl?: string
+  logoCacheKey?: string
   children: React.ReactNode
 }
 
-export function DashboardShell({ role, user, title, subtitle, logoUrl, children }: DashboardShellProps) {
+export function DashboardShell({ role, user, title, subtitle, logoUrl, logoCacheKey, children }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
     <div className="min-h-svh bg-muted/30">
-      <Sidebar role={role} open={sidebarOpen} onClose={() => setSidebarOpen(false)} logoUrl={logoUrl} />
+      <Sidebar
+        role={role}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        logoUrl={logoUrl}
+        logoCacheKey={logoCacheKey}
+      />
 
       {/* Main column — offset on desktop so content never sits under the fixed sidebar */}
       <div className="flex min-h-svh flex-col lg:ml-72">

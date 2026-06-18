@@ -6,10 +6,11 @@ import { Play, Pause, Volume2, VolumeX } from 'lucide-react'
 import { MarketingImage } from '@/components/marketing/marketing-image'
 import { Button } from '@/components/ui/button'
 
-type MediaRef = { src: string; alt: string }
+type MediaRef = { src: string; alt: string; cacheKey?: string }
 
 type FarmMediaBlockProps = {
   videoUrl: string | null
+  videoCacheKey?: string
   poster: MediaRef
   harvest: MediaRef
   packhouse: MediaRef
@@ -18,6 +19,7 @@ type FarmMediaBlockProps = {
 
 export function FarmMediaBlock({
   videoUrl,
+  videoCacheKey,
   poster,
   harvest,
   packhouse,
@@ -61,6 +63,7 @@ export function FarmMediaBlock({
             {videoUrl ? (
               <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xl shadow-primary/5">
                 <video
+                  key={videoCacheKey ?? videoUrl}
                   ref={videoRef}
                   className="aspect-[4/3] w-full object-cover"
                   poster={poster.src}
@@ -120,6 +123,7 @@ function LivingHarvestCollage({
             alt={poster.alt}
             fill
             priority
+            remountKey={poster.cacheKey}
             className="animate-ken-burns-slow object-cover"
             sizes="(max-width: 1024px) 100vw, 50vw"
           />
@@ -129,13 +133,13 @@ function LivingHarvestCollage({
 
       <div className="absolute -bottom-5 -left-4 w-28 overflow-hidden rounded-2xl border-2 border-background shadow-lg sm:-left-6 sm:w-36">
         <div className="relative aspect-square">
-          <MarketingImage src={harvest.src} alt={harvest.alt} fill sizes="144px" className="animate-ken-burns-alt object-cover" />
+          <MarketingImage src={harvest.src} alt={harvest.alt} fill sizes="144px" remountKey={harvest.cacheKey} className="animate-ken-burns-alt object-cover" />
         </div>
       </div>
 
       <div className="absolute -right-3 -top-4 w-32 overflow-hidden rounded-2xl border-2 border-background shadow-lg sm:-right-5 sm:w-40">
         <div className="relative aspect-[4/3]">
-          <MarketingImage src={packhouse.src} alt={packhouse.alt} fill sizes="160px" className="object-cover" />
+          <MarketingImage src={packhouse.src} alt={packhouse.alt} fill sizes="160px" remountKey={packhouse.cacheKey} className="object-cover" />
         </div>
       </div>
     </div>

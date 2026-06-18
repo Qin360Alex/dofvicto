@@ -10,19 +10,21 @@ type LogoProps = {
   className?: string
   inverted?: boolean
   logoUrl?: string
+  logoCacheKey?: string
   priority?: boolean
 }
 
-export function Logo({ className, inverted = false, logoUrl, priority }: LogoProps) {
+export function Logo({ className, inverted = false, logoUrl, logoCacheKey, priority }: LogoProps) {
   const [src, setSrc] = useState(logoUrl || FALLBACK_LOGO)
 
   useEffect(() => {
     setSrc(logoUrl || FALLBACK_LOGO)
-  }, [logoUrl])
+  }, [logoUrl, logoCacheKey])
 
   return (
     <div className={cn('flex items-center', className)}>
       <Image
+        key={logoCacheKey ? `${logoCacheKey}-${src}` : src}
         src={src}
         alt="DOFVICTO Limited"
         width={200}

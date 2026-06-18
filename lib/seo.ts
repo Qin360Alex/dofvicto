@@ -89,14 +89,14 @@ export function organizationJsonLd(logoUrl?: string) {
   }
 }
 
-export function localBusinessJsonLd() {
+export function localBusinessJsonLd(heroImageUrl?: string) {
   const siteUrl = getSiteUrl()
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: SITE_NAME,
     url: siteUrl,
-    image: `${siteUrl}/brand/hero.png`,
+    image: heroImageUrl ?? `${siteUrl}/brand/hero.png`,
     telephone: siteSeo.phone,
     email: siteSeo.email,
     priceRange: '$$',

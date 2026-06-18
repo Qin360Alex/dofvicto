@@ -119,6 +119,7 @@ export async function PageHero({
                   alt={heroImage.alt}
                   fill
                   priority
+                  remountKey={'cacheKey' in heroImage ? heroImage.cacheKey : undefined}
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />

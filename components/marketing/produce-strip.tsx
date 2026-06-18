@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getProduceStripItems } from '@/lib/media'
+import { getProduceStripItems } from '@/lib/marketing-produce-visuals'
 import { MarketingImage } from '@/components/marketing/marketing-image'
 import { cn } from '@/lib/utils'
 
@@ -15,13 +15,15 @@ const variantStyles = {
   accent: 'bg-gradient-to-r from-accent/10 via-secondary/50 to-primary/5 border-border',
 }
 
-export function ProduceStrip({
+export async function ProduceStrip({
   title = 'From our farms & trusted growers',
   className,
   variant = 'light',
 }: ProduceStripProps) {
-  const items = getProduceStripItems()
+  const items = await getProduceStripItems()
   const isDark = variant === 'dark'
+
+  if (items.length === 0) return null
 
   return (
     <section

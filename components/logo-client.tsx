@@ -12,6 +12,14 @@ export function LogoClient({
   inverted?: boolean
   priority?: boolean
 }) {
-  const { logoUrl } = useBrand()
-  return <Logo className={className} inverted={inverted} logoUrl={logoUrl} priority={priority} />
+  const { logoUrl, logoCacheKey } = useBrand()
+  return (
+    <Logo
+      className={className}
+      inverted={inverted}
+      logoUrl={logoUrl}
+      logoCacheKey={logoCacheKey}
+      priority={priority}
+    />
+  )
 }

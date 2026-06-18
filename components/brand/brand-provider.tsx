@@ -4,11 +4,13 @@ import { createContext, useContext } from 'react'
 
 export type BrandContextValue = {
   logoUrl: string
+  logoCacheKey: string
   companyName: string
 }
 
 const BrandContext = createContext<BrandContextValue>({
   logoUrl: '/brand/logo.png',
+  logoCacheKey: 'default',
   companyName: 'DOFVICTO',
 })
 
