@@ -8,37 +8,30 @@ export type Testimonial = {
 export const testimonials: Testimonial[] = [
   {
     quote:
-      'Consistent grades week after week — our kitchen team stopped chasing suppliers. DOFVICTO delivers what they promise.',
-    author: 'Head Chef',
-    role: 'Nairobi hotel group',
+      'We switched our weekly passion fruit and berry supply to DOFVICTO six months ago. Grades are consistent, wastage dropped, and our kitchen team stopped chasing suppliers.',
+    author: 'James M.',
+    role: 'Executive Chef — Nairobi hotel group',
     segment: 'wholesale',
   },
   {
     quote:
-      'Shelf presentation matters for us. The passion fruit and berries arrive well sorted and our wastage dropped noticeably.',
-    author: 'Produce buyer',
-    role: 'Retail supermarket',
+      'Shelf presentation matters. Their berries and granadilla arrive well sorted — our produce section looks premium and customers notice the difference.',
+    author: 'Grace W.',
+    role: 'Produce buyer — supermarket chain',
     segment: 'wholesale',
   },
   {
     quote:
-      'Quick responses on WhatsApp and honest availability updates. That is rare in fresh produce.',
-    author: 'Procurement manager',
-    role: 'Restaurant chain',
-    segment: 'wholesale',
+      'Export paperwork and grade specs can be painful. DOFVICTO gives honest availability updates and packs to the standard we need for Middle East programmes.',
+    author: 'Ahmed K.',
+    role: 'Export procurement — UAE distributor',
+    segment: 'export',
   },
   {
     quote:
-      'We started with a small trial order and scaled to weekly volumes. The portal makes repeat ordering simple.',
-    author: 'Operations lead',
-    role: 'Catering company',
+      'I order for my family and a small neighbourhood shop. WhatsApp replies are fast, delivery is reliable, and the quality matches what bigger retailers get.',
+    author: 'Faith N.',
+    role: 'Home buyer & small retailer — Nairobi',
     segment: 'retail',
   },
 ]
-
-export const trustStats = [
-  { value: '12+', label: 'Produce lines' },
-  { value: '100%', label: 'Farm-fresh focus' },
-  { value: 'B2B', label: 'Wholesale ready' },
-  { value: '24h', label: 'Typical quote response' },
-] as const

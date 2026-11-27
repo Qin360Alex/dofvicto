@@ -4,9 +4,6 @@ const proxyMaxBody =
   process.env.PROXY_CLIENT_MAX_BODY_SIZE?.trim() || bodySizeLimit
 
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     unoptimized: true,
     remotePatterns: [

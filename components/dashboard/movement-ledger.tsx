@@ -2,6 +2,7 @@ import { MOVEMENT_LABELS, type MovementType } from '@/lib/inventory-types'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 
 type MovementRow = {
   id: number
@@ -28,7 +29,7 @@ export function MovementLedger({ movements }: { movements: MovementRow[] }) {
             No movements recorded yet. Receive your first batch above.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <TableScroll>
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-y border-border bg-muted/30 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -82,7 +83,7 @@ export function MovementLedger({ movements }: { movements: MovementRow[] }) {
                 })}
               </tbody>
             </table>
-          </div>
+      </TableScroll>
         )}
       </CardContent>
     </Card>

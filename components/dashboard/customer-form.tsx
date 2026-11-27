@@ -20,7 +20,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-const initial: CustomerActionState = { success: false, message: '' }
+const actionInitial: CustomerActionState = { success: false, message: '' }
 
 type CustomerFormProps = {
   mode: 'create' | 'edit'
@@ -28,14 +28,17 @@ type CustomerFormProps = {
   initial?: Partial<CustomerRow>
 }
 
-export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
+export function CustomerForm({ mode, customerId, initial: customerInitial }: CustomerFormProps) {
   const action =
-    mode === 'create' ? createCustomer : updateCustomer.bind(null, customerId!)
+    mode === 'create'
+      ? createCustomer
+      : (prev: CustomerActionState | undefined, formData: FormData) =>
+          updateCustomer(customerId!, prev, formData)
 
-  const [state, formAction, pending] = useActionState(action, initial)
+  const [state, formAction, pending] = useActionState(action, actionInitial)
 
   useEffect(() => {
-    if (!state.message || mode === 'create') return
+    if (!state?.message || mode === 'create') return
     if (state.success) toast.success(state.message)
     else toast.error(state.message)
   }, [state, mode])
@@ -63,7 +66,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
               id="name"
               name="name"
               required
-              defaultValue={initial?.name ?? ''}
+              defaultValue={customerInitial?.name ?? ''}
               disabled={pending}
             />
           </div>
@@ -72,7 +75,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
             <Input
               id="businessName"
               name="businessName"
-              defaultValue={initial?.businessName ?? ''}
+              defaultValue={customerInitial?.businessName ?? ''}
               disabled={pending}
             />
           </div>
@@ -83,7 +86,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
               name="phone"
               type="tel"
               required
-              defaultValue={initial?.phone ?? ''}
+              defaultValue={customerInitial?.phone ?? ''}
               disabled={pending}
             />
           </div>
@@ -93,7 +96,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
               id="email"
               name="email"
               type="email"
-              defaultValue={initial?.email ?? ''}
+              defaultValue={customerInitial?.email ?? ''}
               disabled={pending}
             />
           </div>
@@ -103,7 +106,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
               id="location"
               name="location"
               placeholder="Nairobi, Westlands…"
-              defaultValue={initial?.location ?? ''}
+              defaultValue={customerInitial?.location ?? ''}
               disabled={pending}
             />
           </div>
@@ -112,7 +115,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
             <select
               id="segment"
               name="segment"
-              defaultValue={initial?.segment ?? 'retail'}
+              defaultValue={customerInitial?.segment ?? 'retail'}
               disabled={pending}
               className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
             >
@@ -129,7 +132,7 @@ export function CustomerForm({ mode, customerId, initial }: CustomerFormProps) {
               id="notes"
               name="notes"
               rows={3}
-              defaultValue={initial?.notes ?? ''}
+              defaultValue={customerInitial?.notes ?? ''}
               disabled={pending}
             />
           </div>

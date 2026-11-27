@@ -1,6 +1,7 @@
 import { desc, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { inventoryMovements, products, user } from '@/lib/db/schema'
+import { sendLowStockNotification } from '@/lib/email/send'
 
 import type { MovementType } from '@/lib/inventory-types'
 import { OUTBOUND_TYPES } from '@/lib/inventory-types'
@@ -32,14 +33,23 @@ export async function recordMovement(input: RecordMovementInput) {
 
   return db.transaction(async (tx) => {
     const [product] = await tx
-      .select({ id: products.id, stockQty: products.stockQty })
+      .select({
+        id: products.id,
+        name: products.name,
+        unit: products.unit,
+        stockQty: products.stockQty,
+        reorderLevel: products.reorderLevel,
+        isActive: products.isActive,
+      })
       .from(products)
       .where(eq(products.id, productId))
       .limit(1)
 
     if (!product) throw new Error('Product not found')
 
-    const newStock = Number(product.stockQty) + signedQty
+    const oldStock = Number(product.stockQty)
+    const reorderLevel = Number(product.reorderLevel)
+    const newStock = oldStock + signedQty
     if (newStock < 0) {
       throw new Error('Insufficient stock for this movement')
     }
@@ -63,6 +73,21 @@ export async function recordMovement(input: RecordMovementInput) {
         updatedAt: new Date(),
       })
       .where(eq(products.id, productId))
+
+    if (
+      product.isActive &&
+      oldStock > reorderLevel &&
+      newStock <= reorderLevel &&
+      newStock > 0
+    ) {
+      sendLowStockNotification({
+        productId: product.id,
+        productName: product.name,
+        stockQty: String(newStock),
+        reorderLevel: product.reorderLevel,
+        unit: product.unit,
+      })
+    }
 
     return movement
   })

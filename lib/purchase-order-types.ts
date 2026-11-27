@@ -38,6 +38,7 @@ export type PurchaseOrderRow = {
   status: POStatus
   subtotal: string
   total: string
+  amountPaid: string
   notes: string | null
   expectedDate: Date | null
   receivedAt: Date | null

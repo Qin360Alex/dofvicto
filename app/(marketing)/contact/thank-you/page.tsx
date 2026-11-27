@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { CheckCircle2, MessageCircle, Mail, Phone, ArrowRight } from 'lucide-react'
 import { PageHero } from '@/components/marketing/page-hero'
 import { contact } from '@/lib/produce'
+import { buyerSegmentOptions } from '@/lib/site-contact'
+import { telHref, whatsappHref } from '@/lib/contact-links'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = {
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 type PageProps = {
-  searchParams: Promise<{ name?: string; product?: string; email?: string }>
+  searchParams: Promise<{ name?: string; product?: string; email?: string; segment?: string }>
 }
 
 export default async function ThankYouPage({ searchParams }: PageProps) {
@@ -19,15 +21,21 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
   const name = params.name?.trim() || 'there'
   const product = params.product?.trim()
   const email = params.email?.trim()
+  const segment = params.segment?.trim()
+  const segmentLabel = buyerSegmentOptions.find((o) => o.value === segment)?.label
 
   const whatsappText = product
     ? `Hello DOFVICTO, I just submitted a quote request for ${product}. Following up here.`
     : 'Hello DOFVICTO, I just submitted a quote request on your website. Following up here.'
-  const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(whatsappText)}`
+  const waLink = whatsappHref(whatsappText)
 
   return (
     <>
-      <PageHero compact breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Thank you' }]} />
+      <PageHero
+        compact
+        title="Thank you"
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Thank you' }]}
+      />
 
       <section className="bg-background">
         <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 md:py-16">
@@ -39,7 +47,8 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
               Thanks, {name}!
             </h1>
             <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-              We&apos;ve received your request{product ? ` for ${product}` : ''} and our sales team will review it
+              We&apos;ve received your request{product ? ` for ${product}` : ''}
+              {segmentLabel ? ` as a ${segmentLabel.toLowerCase()} enquiry` : ''} and our sales team will review it
               shortly.
               {email ? ` A confirmation has been sent to ${email}.` : ' Share your email next time for instant confirmation.'}
             </p>
@@ -80,7 +89,7 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <a
-              href={whatsappHref}
+              href={waLink}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent/10 p-4 transition-shadow hover:shadow-md"
@@ -92,7 +101,7 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
               </div>
             </a>
             <a
-              href={`tel:${contact.phonePrimary.replace(/\s/g, '')}`}
+              href={telHref(contact.phonePrimary)}
               className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-md"
             >
               <Phone className="h-5 w-5 text-primary" aria-hidden="true" />

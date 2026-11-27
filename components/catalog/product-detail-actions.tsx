@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { MessageCircle, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { contact } from '@/lib/produce'
+import { whatsappHref } from '@/lib/contact-links'
 
 type ProductDetailActionsProps = {
   productName: string
@@ -15,7 +15,7 @@ export function ProductDetailActions({ productName, inStock }: ProductDetailActi
   const whatsappText = inStock
     ? `Hello DOFVICTO, I'm interested in ${productName}. Please share pricing and availability.`
     : `Hello DOFVICTO, I'm interested in ${productName}. Is it available soon? Please advise.`
-  const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(whatsappText)}`
+  const waLink = whatsappHref(whatsappText)
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -29,7 +29,7 @@ export function ProductDetailActions({ productName, inStock }: ProductDetailActi
         className="flex-1"
         nativeButton={false}
         render={
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" />
+          <a href={waLink} target="_blank" rel="noopener noreferrer" />
         }
       >
         <MessageCircle className="h-4 w-4" aria-hidden="true" />

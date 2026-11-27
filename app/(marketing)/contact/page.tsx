@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Clock, Mail, MapPin, MessageCircle, Phone, Truck } from 'lucide-react'
 import Link from 'next/link'
 import { PageHero } from '@/components/marketing/page-hero'
 import { FaqSection } from '@/components/marketing/faq-section'
@@ -7,6 +7,8 @@ import { ProduceStrip } from '@/components/marketing/produce-strip'
 import { QuoteSection } from '@/components/quote-section'
 import { faqItems } from '@/lib/content/faq'
 import { contact } from '@/lib/produce'
+import { hasSecondaryPhone, telHref, whatsappHref } from '@/lib/contact-links'
+import { siteContact } from '@/lib/site-contact'
 import { getProductOptions } from '@/lib/products'
 import { buildPageMetadata } from '@/lib/seo'
 
@@ -20,19 +22,20 @@ export const metadata: Metadata = buildPageMetadata({
 })
 
 type PageProps = {
-  searchParams: Promise<{ product?: string }>
+  searchParams: Promise<{ product?: string; segment?: string }>
 }
 
 export default async function ContactPage({ searchParams }: PageProps) {
   const params = await searchParams
   const productOptions = await getProductOptions()
   const defaultProduct = params.product?.trim() ?? ''
+  const defaultSegment = params.segment?.trim() ?? ''
 
-  const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(
+  const waLink = whatsappHref(
     defaultProduct
       ? `Hello DOFVICTO, I'm interested in ${defaultProduct}. Please share pricing and availability.`
       : 'Hello DOFVICTO, I would like to request a quote for fresh produce.',
-  )}`
+  )
 
   return (
     <>
@@ -57,22 +60,29 @@ export default async function ContactPage({ searchParams }: PageProps) {
                   <li className="flex items-start gap-3">
                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
-                      <p className="font-medium text-foreground">Phone</p>
+                      <p className="font-medium text-foreground">Phone &amp; WhatsApp</p>
                       <a
-                        href={`tel:${contact.phonePrimary.replace(/\s/g, '')}`}
+                        href={telHref(contact.phonePrimary)}
                         className="text-muted-foreground hover:text-primary"
                       >
                         {contact.phonePrimary}
                       </a>
-                      <br />
-                      <a
-                        href={`tel:${contact.phoneSecondary.replace(/\s/g, '')}`}
-                        className="text-muted-foreground hover:text-primary"
-                      >
-                        {contact.phoneSecondary}
-                      </a>
                     </div>
                   </li>
+                  {hasSecondaryPhone() && contact.phoneSecondary && (
+                    <li className="flex items-start gap-3">
+                      <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <div>
+                        <p className="font-medium text-foreground">Alternate line</p>
+                        <a
+                          href={telHref(contact.phoneSecondary)}
+                          className="text-muted-foreground hover:text-primary"
+                        >
+                          {contact.phoneSecondary}
+                        </a>
+                      </div>
+                    </li>
+                  )}
                   <li className="flex items-start gap-3">
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
@@ -85,15 +95,24 @@ export default async function ContactPage({ searchParams }: PageProps) {
                   <li className="flex items-start gap-3">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
-                      <p className="font-medium text-foreground">Location</p>
-                      <p className="text-muted-foreground">{contact.location}</p>
+                      <p className="font-medium text-foreground">Service area</p>
+                      <p className="text-muted-foreground">{siteContact.addressLine}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{siteContact.addressDetail}</p>
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <div>
+                      <p className="font-medium text-foreground">Business hours</p>
+                      <p className="text-muted-foreground">{siteContact.businessHours}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{siteContact.responseTime}</p>
                     </div>
                   </li>
                 </ul>
               </div>
 
               <a
-                href={whatsappHref}
+                href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/10 to-primary/5 p-5 transition-shadow hover:shadow-md"
@@ -103,7 +122,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
                 </span>
                 <div>
                   <p className="font-heading font-semibold text-foreground">WhatsApp us</p>
-                  <p className="text-sm text-muted-foreground">Fastest way to check availability</p>
+                  <p className="text-sm text-muted-foreground">{contact.phonePrimary} · fastest response</p>
                 </div>
               </a>
 
@@ -115,9 +134,38 @@ export default async function ContactPage({ searchParams }: PageProps) {
                   <li>You receive a formal quotation by email or WhatsApp.</li>
                 </ol>
               </div>
+              <div className="rounded-2xl border border-border bg-card p-6">
+                <div className="flex items-center gap-2">
+                  <Truck className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <h2 className="font-heading text-lg font-semibold text-foreground">Delivery zones</h2>
+                </div>
+                <ul className="mt-4 space-y-3">
+                  {siteContact.deliveryZones.map((zone) => (
+                    <li key={zone.label} className="text-sm">
+                      <p className="font-medium text-foreground">{zone.label}</p>
+                      <p className="text-muted-foreground">{zone.detail}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                <iframe
+                  title="DOFVICTO service area map"
+                  src={siteContact.mapEmbedUrl}
+                  className="aspect-[4/3] w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
             </div>
 
-            <QuoteSection products={productOptions} defaultProduct={defaultProduct} embedded />
+            <QuoteSection
+              products={productOptions}
+              defaultProduct={defaultProduct}
+              defaultSegment={defaultSegment}
+              embedded
+            />
           </div>
         </div>
       </section>

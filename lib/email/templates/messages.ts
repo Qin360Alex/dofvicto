@@ -374,3 +374,39 @@ export function orderStaffNotificationEmail(payload: {
     text: `Order ${payload.orderNumber} (${payload.customerName}) — ${ORDER_STATUS_LABELS[payload.status]}`,
   }
 }
+
+export function lowStockStaffEmail(payload: {
+  productId: number
+  productName: string
+  stockQty: string
+  reorderLevel: string
+  unit: string
+}) {
+  const rows = [
+    detailRow('Product', escapeHtml(payload.productName)),
+    detailRow('On hand', `${escapeHtml(payload.stockQty)} ${escapeHtml(payload.unit)}`),
+    detailRow('Reorder at', `${escapeHtml(payload.reorderLevel)} ${escapeHtml(payload.unit)}`),
+    detailRow('Product ID', `#${payload.productId}`),
+  ].join('')
+
+  const html = renderEmailLayout({
+    preheader: `Low stock: ${payload.productName}`,
+    title: 'Low stock alert',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Stock has dropped to or below the reorder level. Plan procurement or a stock-in movement.
+      </p>
+      ${detailsTable(rows)}`,
+    cta: {
+      label: 'Open inventory',
+      href: `${getAppUrl()}/dashboard/inventory`,
+    },
+    footerNote: 'Inventory notification.',
+  })
+
+  return {
+    subject: `Low stock: ${payload.productName}`,
+    html,
+    text: `Low stock: ${payload.productName}\nOn hand: ${payload.stockQty} ${payload.unit}\nReorder: ${payload.reorderLevel}`,
+  }
+}

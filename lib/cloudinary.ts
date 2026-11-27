@@ -77,3 +77,26 @@ export async function uploadMarketingAsset(
 
   return { url: result.secure_url, publicId: result.public_id }
 }
+
+export function getDeliveriesFolder(): string {
+  return `${getCloudinaryRootFolder()}/deliveries`
+}
+
+export async function uploadDeliveryProofImage(
+  file: Buffer,
+  deliveryId: number,
+  mimeType = 'image/jpeg',
+): Promise<string> {
+  const cld = getCloudinary()
+  const base64 = `data:${mimeType};base64,${file.toString('base64')}`
+  const stamp = Date.now()
+
+  const result = await cld.uploader.upload(base64, {
+    folder: getDeliveriesFolder(),
+    public_id: `pod-${deliveryId}-${stamp}`,
+    overwrite: false,
+    resource_type: 'image',
+  })
+
+  return result.secure_url
+}

@@ -1,5 +1,6 @@
 import { getCatalogProducts, getFeaturedProducts } from '@/lib/products'
 import { allProduce } from '@/lib/produce'
+import { PRODUCT_PLACEHOLDER } from '@/lib/product-image'
 import type { ProduceVisualItem } from '@/lib/media'
 
 function catalogToVisual(
@@ -8,7 +9,7 @@ function catalogToVisual(
   return {
     slug: product.slug,
     name: product.name,
-    image: product.imageUrl || '/placeholder.svg',
+    image: product.imageUrl || PRODUCT_PLACEHOLDER,
     tagline: product.description ?? product.categoryName ?? 'Fresh produce',
   }
 }

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { formatKes } from '@/lib/format-money'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -51,7 +52,23 @@ export default async function PODetailPage({ params }: Props) {
           <CardTitle className="text-base">Line items</CardTitle>
         </CardHeader>
         <CardContent>
-          <PODetailItems items={po.items ?? []} total={po.total} />
+              <PODetailItems items={po.items ?? []} total={po.total} />
+              <p className="mt-4 text-sm text-muted-foreground">
+                Paid: {formatKes(po.amountPaid ?? '0')} · Balance:{' '}
+                {formatKes(parseFloat(po.total) - parseFloat(po.amountPaid ?? '0'))}
+              </p>
+              {po.status === 'received' &&
+                parseFloat(po.total) - parseFloat(po.amountPaid ?? '0') > 0.009 && (
+                  <Button
+                    nativeButton={false}
+                    render={<Link href={`/dashboard/books/payments/new?type=po&id=${po.id}`} />}
+                    className="mt-4"
+                    size="sm"
+                    variant="outline"
+                  >
+                    Record supplier payment
+                  </Button>
+                )}
           {po.notes && (
             <p className="mt-4 text-sm text-muted-foreground">
               <strong>Notes:</strong> {po.notes}

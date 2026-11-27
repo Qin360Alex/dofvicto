@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat('en-KE', {
@@ -37,7 +38,7 @@ export function LeadsList({ leads }: { leads: LeadRow[] }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+      <TableScroll>
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -96,7 +97,7 @@ export function LeadsList({ leads }: { leads: LeadRow[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   )
 }

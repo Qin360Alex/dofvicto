@@ -1,10 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, Sprout } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import type { CatalogProduct } from '@/lib/product-types'
 import { getStockStatus } from '@/lib/product-types'
 import { ProductPrice } from '@/components/catalog/product-price'
 import { StockBadge } from '@/components/catalog/stock-badge'
+import { PRODUCT_PLACEHOLDER } from '@/lib/product-image'
 import { cn } from '@/lib/utils'
 
 type ProduceCardProps = {
@@ -15,7 +16,7 @@ type ProduceCardProps = {
 
 export function ProduceCard({ product, size = 'sm', className }: ProduceCardProps) {
   const status = getStockStatus(product.stockQty, product.reorderLevel)
-  const imageSrc = product.imageUrl || '/placeholder.svg'
+  const imageSrc = product.imageUrl || PRODUCT_PLACEHOLDER
   const href = `/produce/${product.slug}`
 
   return (
@@ -38,20 +39,13 @@ export function ProduceCard({ product, size = 'sm', className }: ProduceCardProp
           size === 'lg' && 'aspect-[5/4]',
         )}
       >
-        {product.imageUrl ? (
-          <Image
-            src={imageSrc}
-            alt={product.name}
-            width={400}
-            height={400}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-primary/40">
-            <Sprout className="h-12 w-12" aria-hidden="true" />
-            <span className="text-xs font-medium uppercase tracking-wider">Fresh produce</span>
-          </div>
-        )}
+        <Image
+          src={imageSrc}
+          alt={product.name}
+          width={400}
+          height={400}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
         <div className="absolute top-3 left-3">
           <StockBadge status={status} />
         </div>

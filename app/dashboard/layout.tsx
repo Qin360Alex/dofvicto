@@ -18,8 +18,6 @@ export default async function DashboardLayout({
       <DashboardShell
         role={session.role}
         user={{ name: session.user.name, email: session.user.email }}
-        title="Operations Centre"
-        subtitle="DOFVICTO Fresh Produce Supply Chain"
         logoUrl={logo.url}
         logoCacheKey={logo.cacheKey}
       >

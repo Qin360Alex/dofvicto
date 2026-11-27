@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { submitQuote, type QuoteState } from "@/app/actions/quote"
 import { contact } from "@/lib/produce"
+import { hasSecondaryPhone, telHref, whatsappHref } from "@/lib/contact-links"
+import { buyerSegmentOptions, type BuyerSegment } from "@/lib/site-contact"
 
 type ProductOption = { id: number; name: string; slug: string }
 
@@ -29,10 +31,12 @@ function SubmitButton() {
 export function QuoteSection({
   products,
   defaultProduct = '',
+  defaultSegment = '',
   embedded = false,
 }: {
   products: ProductOption[]
   defaultProduct?: string
+  defaultSegment?: string
   embedded?: boolean
 }) {
   const router = useRouter()
@@ -54,18 +58,40 @@ export function QuoteSection({
     }
   }, [state, router])
 
-  const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(
-    "Hello DOFVICTO, I would like to request a quote for fresh produce.",
-  )}`
+  const waLink = whatsappHref("Hello DOFVICTO, I would like to request a quote for fresh produce.")
 
   const matchedProduct =
     defaultProduct &&
     (products.find((p) => p.name.toLowerCase() === defaultProduct.toLowerCase())?.name ??
       defaultProduct)
 
+  const validSegment = buyerSegmentOptions.some((o) => o.value === defaultSegment)
+    ? (defaultSegment as BuyerSegment)
+    : ''
+
   const form = (
           <form ref={formRef} action={formAction} className="rounded-2xl border border-border bg-card p-6 sm:p-8">
             <div className="grid gap-5">
+              <div className="grid gap-2">
+                <Label htmlFor="segment">I&apos;m buying for *</Label>
+                <select
+                  id="segment"
+                  name="segment"
+                  required
+                  defaultValue={validSegment}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="" disabled>
+                    Select buyer type
+                  </option>
+                  {buyerSegmentOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} — {opt.description}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Full name *</Label>
@@ -132,8 +158,8 @@ export function QuoteSection({
               Request a quotation
             </h2>
             <p className="max-w-md leading-relaxed text-muted-foreground text-pretty">
-              Tell us what you need and your preferred volumes. We supply retail and wholesale, locally and for export,
-              with delivery available at a fee.
+              Tell us who you are buying for and what you need. We supply retail, wholesale and export with delivery
+              available at a fee.
             </p>
 
             <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
@@ -141,7 +167,7 @@ export function QuoteSection({
               <Button
                 nativeButton={false}
                 render={
-                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer" />
+                  <a href={waLink} target="_blank" rel="noopener noreferrer" />
                 }
                 variant="outline"
                 className="w-full justify-center bg-transparent"
@@ -150,12 +176,14 @@ export function QuoteSection({
                 Message us on WhatsApp
               </Button>
               <div className="grid gap-1 pt-1 text-sm text-muted-foreground">
-                <a className="hover:text-primary" href={`tel:${contact.phonePrimary.replace(/\s/g, "")}`}>
+                <a className="hover:text-primary" href={telHref(contact.phonePrimary)}>
                   {contact.phonePrimary}
                 </a>
-                <a className="hover:text-primary" href={`tel:${contact.phoneSecondary.replace(/\s/g, "")}`}>
-                  {contact.phoneSecondary}
-                </a>
+                {hasSecondaryPhone() && contact.phoneSecondary && (
+                  <a className="hover:text-primary" href={telHref(contact.phoneSecondary)}>
+                    {contact.phoneSecondary}
+                  </a>
+                )}
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
+import { WhatsAppFab } from '@/components/whatsapp-fab'
 import { getBrandLogo } from '@/lib/marketing-media-store'
 import { Sprout, ArrowLeft } from 'lucide-react'
 
@@ -78,6 +79,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <div className="w-full max-w-md">{children}</div>
         </div>
       </main>
+      <WhatsAppFab />
     </div>
   )
 }

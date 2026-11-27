@@ -2,11 +2,10 @@ import Link from 'next/link'
 import { MessageCircle, Phone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { contact } from '@/lib/produce'
+import { telHref, whatsappHref } from '@/lib/contact-links'
 
 export function FinalCta() {
-  const whatsappHref = `https://wa.me/${contact.whatsappPrimary}?text=${encodeURIComponent(
-    'Hello DOFVICTO, I would like to enquire about fresh produce.',
-  )}`
+  const waLink = whatsappHref('Hello DOFVICTO, I would like to enquire about fresh produce.')
 
   return (
     <section id="contact" className="scroll-mt-20 border-t border-border bg-secondary/30">
@@ -28,7 +27,7 @@ export function FinalCta() {
             variant="outline"
             nativeButton={false}
             render={
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" />
+              <a href={waLink} target="_blank" rel="noopener noreferrer" />
             }
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -36,7 +35,7 @@ export function FinalCta() {
           </Button>
         </div>
         <a
-          href={`tel:${contact.phonePrimary.replace(/\s/g, '')}`}
+          href={telHref(contact.phonePrimary)}
           className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />

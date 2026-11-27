@@ -10,6 +10,8 @@ import { getInvoiceById } from '@/lib/invoices'
 import { requireRole } from '@/lib/rbac'
 import { toEmailLineItems } from '@/lib/sales-parse'
 import { INVOICE_STATUSES, type InvoiceStatus } from '@/lib/invoice-types'
+import { recordInvoicePayment } from '@/app/actions/payments'
+import { parseMoney } from '@/lib/format-money'
 
 export type InvoiceActionState = { success: boolean; message: string }
 
@@ -130,22 +132,11 @@ export async function updateInvoiceStatus(
 }
 
 export async function markInvoicePaid(invoiceId: number): Promise<InvoiceActionState> {
-  await requireRole(['super_admin', 'sales'])
-
   const [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1)
   if (!invoice) return { success: false, message: 'Invoice not found.' }
 
-  await db
-    .update(invoices)
-    .set({
-      status: 'paid',
-      amountPaid: invoice.total,
-      updatedAt: new Date(),
-    })
-    .where(eq(invoices.id, invoiceId))
+  const balance = parseMoney(invoice.total) - parseMoney(invoice.amountPaid)
+  if (balance <= 0) return { success: false, message: 'Invoice is already paid.' }
 
-  revalidatePath('/dashboard/invoices')
-  revalidatePath(`/dashboard/invoices/${invoiceId}`)
-
-  return { success: true, message: 'Invoice marked as paid.' }
+  return recordInvoicePayment(invoiceId, balance, 'mpesa', 'Marked paid from invoice screen')
 }

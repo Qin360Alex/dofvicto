@@ -1,12 +1,19 @@
 import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { invoices, orders, purchaseOrders, quotations } from '@/lib/db/schema'
+import { deliveries, invoices, orders, purchaseOrders, quotations } from '@/lib/db/schema'
 
 function padSeq(n: number): string {
   return String(n).padStart(4, '0')
 }
 
-async function yearCount(table: typeof quotations | typeof orders | typeof invoices): Promise<number> {
+async function yearCount(
+  table:
+    | typeof quotations
+    | typeof orders
+    | typeof invoices
+    | typeof purchaseOrders
+    | typeof deliveries,
+): Promise<number> {
   const year = new Date().getFullYear()
   const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
@@ -33,4 +40,9 @@ export async function nextInvoiceNumber(): Promise<string> {
 export async function nextPONumber(): Promise<string> {
   const seq = await yearCount(purchaseOrders)
   return `PO-${new Date().getFullYear()}-${padSeq(seq)}`
+}
+
+export async function nextDeliveryNumber(): Promise<string> {
+  const seq = await yearCount(deliveries)
+  return `DEL-${new Date().getFullYear()}-${padSeq(seq)}`
 }

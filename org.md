@@ -18,7 +18,7 @@
 | Neon Postgres + Drizzle schema (auth + products + inventory tables) | ✅ |
 | DB seed — 2 categories, 12 products | ✅ |
 | `.env.local` / `db:setup` scripts | ✅ |
-| Produce product images in `public/produce/` | ⬜ Missing — falls back to placeholder |
+| Produce product images in `public/produce/` | ⬜ Optional — Cloudinary + branded SVG fallback |
 | Quote form persists to DB (`leads` table) | ✅ |
 
 ---
@@ -201,36 +201,83 @@ Registered customer (B2B)
 
 ### Explicitly after Phase 5B
 
+- Phase 5C — Communicating UI (segment-first marketing)
 - Sprint 6 (deliveries + admin reports) — internal ops
 - Phase 7 — campaigns, WhatsApp API automation
 - M-Pesa, PWA, export docs — Phase 8
 
 ---
 
-## Phase 6 — Deliveries + Reports ⬜ NOT STARTED
+## Phase 5C — Communicating UI ✅ DONE
+
+**Goal:** Visitors immediately understand who DOFVICTO serves, trust the operation, and convert with less friction.
+
+| Slice | Item | Status |
+|-------|------|--------|
+| **5C.1** | Segment-first homepage — hero chooser (Retail / Wholesale / Export) | ✅ |
+| **5C.1** | Shorter homepage (featured → farm media → how it works → ops → trust → CTA) | ✅ |
+| **5C.1** | `/retail` page — home buyers & small shops | ✅ |
+| **5C.2** | Richer testimonials with segment badges | ✅ |
+| **5C.2** | “Trusted by” buyer-type strip | ✅ |
+| **5C.2** | Operations gallery proof captions | ✅ |
+| **5C.2** | Live trust stats from catalog (product count, in-stock) | ✅ |
+| **Fallbacks** | Branded `placeholder-produce.svg` for missing product images | ✅ |
+| **5C.3** | Product detail storytelling (ideal for, seasonality, storage) | ✅ |
+| **5C.3** | Category intros on catalog filter (fruit / vegetable) | ✅ |
+| **5C.4** | Contact upgrade — hours, delivery zones, embedded map | ✅ |
+| **5C.5** | Scroll-reveal motion (respects `prefers-reduced-motion`) | ✅ |
+| **5C.6** | Quote form buyer-segment field → prefixed in lead message | ✅ |
+| **5C.7** | Nav: Retail + FAQ in header; `/retail` in sitemap | ✅ |
+| **5C.7** | Removed dead `about-section.tsx`, `produce-catalog.tsx` | ✅ |
+
+**Key files:** `lib/site-contact.ts`, `lib/content/trust.ts`, `lib/product-story.ts`, `components/marketing/segment-chooser.tsx`, `app/(marketing)/retail/page.tsx`
+
+---
+
+## Phase 6 — Books (Finance) ✅ MVP
+
+**Nairobi single branch** — all expenses and payments tagged `Nairobi`.
+
+| Item | Status |
+|------|--------|
+| F0 — One login, role-based redirect | ✅ |
+| F1 — Expenses + payments tables | ✅ |
+| F1 — Invoice / PO payments wired to ledger | ✅ |
+| F2 — Books overview (cash in/out, AR, AP, margin est.) | ✅ |
+| F2 — AR / AP screens | ✅ |
+| F3 — CSV exports (expenses, payments, AR, AP) | ✅ |
+| Nav — Books section in dashboard | ✅ |
+| Migrate — `pnpm db:migrate-books` or `pnpm db:push` | ✅ |
+
+Route: `/dashboard/books` (+ expenses, payments, ar, ap, reports)
+
+---
+
+## Phase 6b — Deliveries + Reports ✅ DONE (MVP)
 
 **Goal:** Fulfillment visibility + management decisions.
 
 | Item | Status |
 |------|--------|
-| `deliveries` table + driver assignment | ⬜ |
-| Delivery status workflow + proof of delivery (photo) | ⬜ |
-| Sales / inventory / procurement / marketing dashboards | ⬜ |
-| Export-ready reports (CSV/PDF) | ⬜ |
+| `deliveries` table + driver assignment | ✅ `pnpm db:migrate-deliveries` |
+| Delivery status workflow + proof of delivery (photo URL) | ✅ `/dashboard/deliveries` |
+| Sales / inventory / procurement / marketing dashboards | ✅ `/dashboard/reports` KPIs |
+| Export-ready reports (CSV/PDF) | ✅ `/api/reports/export` (CSV); PDF ⬜ |
 
 ---
 
-## Phase 7 — Marketing + WhatsApp ⬜ NOT STARTED
+## Phase 7 — Marketing + WhatsApp ✅ MVP
 
 **Goal:** Leads don't die in a notebook.
 
 | Item | Status |
 |------|--------|
 | Lead pipeline UI (New → Interested → Quoted → Won/Lost) | ✅ `/dashboard/leads` |
-| Campaign records + segmentation | ⬜ |
-| WhatsApp deep links (current) | ✅ Basic `wa.me` links |
-| WhatsApp Business API / automated notifications | ⬜ |
-| Email on new lead / low stock | 🟡 Lead + sales emails via Gmail/Mailjet; low-stock email ⬜ |
+| Campaign records + segmentation | ✅ `/dashboard/campaigns` + `pnpm db:migrate-campaigns` |
+| WhatsApp deep links (current) | ✅ Lead follow-up + per-contact campaign `wa.me` |
+| WhatsApp Business API / automated notifications | ⬜ (deferred) |
+| Email on new lead / low stock | ✅ Lead mail + low-stock alert on reorder breach |
+| Delivery POD photo upload | ✅ `/api/upload/delivery` → Cloudinary |
 
 ---
 
@@ -247,9 +294,8 @@ Registered customer (B2B)
 ## Recommended build order (updated)
 
 ```
-DONE:  Phases 1–5 (admin + CRM + sales + procurement)
-NEXT:  Phase 5B — Customer experience & public marketing  ← before Sprint 6
-THEN:  Phase 6 — Deliveries + admin reports
+DONE:  Phases 1–5 + 5B + 5C (admin + CRM + public marketing)
+NEXT:  Phase 6 — Deliveries + admin reports
 THEN:  Phase 7 — Campaigns + WhatsApp automation
 ```
 

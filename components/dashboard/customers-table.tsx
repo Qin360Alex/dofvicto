@@ -5,6 +5,7 @@ import { Pencil, Users, Phone, MapPin } from 'lucide-react'
 import type { CustomerRow } from '@/lib/customer-types'
 import { CUSTOMER_SEGMENT_LABELS } from '@/lib/customer-types'
 import { Badge } from '@/components/ui/badge'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 import { Button } from '@/components/ui/button'
 
 function formatDate(date: Date) {
@@ -33,7 +34,7 @@ export function CustomersTable({ customers }: { customers: CustomerRow[] }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+      <TableScroll>
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -88,7 +89,7 @@ export function CustomersTable({ customers }: { customers: CustomerRow[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   )
 }

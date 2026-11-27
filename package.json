@@ -14,6 +14,11 @@
     "db:seed-admin": "tsx scripts/seed-admin.ts",
     "db:reset-admin": "tsx scripts/reset-admin.ts",
     "db:seed-marketing": "tsx scripts/migrate-marketing-table.ts && tsx scripts/seed-marketing-media.ts",
+    "db:migrate-books": "tsx scripts/migrate-books-tables.ts",
+    "db:migrate-deliveries": "tsx scripts/migrate-deliveries-tables.ts",
+    "db:migrate-campaigns": "tsx scripts/migrate-campaigns-tables.ts",
+    "db:check": "tsx scripts/db-check.ts",
+    "db:wipe-data": "tsx scripts/wipe-data-keep-admins.ts",
     "db:setup": "pnpm db:push && pnpm db:seed && pnpm db:seed-admin"
   },
   "dependencies": {

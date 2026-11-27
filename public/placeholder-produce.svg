@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Fresh produce">
+  <rect width="400" height="400" fill="#f4f7f2"/>
+  <circle cx="200" cy="168" r="72" fill="#2d5a3d" opacity="0.12"/>
+  <path d="M200 108c-28 0-52 22-56 52-4 32 18 58 46 64 4 24 18 40 38 44 20-4 34-20 38-44 28-6 50-32 46-64-4-30-28-52-56-52z" fill="#3d7a4f" opacity="0.35"/>
+  <path d="M200 128c-8 28 8 52 28 64-12 8-28 12-44 10 16-18 22-42 16-74z" fill="#5cb85c" opacity="0.5"/>
+  <text x="200" y="300" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#2d5a3d" font-weight="600">DOFVICTO</text>
+  <text x="200" y="328" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#5a7a62">Fresh produce</text>
+</svg>

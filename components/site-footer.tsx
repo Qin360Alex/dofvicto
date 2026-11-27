@@ -1,10 +1,13 @@
 import Link from "next/link"
-import { MapPin, Phone, Mail } from "lucide-react"
+import { MapPin, Phone, Mail, MessageCircle } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { contact } from "@/lib/produce"
+import { hasSecondaryPhone, telHref, whatsappHref } from "@/lib/contact-links"
+import { footerSignIn } from "@/lib/site-nav-copy"
 
 const exploreLinks = [
   { href: "/produce", label: "Produce catalog" },
+  { href: "/retail", label: "Retail & home" },
   { href: "/wholesale", label: "Wholesale & B2B" },
   { href: "/export", label: "Export buyers" },
   { href: "/about", label: "About us" },
@@ -13,8 +16,8 @@ const exploreLinks = [
 ]
 
 const accountLinks = [
-  { href: "/login?callbackUrl=/portal", label: "Customer login" },
-  { href: "/login", label: "Staff portal" },
+  footerSignIn.buyer,
+  footerSignIn.staff,
 ]
 
 export function SiteFooter({ logoUrl, logoCacheKey }: { logoUrl?: string; logoCacheKey?: string }) {
@@ -52,14 +55,27 @@ export function SiteFooter({ logoUrl, logoCacheKey }: { logoUrl?: string; logoCa
           <ul className="space-y-3 text-sm text-sidebar-foreground/70">
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-sidebar-primary" aria-hidden="true" />
-              <a href={`tel:${contact.phonePrimary.replace(/\s/g, "")}`} className="hover:text-sidebar-primary">
+              <a href={telHref(contact.phonePrimary)} className="hover:text-sidebar-primary">
                 {contact.phonePrimary}
               </a>
             </li>
+            {hasSecondaryPhone() && contact.phoneSecondary && (
+              <li className="flex items-center gap-2">
+                <Phone className="h-4 w-4 shrink-0 text-sidebar-primary" aria-hidden="true" />
+                <a href={telHref(contact.phoneSecondary)} className="hover:text-sidebar-primary">
+                  {contact.phoneSecondary}
+                </a>
+              </li>
+            )}
             <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 shrink-0 text-sidebar-primary" aria-hidden="true" />
-              <a href={`tel:${contact.phoneSecondary.replace(/\s/g, "")}`} className="hover:text-sidebar-primary">
-                {contact.phoneSecondary}
+              <MessageCircle className="h-4 w-4 shrink-0 text-sidebar-primary" aria-hidden="true" />
+              <a
+                href={whatsappHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-sidebar-primary"
+              >
+                WhatsApp {contact.phonePrimary}
               </a>
             </li>
             <li className="flex items-center gap-2">

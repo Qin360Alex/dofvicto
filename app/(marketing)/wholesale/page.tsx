@@ -209,7 +209,7 @@ export default async function WholesalePage() {
               render={<Link href="/login?callbackUrl=/portal" />}
               className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
             >
-              Customer login
+              Sign in
             </Button>
           </div>
         </div>

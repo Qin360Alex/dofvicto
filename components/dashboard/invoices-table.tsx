@@ -7,6 +7,7 @@ import { INVOICE_STATUS_LABELS, INVOICE_STATUS_COLORS } from '@/lib/invoice-type
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 
 function formatKes(v: string) {
   return `KES ${parseFloat(v).toLocaleString('en-KE', { minimumFractionDigits: 2 })}`
@@ -25,7 +26,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+      <TableScroll>
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -58,7 +59,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   )
 }

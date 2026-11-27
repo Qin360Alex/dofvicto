@@ -11,6 +11,7 @@ import { StockBadge } from '@/components/catalog/stock-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 
 export function ProductsTable({
   products,
@@ -39,7 +40,7 @@ export function ProductsTable({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+      <TableScroll>
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -136,7 +137,7 @@ export function ProductsTable({
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   )
 }

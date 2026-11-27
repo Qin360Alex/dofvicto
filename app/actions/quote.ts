@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { leads } from '@/lib/db/schema'
 import { sendNewLeadNotification, sendQuoteConfirmationToCustomer } from '@/lib/email'
+import { buyerSegmentOptions } from '@/lib/site-contact'
+import { quoteSegmentToCampaignSegment } from '@/lib/campaign-types'
 
 export type QuoteState = {
   success: boolean
@@ -16,11 +18,20 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
   const phone = String(formData.get('phone') ?? '').trim()
   const email = String(formData.get('email') ?? '').trim()
   const product = String(formData.get('product') ?? '').trim()
-  const message = String(formData.get('message') ?? '').trim()
+  const rawMessage = String(formData.get('message') ?? '').trim()
+  const segment = String(formData.get('segment') ?? '').trim()
+  const segmentLabel = buyerSegmentOptions.find((o) => o.value === segment)?.label
 
   if (!name || !phone) {
     return { success: false, message: 'Please provide at least your name and phone number.' }
   }
+
+  if (!segmentLabel) {
+    return { success: false, message: 'Please tell us who you are buying for.' }
+  }
+
+  const messageParts = [`[${segmentLabel}]`, rawMessage].filter(Boolean)
+  const message = messageParts.join(' ')
 
   try {
     const [lead] = await db
@@ -33,6 +44,7 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
         message: message || null,
         source: 'website',
         status: 'new',
+        buyerSegment: quoteSegmentToCampaignSegment(segment),
       })
       .returning({ id: leads.id })
 
@@ -67,6 +79,7 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
   const params = new URLSearchParams({ name })
   if (product) params.set('product', product)
   if (email) params.set('email', email)
+  if (segment) params.set('segment', segment)
 
   return {
     success: true,

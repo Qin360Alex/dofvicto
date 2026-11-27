@@ -49,7 +49,7 @@ export function UserMenu({ name, email, role }: UserMenuProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-left transition-colors hover:bg-muted/50"
+        className="flex max-w-[min(100vw-8rem,16rem)] items-center gap-2 rounded-xl border border-border bg-card px-2 py-1.5 text-left transition-colors hover:bg-muted/50 sm:gap-3 sm:px-3 sm:py-2"
         aria-expanded={open}
         aria-haspopup="menu"
       >

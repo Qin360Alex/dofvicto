@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { MarketingImage } from '@/components/marketing/marketing-image'
-import { resolveMediaUrl } from '@/lib/marketing-media-store'
-import type { HeroMediaKey } from '@/lib/marketing-media-slots'
+import { resolveMarketingSlot } from '@/lib/marketing-media-store'
+import type { MarketingSlotId } from '@/lib/marketing-media-slots'
 import { cn } from '@/lib/utils'
 
 type Cta = {
@@ -17,7 +17,7 @@ type PageHeroProps = {
   title: string
   description?: string
   image?: string
-  imageKey?: HeroMediaKey
+  imageKey?: MarketingSlotId
   imageAlt?: string
   ctas?: Cta[]
   breadcrumbs?: { label: string; href?: string }[]
@@ -38,7 +38,7 @@ export async function PageHero({
   compact,
 }: PageHeroProps) {
   const heroImage = imageKey
-    ? await resolveMediaUrl(imageKey, { width: 960, height: 720, crop: 'fill', gravity: 'auto' })
+    ? await resolveMarketingSlot(imageKey, { width: 960, height: 720, crop: 'fill', gravity: 'auto' })
     : image
       ? { src: image, alt: imageAlt ?? title }
       : null

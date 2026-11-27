@@ -7,14 +7,12 @@ import { db } from '@/lib/db'
 import { user } from '@/lib/db/schema'
 import { requireRole } from '@/lib/rbac'
 import { sendStaffWelcomeEmail } from '@/lib/email'
-import { ROLES, ROLE_LABELS, type Role } from '@/lib/roles'
+import { ROLE_LABELS, isRole, isStaffRole, type Role } from '@/lib/roles'
 
 export type UserActionState = {
   success: boolean
   message: string
 }
-
-const STAFF_ROLES_FOR_CREATE = ROLES.filter((r) => r !== 'customer')
 
 export async function createStaffUser(
   _prev: UserActionState,
@@ -35,7 +33,7 @@ export async function createStaffUser(
     return { success: false, message: 'Password must be at least 8 characters.' }
   }
 
-  if (!STAFF_ROLES_FOR_CREATE.includes(role) || role === 'customer') {
+  if (!isRole(role) || !isStaffRole(role)) {
     return { success: false, message: 'Please select a valid staff role.' }
   }
 
@@ -68,9 +66,9 @@ export async function createStaffUser(
 }
 
 export async function updateUserRole(userId: string, newRole: Role): Promise<UserActionState> {
-  const { session } = await requireRole(['super_admin'])
+  const session = await requireRole(['super_admin'])
 
-  if (!STAFF_ROLES_FOR_CREATE.includes(newRole)) {
+  if (!isRole(newRole) || !isStaffRole(newRole)) {
     return { success: false, message: 'Invalid role.' }
   }
 

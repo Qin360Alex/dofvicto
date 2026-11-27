@@ -9,4 +9,5 @@ export {
   sendOrderStatusToCustomer,
   sendInvoiceToCustomer,
   sendOrderStaffNotification,
+  sendLowStockNotification,
 } from '@/lib/email/send'

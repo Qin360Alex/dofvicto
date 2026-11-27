@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { formatKes } from '@/lib/format-money'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -55,8 +56,20 @@ export default async function InvoiceDetailPage({ params }: Props) {
         <CardContent>
           <DocumentLineItems items={invoice.items ?? []} total={invoice.total} />
           <p className="mt-4 text-sm text-muted-foreground">
-            Paid: KES {parseFloat(invoice.amountPaid).toLocaleString('en-KE', { minimumFractionDigits: 2 })}
+            Paid: {formatKes(invoice.amountPaid)} · Balance:{' '}
+            {formatKes(parseFloat(invoice.total) - parseFloat(invoice.amountPaid))}
           </p>
+          {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
+            <Button
+              nativeButton={false}
+              render={<Link href={`/dashboard/books/payments/new?type=invoice&id=${invoice.id}`} />}
+              className="mt-4"
+              size="sm"
+              variant="outline"
+            >
+              Record payment in Books
+            </Button>
+          )}
         </CardContent>
       </Card>
     </div>

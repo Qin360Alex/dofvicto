@@ -52,6 +52,7 @@ export type LeadRow = {
   assigneeName: string | null
   notes: string | null
   customerId: number | null
+  buyerSegment: string | null
   createdAt: Date
   updatedAt: Date
 }

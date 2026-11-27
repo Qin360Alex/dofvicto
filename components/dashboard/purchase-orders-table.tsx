@@ -10,6 +10,7 @@ import { PO_STATUSES, PO_STATUS_LABELS, PO_STATUS_COLORS } from '@/lib/purchase-
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 
 function formatKes(v: string) {
   return `KES ${parseFloat(v).toLocaleString('en-KE', { minimumFractionDigits: 2 })}`
@@ -40,7 +41,7 @@ export function PurchaseOrdersTable({ orders }: { orders: PurchaseOrderRow[] }) 
 
   return (
     <div className={cn('overflow-hidden rounded-2xl border border-border bg-card shadow-sm', pending && 'opacity-70')}>
-      <div className="overflow-x-auto">
+      <TableScroll>
         <table className="w-full min-w-[800px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -86,7 +87,7 @@ export function PurchaseOrdersTable({ orders }: { orders: PurchaseOrderRow[] }) 
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   )
 }

@@ -3,11 +3,10 @@ import { resolve } from 'path'
 
 config({ path: resolve(process.cwd(), '.env.local') })
 
-import { db, pool } from '../lib/db'
-import { categories, products } from '../lib/db/schema'
-import { allProduce } from '../lib/produce'
-
 async function seed() {
+  const { db, pool } = await import('../lib/db')
+  const { categories, products } = await import('../lib/db/schema')
+  const { allProduce } = await import('../lib/produce')
   console.log('Seeding categories…')
 
   await db
@@ -55,11 +54,10 @@ async function seed() {
 
   const productCount = await db.select().from(products)
   console.log(`Done — ${categoryRows.length} categories, ${productCount.length} products in DB.`)
+  await pool.end()
 }
 
-seed()
-  .catch((error) => {
-    console.error('Seed failed:', error)
-    process.exitCode = 1
-  })
-  .finally(() => pool.end())
+seed().catch((error) => {
+  console.error('Seed failed:', error)
+  process.exit(1)
+})

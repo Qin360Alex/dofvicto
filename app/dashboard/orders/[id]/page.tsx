@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getOrderById } from '@/lib/orders'
+import { getDeliveryByOrderId, getDeliveryDrivers } from '@/lib/deliveries'
 import { getInvoiceByOrderId } from '@/lib/invoices'
+import { OrderDeliveryPanel } from '@/components/dashboard/order-delivery-panel'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '@/lib/order-types'
 import { DocumentLineItems } from '@/components/dashboard/document-line-items'
 import { OrderActions } from '@/components/dashboard/order-actions'
@@ -15,7 +17,7 @@ import { cn } from '@/lib/utils'
 type Props = { params: Promise<{ id: string }> }
 
 export default async function OrderDetailPage({ params }: Props) {
-  await requireRole(['super_admin', 'sales', 'delivery'])
+  const session = await requireRole(['super_admin', 'sales', 'delivery'])
 
   const { id } = await params
   const orderId = Number(id)
@@ -24,7 +26,14 @@ export default async function OrderDetailPage({ params }: Props) {
   const order = await getOrderById(orderId)
   if (!order) notFound()
 
-  const invoice = await getInvoiceByOrderId(orderId)
+  const [invoice, delivery, drivers] = await Promise.all([
+    getInvoiceByOrderId(orderId),
+    getDeliveryByOrderId(orderId),
+    session.user.role === 'super_admin' || session.user.role === 'sales'
+      ? getDeliveryDrivers()
+      : Promise.resolve([]),
+  ])
+  const canSchedule = session.user.role === 'super_admin' || session.user.role === 'sales'
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -46,6 +55,14 @@ export default async function OrderDetailPage({ params }: Props) {
         </div>
         <OrderActions orderId={order.id} invoiceId={invoice?.id ?? null} />
       </div>
+
+      <OrderDeliveryPanel
+        orderId={order.id}
+        orderStatus={order.status}
+        delivery={delivery}
+        drivers={drivers}
+        canSchedule={canSchedule}
+      />
 
       <Card>
         <CardHeader>

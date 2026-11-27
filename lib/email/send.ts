@@ -1,4 +1,4 @@
-import { getSalesNotificationEmail } from '@/lib/email/config'
+import { getInventoryNotificationEmail, getSalesNotificationEmail } from '@/lib/email/config'
 import { sendEmailAsync } from '@/lib/email/transport'
 import * as templates from '@/lib/email/templates/messages'
 import type { LeadStatus } from '@/lib/lead-types'
@@ -154,6 +154,22 @@ export function sendOrderStaffNotification(payload: {
   const msg = templates.orderStaffNotificationEmail(payload)
   sendEmailAsync({
     to: getSalesNotificationEmail(),
+    subject: msg.subject,
+    html: msg.html,
+    text: msg.text,
+  })
+}
+
+export function sendLowStockNotification(payload: {
+  productId: number
+  productName: string
+  stockQty: string
+  reorderLevel: string
+  unit: string
+}): void {
+  const msg = templates.lowStockStaffEmail(payload)
+  sendEmailAsync({
+    to: getInventoryNotificationEmail(),
     subject: msg.subject,
     html: msg.html,
     text: msg.text,

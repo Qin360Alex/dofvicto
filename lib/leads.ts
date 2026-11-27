@@ -16,6 +16,7 @@ const leadSelect = {
   assigneeName: user.name,
   notes: leads.notes,
   customerId: leads.customerId,
+  buyerSegment: leads.buyerSegment,
   createdAt: leads.createdAt,
   updatedAt: leads.updatedAt,
 }

@@ -2,14 +2,17 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Sprout } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { PageHero } from '@/components/marketing/page-hero'
+import { ProductStoryPanel } from '@/components/marketing/product-story-panel'
 import { ProductPrice } from '@/components/catalog/product-price'
 import { ProductDetailActions } from '@/components/catalog/product-detail-actions'
 import { StockBadge } from '@/components/catalog/stock-badge'
 import { ProduceCard } from '@/components/catalog/produce-card'
 import { getProductBySlug, getCatalogProducts } from '@/lib/products'
 import { getStockStatus } from '@/lib/product-types'
+import { getProductStory } from '@/lib/product-story'
+import { PRODUCT_PLACEHOLDER } from '@/lib/product-image'
 import { JsonLd } from '@/components/seo/json-ld'
 import { buildPageMetadata, productJsonLd } from '@/lib/seo'
 
@@ -41,6 +44,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
   const status = getStockStatus(product.stockQty, product.reorderLevel)
   const inStock = status !== 'out_of_stock'
+  const story = getProductStory(product)
+  const imageSrc = product.imageUrl || PRODUCT_PLACEHOLDER
 
   const allProducts = await getCatalogProducts()
   const related = allProducts
@@ -82,21 +87,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
             <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-secondary/40 to-primary/5 shadow-lg">
-              {product.imageUrl ? (
-                <Image
-                  src={product.imageUrl}
-                  alt={product.name}
-                  width={800}
-                  height={800}
-                  className="aspect-square w-full object-cover"
-                  priority
-                />
-              ) : (
-                <div className="flex aspect-square flex-col items-center justify-center gap-3 text-primary/30">
-                  <Sprout className="h-20 w-20" aria-hidden="true" />
-                  <span className="text-sm font-medium uppercase tracking-wider">Fresh produce</span>
-                </div>
-              )}
+              <Image
+                src={imageSrc}
+                alt={product.name}
+                width={800}
+                height={800}
+                className="aspect-square w-full object-cover"
+                priority
+              />
             </div>
 
             <div className="flex flex-col gap-6">
@@ -140,12 +138,18 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </div>
               </dl>
 
+              <ProductStoryPanel story={story} />
+
               <ProductDetailActions productName={product.name} inStock={inStock} />
 
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Need contract supply, export volumes or a standing weekly order?{' '}
+                Buying for home or a small shop?{' '}
+                <Link href="/retail" className="font-medium text-primary underline-offset-4 hover:underline">
+                  See retail options
+                </Link>
+                . Need contract supply or export volumes?{' '}
                 <Link href="/wholesale" className="font-medium text-primary underline-offset-4 hover:underline">
-                  See our wholesale solutions
+                  Wholesale solutions
                 </Link>{' '}
                 or contact sales directly.
               </p>

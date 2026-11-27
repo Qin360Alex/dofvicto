@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import type { Role, StaffRole } from '@/lib/roles'
-import { isStaffRole } from '@/lib/roles'
+import { isRole, isStaffRole } from '@/lib/roles'
 import { roleHasAccess } from '@/lib/dashboard-nav'
 import { getServerSession } from '@/lib/session'
 
@@ -15,11 +15,13 @@ export async function requireSession() {
 
 export async function requireStaffSession() {
   const session = await requireSession()
-  const role = (session.user as { role?: string }).role
+  const roleRaw = (session.user as { role?: string }).role
 
-  if (!role || !isStaffRole(role)) {
+  if (!roleRaw || !isRole(roleRaw) || !isStaffRole(roleRaw)) {
     redirect('/login?error=staff_only')
   }
+
+  const role = roleRaw
 
   return { ...session, role }
 }

@@ -1,4 +1,5 @@
 import { contact } from '@/lib/produce'
+import { telHref, whatsappHref } from '@/lib/contact-links'
 import { BRAND, getAppUrl } from '@/lib/email/config'
 import { escapeHtml } from '@/lib/email/escape'
 
@@ -13,7 +14,7 @@ export type EmailLayoutOptions = {
 export function renderEmailLayout(options: EmailLayoutOptions): string {
   const { preheader, title, bodyHtml, cta, footerNote } = options
   const appUrl = getAppUrl()
-  const waLink = `https://wa.me/${contact.whatsappPrimary}`
+  const waLink = whatsappHref()
 
   const ctaBlock = cta
     ? `
@@ -58,7 +59,7 @@ export function renderEmailLayout(options: EmailLayoutOptions): string {
               <p style="margin:20px 0 8px;font-size:12px;color:${BRAND.muted};line-height:1.6;">
                 ${footerNote ? `${escapeHtml(footerNote)}<br/><br/>` : ''}
                 <strong>${BRAND.name}</strong> · ${escapeHtml(contact.location)}<br/>
-                <a href="tel:${contact.phonePrimary.replace(/\s/g, '')}" style="color:${BRAND.primary};text-decoration:none;">${escapeHtml(contact.phonePrimary)}</a>
+                <a href="${telHref(contact.phonePrimary)}" style="color:${BRAND.primary};text-decoration:none;">${escapeHtml(contact.phonePrimary)}</a>
                 · <a href="mailto:${contact.email}" style="color:${BRAND.primary};text-decoration:none;">${escapeHtml(contact.email)}</a><br/>
                 <a href="${waLink}" style="color:${BRAND.accent};text-decoration:none;font-weight:500;">Chat on WhatsApp</a>
                 · <a href="${escapeHtml(appUrl)}" style="color:${BRAND.muted};text-decoration:none;">${escapeHtml(appUrl.replace(/^https?:\/\//, ''))}</a>

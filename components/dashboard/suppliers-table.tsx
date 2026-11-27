@@ -9,6 +9,7 @@ import type { SupplierRow } from '@/lib/supplier-types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { TableScroll } from '@/components/dashboard/table-scroll'
 
 export function SuppliersTable({ suppliers }: { suppliers: SupplierRow[] }) {
   const [pending, startTransition] = useTransition()
@@ -35,7 +36,7 @@ export function SuppliersTable({ suppliers }: { suppliers: SupplierRow[] }) {
 
   return (
     <div className={cn('overflow-hidden rounded-2xl border border-border bg-card shadow-sm', pending && 'opacity-70')}>
-      <div className="overflow-x-auto">
+      <TableScroll>
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -81,7 +82,7 @@ export function SuppliersTable({ suppliers }: { suppliers: SupplierRow[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </div>
   )
 }

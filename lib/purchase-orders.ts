@@ -11,6 +11,7 @@ const poSelect = {
   status: purchaseOrders.status,
   subtotal: purchaseOrders.subtotal,
   total: purchaseOrders.total,
+  amountPaid: purchaseOrders.amountPaid,
   notes: purchaseOrders.notes,
   expectedDate: purchaseOrders.expectedDate,
   receivedAt: purchaseOrders.receivedAt,

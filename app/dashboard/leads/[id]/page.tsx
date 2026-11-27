@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Mail, MessageSquare, Package, Phone } from 'lucide-react'
+import { ArrowLeft, Mail, MessageCircle, MessageSquare, Package, Phone } from 'lucide-react'
+import { leadWhatsAppHref } from '@/lib/whatsapp-outreach'
 import { requireRole } from '@/lib/rbac'
 import { getLeadById, getSalesTeam } from '@/lib/leads'
 import {
@@ -73,7 +74,26 @@ export default async function LeadDetailPage({ params }: Props) {
             Received {formatDateTime(lead.createdAt)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            nativeButton={false}
+            render={
+              <a
+                href={leadWhatsAppHref({
+                  phone: lead.phone,
+                  name: lead.name,
+                  productInterest: lead.productInterest,
+                  assigneeName: lead.assigneeName,
+                })}
+                target="_blank"
+                rel="noreferrer"
+              />
+            }
+            size="sm"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            WhatsApp
+          </Button>
           <Button
             nativeButton={false}
             render={<a href={`tel:${lead.phone.replace(/\s/g, '')}`} />}

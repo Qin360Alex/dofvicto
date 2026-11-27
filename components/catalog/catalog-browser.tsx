@@ -5,6 +5,8 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import type { CatalogProduct } from '@/lib/product-types'
 import type { PublicCategory } from '@/lib/products'
 import { ProduceCard } from '@/components/catalog/produce-card'
+import { CategoryIntroPanel } from '@/components/marketing/category-intro-panel'
+import { getCategoryIntro } from '@/lib/content/categories'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -34,6 +36,7 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
   }, [products, search, category, inStockOnly])
 
   const hasFilters = search.trim() !== '' || category !== 'all' || inStockOnly
+  const categoryIntro = category !== 'all' ? getCategoryIntro(category) : undefined
 
   return (
     <div className="space-y-8">
@@ -117,6 +120,8 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
           </div>
         </div>
       </div>
+
+      {categoryIntro && <CategoryIntroPanel intro={categoryIntro} />}
 
       <p className="text-sm text-muted-foreground">
         Showing <span className="font-medium text-foreground">{filtered.length}</span> of{' '}

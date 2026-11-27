@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { getPortalContext } from '@/lib/portal'
 import { getOrderById } from '@/lib/orders'
+import { getDeliveryByOrderId } from '@/lib/deliveries'
+import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from '@/lib/delivery-types'
 import { getInvoiceByOrderId } from '@/lib/invoices'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '@/lib/order-types'
 import { OrderTimeline } from '@/components/portal/order-timeline'
@@ -25,7 +27,10 @@ export default async function PortalOrderDetailPage({ params }: Props) {
   const order = await getOrderById(orderId)
   if (!order || order.customerId !== customer.id) notFound()
 
-  const invoice = await getInvoiceByOrderId(order.id)
+  const [invoice, delivery] = await Promise.all([
+    getInvoiceByOrderId(order.id),
+    getDeliveryByOrderId(order.id),
+  ])
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -52,6 +57,37 @@ export default async function PortalOrderDetailPage({ params }: Props) {
           <OrderTimeline status={order.status} />
         </CardContent>
       </Card>
+
+      {delivery && delivery.status !== 'cancelled' && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Delivery</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <Badge variant="outline" className={cn('font-normal', DELIVERY_STATUS_COLORS[delivery.status])}>
+              {DELIVERY_STATUS_LABELS[delivery.status]}
+            </Badge>
+            {delivery.scheduledDate && (
+              <p className="text-muted-foreground">
+                Scheduled:{' '}
+                {new Date(delivery.scheduledDate).toLocaleString('en-KE', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </p>
+            )}
+            {delivery.status === 'delivered' && delivery.deliveredAt && (
+              <p className="text-muted-foreground">
+                Delivered:{' '}
+                {new Date(delivery.deliveredAt).toLocaleString('en-KE', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

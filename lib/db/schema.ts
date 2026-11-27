@@ -137,6 +137,8 @@ export const leads = pgTable('leads', {
   assignedTo: text('assignedTo').references(() => user.id, { onDelete: 'set null' }),
   notes: text('notes'),
   customerId: integer('customerId'),
+  /** retail | wholesale | export | other — from quote form when available */
+  buyerSegment: text('buyerSegment'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
@@ -267,6 +269,7 @@ export const purchaseOrders = pgTable('purchase_orders', {
   notes: text('notes'),
   expectedDate: timestamp('expectedDate'),
   receivedAt: timestamp('receivedAt'),
+  amountPaid: numeric('amountPaid', { precision: 12, scale: 2 }).notNull().default('0'),
   createdBy: text('createdBy').notNull(),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
@@ -298,4 +301,86 @@ export const purchaseOrderItems = pgTable('purchase_order_items', {
   quantityReceived: numeric('quantityReceived', { precision: 12, scale: 2 })
     .notNull()
     .default('0'),
+})
+
+// --- Books (Finance) — Nairobi single branch --------------------------------
+
+export const expenses = pgTable('expenses', {
+  id: serial('id').primaryKey(),
+  // transport | labour | packaging | utilities | fuel | rent | marketing | other
+  category: text('category').notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  description: text('description').notNull(),
+  payee: text('payee'),
+  expenseDate: timestamp('expenseDate').notNull(),
+  branch: text('branch').notNull().default('Nairobi'),
+  notes: text('notes'),
+  recordedBy: text('recordedBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+/** Cash in (customer) or cash out (supplier / expense). */
+export const payments = pgTable('payments', {
+  id: serial('id').primaryKey(),
+  direction: text('direction').notNull(), // in | out
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  // cash | mpesa | bank | other
+  method: text('method').notNull().default('mpesa'),
+  referenceType: text('referenceType').notNull(), // invoice | purchase_order | expense | general
+  invoiceId: integer('invoiceId'),
+  purchaseOrderId: integer('purchaseOrderId'),
+  expenseId: integer('expenseId'),
+  customerId: integer('customerId'),
+  supplierId: integer('supplierId'),
+  payee: text('payee'),
+  notes: text('notes'),
+  paidAt: timestamp('paidAt').notNull(),
+  branch: text('branch').notNull().default('Nairobi'),
+  recordedBy: text('recordedBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+// --- Deliveries (Nairobi) ----------------------------------------------------
+
+export const deliveries = pgTable('deliveries', {
+  id: serial('id').primaryKey(),
+  deliveryNumber: text('deliveryNumber').notNull().unique(),
+  orderId: integer('orderId').notNull().unique(),
+  // scheduled | in_transit | delivered | failed | cancelled
+  status: text('status').notNull().default('scheduled'),
+  assignedTo: text('assignedTo').references(() => user.id, { onDelete: 'set null' }),
+  scheduledDate: timestamp('scheduledDate'),
+  dispatchedAt: timestamp('dispatchedAt'),
+  deliveredAt: timestamp('deliveredAt'),
+  deliveryAddress: text('deliveryAddress'),
+  recipientPhone: text('recipientPhone'),
+  driverNotes: text('driverNotes'),
+  proofImageUrl: text('proofImageUrl'),
+  proofNotes: text('proofNotes'),
+  branch: text('branch').notNull().default('Nairobi'),
+  createdBy: text('createdBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+// --- Marketing campaigns (WhatsApp / email outreach) -----------------------
+
+export const campaigns = pgTable('campaigns', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  /** all | retail | wholesale | hotel | restaurant | supermarket | export | other */
+  segment: text('segment').notNull().default('all'),
+  /** whatsapp | email */
+  channel: text('channel').notNull().default('whatsapp'),
+  /** draft | active | paused | completed */
+  status: text('status').notNull().default('draft'),
+  subject: text('subject'),
+  messageTemplate: text('messageTemplate').notNull(),
+  startsAt: timestamp('startsAt'),
+  endsAt: timestamp('endsAt'),
+  notes: text('notes'),
+  createdBy: text('createdBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })

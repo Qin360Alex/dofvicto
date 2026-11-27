@@ -11,6 +11,7 @@ import { requireCustomerSession } from '@/lib/rbac'
 import { getBrandLogo } from '@/lib/marketing-media-store'
 import { Logo } from '@/components/logo'
 import { PortalSignOut } from '@/components/portal/portal-sign-out'
+import { WhatsAppFab } from '@/components/whatsapp-fab'
 import { cn } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -81,6 +82,7 @@ export default async function PortalLayout({ children }: { children: React.React
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      <WhatsAppFab message="Hello DOFVICTO, I'm a portal customer and need assistance with my order." />
     </div>
   )
 }

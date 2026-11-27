@@ -27,7 +27,7 @@ function parseCustomerForm(formData: FormData) {
 }
 
 export async function createCustomer(
-  _prev: CustomerActionState,
+  _prev: CustomerActionState | undefined,
   formData: FormData,
 ): Promise<CustomerActionState> {
   await requireRole(['super_admin', 'sales'])
@@ -46,7 +46,7 @@ export async function createCustomer(
 
 export async function updateCustomer(
   customerId: number,
-  _prev: CustomerActionState,
+  _prev: CustomerActionState | undefined,
   formData: FormData,
 ): Promise<CustomerActionState> {
   await requireRole(['super_admin', 'sales'])

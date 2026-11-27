@@ -1,10 +1,15 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { MarketingImage } from "@/components/marketing/marketing-image"
+import { SegmentChooser } from "@/components/marketing/segment-chooser"
 import { resolveMediaUrl } from "@/lib/marketing-media-store"
+import { getLiveTrustStats } from "@/lib/content/trust"
 
 export async function Hero() {
-  const hero = await resolveMediaUrl('hero', { width: 900, height: 900, crop: 'fill', gravity: 'auto' })
+  const [hero, stats] = await Promise.all([
+    resolveMediaUrl('hero', { width: 900, height: 900, crop: 'fill', gravity: 'auto' }),
+    getLiveTrustStats(),
+  ])
 
   return (
     <section className="relative overflow-hidden bg-background">
@@ -22,9 +27,8 @@ export async function Hero() {
             <span className="text-accent">Grown with care.</span>
           </h1>
           <p className="max-w-md text-lg leading-relaxed text-muted-foreground text-pretty">
-            Quality fruits and vegetables, from our farms and trusted farmers in{" "}
-            <span className="font-medium text-primary">Kenya</span> — for households, wholesale kitchens and export
-            buyers.
+            Quality fruits and vegetables from our farms and trusted growers in{" "}
+            <span className="font-medium text-primary">Kenya</span> — choose your path below.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button nativeButton={false} render={<Link href="/produce" />} size="lg">
@@ -34,15 +38,12 @@ export async function Hero() {
               Request a quote
             </Button>
           </div>
-          <dl className="grid max-w-md grid-cols-3 gap-4 pt-4">
-            {[
-              { value: "100%", label: "Farm fresh" },
-              { value: "12+", label: "Produce lines" },
-              { value: "B2B", label: "Wholesale ready" },
-            ].map((stat) => (
+          <SegmentChooser />
+          <dl className="grid max-w-md grid-cols-2 gap-4 pt-2 sm:grid-cols-4">
+            {stats.map((stat) => (
               <div key={stat.label}>
                 <dt className="font-heading text-2xl font-semibold text-primary">{stat.value}</dt>
-                <dd className="text-sm text-muted-foreground">{stat.label}</dd>
+                <dd className="text-xs text-muted-foreground">{stat.label}</dd>
               </div>
             ))}
           </dl>

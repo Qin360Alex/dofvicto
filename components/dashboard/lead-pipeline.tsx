@@ -15,7 +15,11 @@ export function LeadPipeline({ leads }: { leads: LeadRow[] }) {
   )
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory lg:grid lg:grid-cols-3 xl:grid-cols-6 lg:overflow-visible">
+    <div className="space-y-2">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground lg:hidden">
+        Swipe columns →
+      </p>
+      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory lg:grid lg:grid-cols-3 xl:grid-cols-6 lg:overflow-visible">
       {LEAD_STATUSES.map((status) => {
         const columnLeads = byStatus[status]
         return (
@@ -48,6 +52,7 @@ export function LeadPipeline({ leads }: { leads: LeadRow[] }) {
           </div>
         )
       })}
+      </div>
     </div>
   )
 }

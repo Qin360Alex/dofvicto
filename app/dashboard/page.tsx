@@ -115,7 +115,7 @@ export default async function DashboardPage() {
       roles: ['super_admin', 'sales'] as const,
       description: 'Confirm → pack → deliver workflow',
     },
-  ].filter((a) => a.roles.includes(role as (typeof a.roles)[number]))
+  ].filter((a) => a.roles.some((r) => r === role))
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">

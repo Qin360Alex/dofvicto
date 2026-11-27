@@ -7,6 +7,7 @@ const MARKETING_PATHS = [
   '/',
   '/about',
   '/produce',
+  '/retail',
   '/wholesale',
   '/export',
   '/contact',
@@ -18,7 +19,7 @@ const MARKETING_PATHS = [
 ] as const
 
 export function revalidateMarketingMedia() {
-  revalidateTag(MARKETING_MEDIA_CACHE_TAG)
+  revalidateTag(MARKETING_MEDIA_CACHE_TAG, 'max')
   for (const path of MARKETING_PATHS) {
     revalidatePath(path, 'layout')
     revalidatePath(path)

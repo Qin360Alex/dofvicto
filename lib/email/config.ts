@@ -23,6 +23,13 @@ export function getSalesNotificationEmail(): string {
   )
 }
 
+export function getInventoryNotificationEmail(): string {
+  return (
+    process.env.INVENTORY_NOTIFICATION_EMAIL?.trim() ||
+    getSalesNotificationEmail()
+  )
+}
+
 export function getFromAddress(): { name: string; email: string } {
   const name = process.env.EMAIL_FROM_NAME?.trim() || BRAND.name
   const email =
