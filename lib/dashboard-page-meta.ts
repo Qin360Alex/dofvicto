@@ -1,11 +1,17 @@
-/** Titles for the sticky dashboard header (from pathname). */
+/** Titles for the sticky dashboard header (from pathname). The header owns the page <h1>. */
+
+import { getSectionForPath, NAV_GROUP_LABELS, type NavGroup } from '@/lib/dashboard-nav'
 
 export type DashboardPageMeta = {
   title: string
   subtitle?: string
+  section: NavGroup
+  sectionLabel: string
 }
 
-const EXACT: Record<string, DashboardPageMeta> = {
+type MetaCopy = { title: string; subtitle?: string }
+
+const EXACT: Record<string, MetaCopy> = {
   '/dashboard': { title: 'Overview', subtitle: 'Today at a glance' },
   '/dashboard/products': { title: 'Products', subtitle: 'Catalog & pricing' },
   '/dashboard/products/new': { title: 'New product' },
@@ -15,33 +21,33 @@ const EXACT: Record<string, DashboardPageMeta> = {
   '/dashboard/campaigns/new': { title: 'New campaign' },
   '/dashboard/customers': { title: 'Customers', subtitle: 'Buyer accounts' },
   '/dashboard/customers/new': { title: 'New customer' },
-  '/dashboard/quotations': { title: 'Quotations' },
+  '/dashboard/quotations': { title: 'Quotations', subtitle: 'Quotes to buyers' },
   '/dashboard/quotations/new': { title: 'New quotation' },
-  '/dashboard/orders': { title: 'Orders', subtitle: 'Fulfillment workflow' },
+  '/dashboard/orders': { title: 'Orders', subtitle: 'Fulfilment workflow' },
   '/dashboard/orders/new': { title: 'New order' },
   '/dashboard/invoices': { title: 'Invoices', subtitle: 'Pay on delivery' },
-  '/dashboard/invoices/consolidate': { title: 'Consolidated invoice', subtitle: 'Multiple orders · one LPO' },
+  '/dashboard/invoices/consolidate': { title: 'Consolidated invoice', subtitle: 'Several orders · one LPO' },
   '/dashboard/books': { title: 'Books', subtitle: 'Finance · Nairobi' },
-  '/dashboard/books/expenses': { title: 'Expenses' },
-  '/dashboard/books/expenses/new': { title: 'Log expense' },
-  '/dashboard/books/payments': { title: 'Payments' },
-  '/dashboard/books/payments/new': { title: 'Record payment' },
-  '/dashboard/books/ar': { title: 'Receivable' },
-  '/dashboard/books/ap': { title: 'Payable' },
-  '/dashboard/books/reports': { title: 'Books reports' },
-  '/dashboard/procurement': { title: 'Procurement', subtitle: 'Purchase orders' },
+  '/dashboard/books/expenses': { title: 'Expenses', subtitle: 'Books' },
+  '/dashboard/books/expenses/new': { title: 'Log expense', subtitle: 'Books' },
+  '/dashboard/books/payments': { title: 'Payments', subtitle: 'Books' },
+  '/dashboard/books/payments/new': { title: 'Record payment', subtitle: 'Books' },
+  '/dashboard/books/ar': { title: 'Receivable', subtitle: 'Owed to us' },
+  '/dashboard/books/ap': { title: 'Payable', subtitle: 'Owed to suppliers' },
+  '/dashboard/books/reports': { title: 'Books exports', subtitle: 'CSV for your accountant' },
+  '/dashboard/procurement': { title: 'Purchase orders', subtitle: 'Buying from farmers' },
   '/dashboard/procurement/new': { title: 'New purchase order' },
-  '/dashboard/procurement/suppliers': { title: 'Suppliers' },
+  '/dashboard/procurement/suppliers': { title: 'Suppliers', subtitle: 'Farmers & vendors' },
   '/dashboard/procurement/suppliers/new': { title: 'New supplier' },
-  '/dashboard/deliveries': { title: 'Deliveries', subtitle: 'Drivers & POD' },
-  '/dashboard/reports': { title: 'Reports', subtitle: 'Operations KPIs' },
+  '/dashboard/deliveries': { title: 'Deliveries', subtitle: 'Drivers & proof of delivery' },
+  '/dashboard/reports': { title: 'Ops reports', subtitle: 'Operations KPIs & exports' },
   '/dashboard/users': { title: 'Team', subtitle: 'Roles & access' },
-  '/dashboard/website': { title: 'Website', subtitle: 'Marketing media' },
+  '/dashboard/website': { title: 'Website', subtitle: 'Brand media' },
 }
 
-const PREFIX: { prefix: string; meta: DashboardPageMeta }[] = [
+const PREFIX: { prefix: string; meta: MetaCopy }[] = [
   { prefix: '/dashboard/products/', meta: { title: 'Edit product' } },
-  { prefix: '/dashboard/leads/', meta: { title: 'Lead detail' } },
+  { prefix: '/dashboard/leads/', meta: { title: 'Lead' } },
   { prefix: '/dashboard/campaigns/', meta: { title: 'Campaign' } },
   { prefix: '/dashboard/customers/', meta: { title: 'Customer', subtitle: 'Buyer hub & trail' } },
   { prefix: '/dashboard/quotations/', meta: { title: 'Quotation' } },
@@ -53,9 +59,12 @@ const PREFIX: { prefix: string; meta: DashboardPageMeta }[] = [
 ]
 
 export function getDashboardPageMeta(pathname: string): DashboardPageMeta {
-  if (EXACT[pathname]) return EXACT[pathname]
+  const section = getSectionForPath(pathname)
+  const base = { section, sectionLabel: NAV_GROUP_LABELS[section] }
+
+  if (EXACT[pathname]) return { ...EXACT[pathname], ...base }
   for (const { prefix, meta } of PREFIX) {
-    if (pathname.startsWith(prefix)) return meta
+    if (pathname.startsWith(prefix)) return { ...meta, ...base }
   }
-  return { title: 'Operations', subtitle: 'DOFVICTO dashboard' }
+  return { title: 'Operations', subtitle: 'DOFVICTO dashboard', ...base }
 }

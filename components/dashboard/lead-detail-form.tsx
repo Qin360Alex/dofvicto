@@ -17,6 +17,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
 
 type SalesMember = { id: string; name: string }
 
@@ -40,7 +42,7 @@ export function LeadDetailForm({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div>
           <CardTitle className="text-lg">Manage lead</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -50,7 +52,7 @@ export function LeadDetailForm({
         {lead.customerId && (
           <Button
             nativeButton={false}
-            render={<Link href={`/dashboard/customers/${lead.customerId}/edit`} />}
+            render={<Link href={`/dashboard/customers/${lead.customerId}`} />}
             variant="outline"
             size="sm"
           >
@@ -68,7 +70,7 @@ export function LeadDetailForm({
               name="status"
               defaultValue={lead.status}
               disabled={pending}
-              className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+              className={SELECT_CLASS}
             >
               {LEAD_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -84,7 +86,7 @@ export function LeadDetailForm({
               name="source"
               defaultValue={lead.source}
               disabled={pending}
-              className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+              className={SELECT_CLASS}
             >
               {LEAD_SOURCES.map((s) => (
                 <option key={s} value={s}>
@@ -100,7 +102,7 @@ export function LeadDetailForm({
               name="assignedTo"
               defaultValue={lead.assignedTo ?? ''}
               disabled={pending}
-              className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+              className={SELECT_CLASS}
             >
               <option value="">Unassigned</option>
               {salesTeam.map((member) => (
@@ -121,7 +123,7 @@ export function LeadDetailForm({
               placeholder="Follow-up details, pricing discussed, next steps…"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <FormActions className="sm:col-span-2">
             <Button type="submit" disabled={pending}>
               {pending ? (
                 <>
@@ -137,7 +139,7 @@ export function LeadDetailForm({
                 Currently: {lead.assigneeName}
               </Badge>
             )}
-          </div>
+          </FormActions>
         </form>
       </CardContent>
     </Card>

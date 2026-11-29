@@ -4,34 +4,60 @@ import Link from 'next/link'
 import { Menu, Home } from 'lucide-react'
 import { UserMenu } from '@/components/dashboard/user-menu'
 import { Button } from '@/components/ui/button'
+import { findNavItem } from '@/lib/dashboard-nav'
 import type { Role } from '@/lib/roles'
 
 type DashboardHeaderProps = {
+  pathname: string
   title: string
   subtitle?: string
+  sectionLabel: string
   user: { name: string; email: string; role: Role }
   onMenuClick: () => void
+  menuOpen: boolean
 }
 
-export function DashboardHeader({ title, subtitle, user, onMenuClick }: DashboardHeaderProps) {
+export function DashboardHeader({
+  pathname,
+  title,
+  subtitle,
+  sectionLabel,
+  user,
+  onMenuClick,
+  menuOpen,
+}: DashboardHeaderProps) {
+  const SectionIcon = findNavItem(pathname)?.icon
+
   return (
-    <header className="sticky top-0 z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-background/85 sm:gap-4 sm:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+    <header className="sticky top-0 z-30 box-content flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-backdrop-filter:bg-background/85 sm:gap-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
-          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-border bg-card p-2.5 text-foreground shadow-sm hover:bg-muted lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
           onClick={onMenuClick}
           aria-label="Open menu"
+          aria-expanded={menuOpen}
+          aria-controls="dashboard-sidebar"
         >
           <Menu className="h-5 w-5" />
         </button>
+        {SectionIcon && (
+          <span className="sec-tile hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex" aria-hidden="true">
+            <SectionIcon className="h-5 w-5" />
+          </span>
+        )}
         <div className="min-w-0">
-          <h1 className="truncate font-heading text-base font-semibold tracking-tight text-foreground sm:text-xl">
+          <p className="sec-text flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest">
+            {sectionLabel}
+            {subtitle && (
+              <span className="hidden truncate font-medium normal-case tracking-normal text-muted-foreground sm:inline">
+                · {subtitle}
+              </span>
+            )}
+          </p>
+          <h1 className="truncate font-heading text-lg font-semibold leading-tight tracking-tight text-foreground sm:text-xl">
             {title}
           </h1>
-          {subtitle && (
-            <p className="truncate text-[11px] text-muted-foreground sm:text-xs">{subtitle}</p>
-          )}
         </div>
       </div>
 

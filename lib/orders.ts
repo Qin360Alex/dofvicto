@@ -1,7 +1,7 @@
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 import { orderIdsAlreadyInvoiced } from '@/lib/invoices'
 import { db } from '@/lib/db'
-import { customers, orderItems, orders, user } from '@/lib/db/schema'
+import { customers, deliveries, orderItems, orders, user } from '@/lib/db/schema'
 import type { OrderItemRow, OrderRow, OrderStatus } from '@/lib/order-types'
 
 const orderSelect = {
@@ -45,6 +45,35 @@ export async function getOrdersForCustomer(customerId: number): Promise<OrderRow
     .orderBy(desc(orders.createdAt))
 
   return rows.map((r) => ({ ...r, status: r.status as OrderStatus }))
+}
+
+/** Orders that have a delivery run assigned to this driver (drivers only see their own work). */
+export async function getOrdersForDriver(driverId: string): Promise<OrderRow[]> {
+  const assigned = await db
+    .selectDistinct({ orderId: deliveries.orderId })
+    .from(deliveries)
+    .where(eq(deliveries.assignedTo, driverId))
+  const ids = assigned.map((a) => a.orderId)
+  if (ids.length === 0) return []
+
+  const rows = await db
+    .select(orderSelect)
+    .from(orders)
+    .innerJoin(customers, eq(orders.customerId, customers.id))
+    .leftJoin(user, eq(orders.createdBy, user.id))
+    .where(inArray(orders.id, ids))
+    .orderBy(desc(orders.createdAt))
+
+  return rows.map((r) => ({ ...r, status: r.status as OrderStatus }))
+}
+
+export async function isOrderAssignedToDriver(orderId: number, driverId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: deliveries.id })
+    .from(deliveries)
+    .where(and(eq(deliveries.orderId, orderId), eq(deliveries.assignedTo, driverId)))
+    .limit(1)
+  return rows.length > 0
 }
 
 export async function getOrderById(id: number): Promise<OrderRow | null> {

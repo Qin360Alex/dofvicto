@@ -1,9 +1,9 @@
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getAccountsPayable, getAccountsReceivable } from '@/lib/books'
 import { PaymentRecordForm } from '@/components/dashboard/payment-record-form'
-import { Button } from '@/components/ui/button'
+import { BackLink } from '@/components/dashboard/back-link'
+import { EmptyState } from '@/components/dashboard/data-list'
+import { CheckCircle2 } from 'lucide-react'
 
 type PageProps = {
   searchParams: Promise<{ type?: string; id?: string }>
@@ -32,21 +32,12 @@ export default async function NewPaymentPage({ searchParams }: PageProps) {
   }))
 
   return (
-    <div className="space-y-8">
-      <Button
-        nativeButton={false}
-        render={<Link href="/dashboard/books/payments" />}
-        variant="ghost"
-        size="sm"
-        className="-ml-2 w-fit"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to payments
-      </Button>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <BackLink href="/dashboard/books/payments" label="Back to payments" />
 
       {showInvoice && invoiceOptions.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-heading text-lg font-semibold">Customer payment (AR)</h3>
+          <h3 className="font-heading text-lg font-semibold">Customer paid us</h3>
           <PaymentRecordForm
             type="invoice"
             invoices={invoiceOptions}
@@ -57,7 +48,7 @@ export default async function NewPaymentPage({ searchParams }: PageProps) {
 
       {showPo && poOptions.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-heading text-lg font-semibold">Supplier payment (AP)</h3>
+          <h3 className="font-heading text-lg font-semibold">We paid a supplier</h3>
           <PaymentRecordForm
             type="purchase_order"
             purchaseOrders={poOptions}
@@ -67,7 +58,7 @@ export default async function NewPaymentPage({ searchParams }: PageProps) {
       )}
 
       {invoiceOptions.length === 0 && poOptions.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nothing to pay or collect right now.</p>
+        <EmptyState icon={CheckCircle2} title="Nothing to pay or collect" description="All invoices and received POs are settled." />
       )}
     </div>
   )

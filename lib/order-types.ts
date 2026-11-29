@@ -1,3 +1,5 @@
+import { toneClasses, type StatusTone } from '@/lib/status-tone'
+
 export const ORDER_STATUSES = [
   'draft',
   'confirmed',
@@ -20,15 +22,17 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 }
 
-export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
-  draft: 'bg-muted text-muted-foreground border-border',
-  confirmed: 'bg-sky-500/15 text-sky-800 border-sky-200 dark:text-sky-200',
-  packed: 'bg-violet-500/15 text-violet-800 border-violet-200 dark:text-violet-200',
-  dispatched: 'bg-amber-500/15 text-amber-900 border-amber-200 dark:text-amber-100',
-  delivered: 'bg-orange-500/15 text-orange-900 border-orange-200 dark:text-orange-100',
-  completed: 'bg-accent/20 text-foreground border-accent/40',
-  cancelled: 'bg-destructive/10 text-destructive border-destructive/20',
+export const ORDER_STATUS_TONE: Record<OrderStatus, StatusTone> = {
+  draft: 'neutral',
+  confirmed: 'info',
+  packed: 'progress',
+  dispatched: 'progress',
+  delivered: 'success',
+  completed: 'success',
+  cancelled: 'neutral',
 }
+
+export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = toneClasses(ORDER_STATUS_TONE)
 
 export type OrderItemRow = {
   id: number

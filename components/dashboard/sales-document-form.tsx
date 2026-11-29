@@ -1,23 +1,27 @@
 'use client'
 
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { QuotationActionState } from '@/app/actions/quotations'
 import type { OrderActionState } from '@/app/actions/orders'
 import { LineItemsEditor, type ProductOption } from '@/components/dashboard/line-items-editor'
+import { FormActions } from '@/components/dashboard/form-actions'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
+import { CUSTOMER_SEGMENT_LABELS, type CustomerSegment } from '@/lib/customer-types'
 
-type CustomerOption = { id: number; name: string; segment: string }
+type CustomerOption = { id: number; name: string; segment: string; location?: string | null }
 
 type Props = {
   mode: 'quotation' | 'order'
   customers: CustomerOption[]
   products: ProductOption[]
+  defaultCustomerId?: number
   action: (
     prev: QuotationActionState | OrderActionState,
     formData: FormData,
@@ -26,20 +30,28 @@ type Props = {
 
 const initial = { success: false, message: '' }
 
-export function SalesDocumentForm({ mode, customers, products, action }: Props) {
+export function SalesDocumentForm({ mode, customers, products, defaultCustomerId, action }: Props) {
   const [state, formAction, pending] = useActionState(action, initial)
+  const preset = customers.find((c) => c.id === defaultCustomerId)
+  const [customerId, setCustomerId] = useState<string>(preset ? String(preset.id) : '')
+  const [address, setAddress] = useState(preset?.location ?? '')
 
   useEffect(() => {
     if (state.message && !state.success) toast.error(state.message)
   }, [state])
 
-  const title = mode === 'quotation' ? 'New quotation' : 'New order'
+  const customer = customers.find((c) => String(c.id) === customerId)
+  // Retail buyers get retail prices; every business segment gets wholesale.
+  const useWholesale = customer ? customer.segment !== 'retail' : true
+
+  function onCustomer(value: string) {
+    setCustomerId(value)
+    const next = customers.find((c) => String(c.id) === value)
+    if (mode === 'order' && next?.location && !address.trim()) setAddress(next.location)
+  }
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
       <CardContent>
         <form action={formAction} className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -50,15 +62,22 @@ export function SalesDocumentForm({ mode, customers, products, action }: Props) 
                 name="customerId"
                 required
                 disabled={pending}
-                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+                value={customerId}
+                onChange={(e) => onCustomer(e.target.value)}
+                className={SELECT_CLASS}
               >
                 <option value="">Select customer…</option>
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} ({c.segment})
+                    {c.name} · {CUSTOMER_SEGMENT_LABELS[c.segment as CustomerSegment] ?? c.segment}
                   </option>
                 ))}
               </select>
+              {customer && (
+                <p className="text-xs text-muted-foreground">
+                  Products will use <strong>{useWholesale ? 'wholesale' : 'retail'}</strong> prices for this customer.
+                </p>
+              )}
             </div>
             {mode === 'quotation' && (
               <div className="space-y-1.5">
@@ -69,7 +88,14 @@ export function SalesDocumentForm({ mode, customers, products, action }: Props) 
             {mode === 'order' && (
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="deliveryAddress">Delivery address</Label>
-                <Input id="deliveryAddress" name="deliveryAddress" disabled={pending} />
+                <Input
+                  id="deliveryAddress"
+                  name="deliveryAddress"
+                  disabled={pending}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  autoComplete="street-address"
+                />
               </div>
             )}
             <div className="space-y-1.5 sm:col-span-2">
@@ -78,20 +104,22 @@ export function SalesDocumentForm({ mode, customers, products, action }: Props) 
             </div>
           </div>
 
-          <LineItemsEditor products={products} useWholesale />
+          <LineItemsEditor products={products} useWholesale={useWholesale} />
 
-          <Button type="submit" disabled={pending}>
-            {pending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Saving…
-              </>
-            ) : mode === 'quotation' ? (
-              'Create quotation'
-            ) : (
-              'Create order'
-            )}
-          </Button>
+          <FormActions>
+            <Button type="submit" disabled={pending}>
+              {pending ? (
+                <>
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                  Saving…
+                </>
+              ) : mode === 'quotation' ? (
+                'Create quotation'
+              ) : (
+                'Create order'
+              )}
+            </Button>
+          </FormActions>
         </form>
       </CardContent>
     </Card>

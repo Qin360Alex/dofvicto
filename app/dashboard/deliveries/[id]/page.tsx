@@ -1,97 +1,111 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
-import { requireStaffSession } from '@/lib/rbac'
+import { CalendarClock, MapPin, Navigation, Phone, User } from 'lucide-react'
+import { requireRole } from '@/lib/rbac'
 import { getDeliveryById, getDeliveryDrivers } from '@/lib/deliveries'
 import { DeliveryDetailActions } from '@/components/dashboard/delivery-detail-actions'
-import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from '@/lib/delivery-types'
-import { Badge } from '@/components/ui/badge'
+import { DELIVERY_STATUS_LABELS, DELIVERY_STATUS_TONE } from '@/lib/delivery-types'
+import { StatusBadge } from '@/components/dashboard/status-badge'
+import { DetailHeader, mapsHref, telHref } from '@/components/dashboard/detail-header'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import { getTraceForDelivery } from '@/lib/ops-trace'
 import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
-import type { Role } from '@/lib/roles'
 
 type Props = { params: Promise<{ id: string }> }
 
 export default async function DeliveryDetailPage({ params }: Props) {
-  const session = await requireStaffSession()
-  const role = session.user.role as Role
-  if (role !== 'super_admin' && role !== 'delivery' && role !== 'sales') notFound()
+  const session = await requireRole(['super_admin', 'sales', 'delivery'])
+  const role = session.role
 
   const { id } = await params
   const deliveryId = Number(id)
   if (!Number.isFinite(deliveryId)) notFound()
 
-  const [delivery, trace] = await Promise.all([
-    getDeliveryById(deliveryId),
-    getTraceForDelivery(deliveryId),
-  ])
+  const [delivery, trace] = await Promise.all([getDeliveryById(deliveryId), getTraceForDelivery(deliveryId)])
   if (!delivery || !trace) notFound()
 
-  if (role === 'delivery' && delivery.assignedTo !== session.user.id) {
-    notFound()
-  }
+  if (role === 'delivery' && delivery.assignedTo !== session.user.id) notFound()
 
   const drivers = role === 'super_admin' ? await getDeliveryDrivers() : []
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <Button
-        nativeButton={false}
-        render={<Link href="/dashboard/deliveries" />}
-        variant="ghost"
-        size="sm"
-        className="-ml-2 w-fit"
+    <div className="mx-auto max-w-3xl space-y-5 sm:space-y-6">
+      <DetailHeader
+        backHref="/dashboard/deliveries"
+        backLabel="Back to deliveries"
+        badge={<StatusBadge tone={DELIVERY_STATUS_TONE[delivery.status]}>{DELIVERY_STATUS_LABELS[delivery.status]}</StatusBadge>}
+        title={delivery.customerName}
       >
-        <ArrowLeft className="h-4 w-4" />
-        Back to deliveries
-      </Button>
-
-      <div>
-        <Badge variant="outline" className={cn('mb-2 font-normal', DELIVERY_STATUS_COLORS[delivery.status])}>
-          {DELIVERY_STATUS_LABELS[delivery.status]}
-        </Badge>
-        <h2 className="font-heading text-2xl font-semibold sm:text-3xl">{delivery.deliveryNumber}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Order{' '}
-          <Link href={`/dashboard/orders/${delivery.orderId}`} className="text-accent underline-offset-2 hover:underline">
+        <p>
+          {delivery.deliveryNumber} · Order{' '}
+          <Link href={`/dashboard/orders/${delivery.orderId}`} className="font-medium text-leaf underline-offset-2 hover:underline">
             {delivery.orderNumber}
-          </Link>{' '}
-          · {delivery.customerName}
+          </Link>
         </p>
-      </div>
+        {role !== 'delivery' && (
+          <p className="inline-flex items-center gap-1.5">
+            <User className="h-3.5 w-3.5" aria-hidden="true" />
+            {delivery.assignedToName ?? 'No driver assigned'}
+          </p>
+        )}
+      </DetailHeader>
 
-      <OpsTracePanel trace={trace} />
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Drop-off</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground">
-          {delivery.deliveryAddress && <p>{delivery.deliveryAddress}</p>}
-          {delivery.recipientPhone && <p>Phone: {delivery.recipientPhone}</p>}
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5" aria-labelledby="dropoff-heading">
+        <h3 id="dropoff-heading" className="text-sm font-semibold">
+          Drop-off
+        </h3>
+        <dl className="space-y-3 text-sm">
+          <div className="flex gap-3">
+            <dt className="sr-only">Address</dt>
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <dd className="text-foreground">{delivery.deliveryAddress || <span className="text-muted-foreground">No address on file</span>}</dd>
+          </div>
+          {delivery.recipientPhone && (
+            <div className="flex gap-3">
+              <dt className="sr-only">Recipient phone</dt>
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <dd>
+                <a href={telHref(delivery.recipientPhone)} className="font-medium text-foreground underline-offset-2 hover:underline">
+                  {delivery.recipientPhone}
+                </a>
+              </dd>
+            </div>
+          )}
           {delivery.scheduledDate && (
-            <p>
-              Scheduled:{' '}
-              {new Date(delivery.scheduledDate).toLocaleString('en-KE', {
-                dateStyle: 'full',
-                timeStyle: 'short',
-              })}
-            </p>
+            <div className="flex gap-3">
+              <dt className="sr-only">Scheduled</dt>
+              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <dd className="text-foreground">
+                {new Date(delivery.scheduledDate).toLocaleString('en-KE', { dateStyle: 'full', timeStyle: 'short' })}
+              </dd>
+            </div>
           )}
-          {delivery.proofImageUrl && (
-            <p>
-              <a href={delivery.proofImageUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-                View POD photo
-              </a>
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        </dl>
+        {(delivery.deliveryAddress || delivery.recipientPhone) && (
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            {delivery.deliveryAddress && (
+              <Button
+                nativeButton={false}
+                render={<a href={mapsHref(delivery.deliveryAddress)} target="_blank" rel="noreferrer" />}
+                variant="outline"
+              >
+                <Navigation aria-hidden="true" />
+                Directions
+              </Button>
+            )}
+            {delivery.recipientPhone && (
+              <Button nativeButton={false} render={<a href={telHref(delivery.recipientPhone)} />} variant="outline">
+                <Phone aria-hidden="true" />
+                Call
+              </Button>
+            )}
+          </div>
+        )}
+      </section>
 
       <DeliveryDetailActions delivery={delivery} drivers={drivers} role={role} />
+
+      <OpsTracePanel trace={trace} role={role} />
     </div>
   )
 }

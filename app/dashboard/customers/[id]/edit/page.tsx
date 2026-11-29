@@ -16,7 +16,7 @@ export default async function EditCustomerPage({ params }: Props) {
   if (!customer) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <CustomerForm mode="edit" customerId={customerId} initial={customer} />
     </div>
   )

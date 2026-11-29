@@ -43,9 +43,9 @@ export function OrderFulfillmentPanel({
       className={cn(
         'rounded-2xl border p-4 shadow-sm sm:p-5',
         needsConfirm
-          ? 'border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-card to-card'
+          ? 'border-amber-300/70 bg-amber-50/50'
           : done
-            ? 'border-accent/30 bg-accent/5'
+            ? 'border-emerald-200 bg-emerald-50/40'
             : 'border-border bg-card',
       )}
     >
@@ -54,7 +54,7 @@ export function OrderFulfillmentPanel({
           <div
             className={cn(
               'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-              needsConfirm ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-accent/15 text-accent',
+              needsConfirm ? 'bg-amber-500/15 text-amber-700' : 'bg-emerald-50 text-emerald-700',
             )}
           >
             {needsConfirm ? (
@@ -77,7 +77,7 @@ export function OrderFulfillmentPanel({
               </>
             ) : done ? (
               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-                <CheckCircle2 className="h-4 w-4 text-accent" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                 Stock deducted
                 {stockDeductedAt && (
                   <span>
@@ -98,8 +98,8 @@ export function OrderFulfillmentPanel({
         </div>
 
         {needsConfirm && canConfirmStock && (
-          <Button type="button" size="sm" className="shrink-0" disabled={pending} onClick={confirmStock}>
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />}
+          <Button type="button" className="w-full shrink-0 sm:w-auto" disabled={pending} onClick={confirmStock}>
+            {pending ? <Loader2 className="animate-spin" /> : <PackageCheck />}
             Confirm stock deduction
           </Button>
         )}

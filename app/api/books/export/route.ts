@@ -31,7 +31,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid export type' }, { status: 400 })
   }
 
-  if (type === 'ap' && role !== 'super_admin' && role !== 'procurement') {
+  // Same access as the Books pages each export mirrors.
+  const EXPORT_ROLES: Record<string, readonly Role[]> = {
+    expenses: ['super_admin', 'procurement', 'inventory'],
+    payments: ['super_admin', 'sales', 'procurement'],
+    ar: ['super_admin', 'sales'],
+    ap: ['super_admin', 'procurement'],
+  }
+  if (!EXPORT_ROLES[type].includes(role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 

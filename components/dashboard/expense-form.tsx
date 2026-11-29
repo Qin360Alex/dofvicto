@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
 
 const initial: ExpenseActionState = { success: false, message: '' }
 
@@ -49,7 +51,7 @@ export function ExpenseForm() {
           name="category"
           required
           defaultValue="transport"
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm"
+          className={SELECT_CLASS}
         >
           {EXPENSE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -82,7 +84,7 @@ export function ExpenseForm() {
           id="method"
           name="method"
           defaultValue="mpesa"
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm"
+          className={SELECT_CLASS}
         >
           {PAYMENT_METHODS.map((m) => (
             <option key={m} value={m}>
@@ -95,7 +97,9 @@ export function ExpenseForm() {
         <Label htmlFor="notes">Notes</Label>
         <Textarea id="notes" name="notes" rows={3} />
       </div>
-      <SubmitButton />
+      <FormActions>
+        <SubmitButton />
+      </FormActions>
     </form>
   )
 }

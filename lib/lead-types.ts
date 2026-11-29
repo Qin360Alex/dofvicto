@@ -1,3 +1,5 @@
+import { toneClasses, type StatusTone } from '@/lib/status-tone'
+
 export const LEAD_STATUSES = [
   'new',
   'interested',
@@ -18,14 +20,16 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   lost: 'Lost',
 }
 
-export const LEAD_STATUS_COLORS: Record<LeadStatus, string> = {
-  new: 'bg-sky-500/15 text-sky-800 border-sky-200 dark:text-sky-200',
-  interested: 'bg-violet-500/15 text-violet-800 border-violet-200 dark:text-violet-200',
-  quoted: 'bg-amber-500/15 text-amber-900 border-amber-200 dark:text-amber-100',
-  negotiating: 'bg-orange-500/15 text-orange-900 border-orange-200 dark:text-orange-100',
-  won: 'bg-accent/20 text-foreground border-accent/40',
-  lost: 'bg-muted text-muted-foreground border-border',
+export const LEAD_STATUS_TONE: Record<LeadStatus, StatusTone> = {
+  new: 'info',
+  interested: 'info',
+  quoted: 'progress',
+  negotiating: 'progress',
+  won: 'success',
+  lost: 'neutral',
 }
+
+export const LEAD_STATUS_COLORS: Record<LeadStatus, string> = toneClasses(LEAD_STATUS_TONE)
 
 export const LEAD_SOURCES = ['website', 'whatsapp', 'referral', 'trade_fair', 'other'] as const
 

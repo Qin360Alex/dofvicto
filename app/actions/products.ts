@@ -98,14 +98,29 @@ export async function updateProduct(
   return { success: true, message: 'Product updated successfully.' }
 }
 
-export async function toggleProductActive(productId: number, isActive: boolean) {
+export async function toggleProductActive(
+  productId: number,
+  isActive: boolean,
+): Promise<{ success: boolean; message: string }> {
   await requireRole(['super_admin', 'inventory'])
-  await db
-    .update(products)
-    .set({ isActive, updatedAt: new Date() })
-    .where(eq(products.id, productId))
+  try {
+    const updated = await db
+      .update(products)
+      .set({ isActive, updatedAt: new Date() })
+      .where(eq(products.id, productId))
+      .returning({ id: products.id })
+    if (updated.length === 0) return { success: false, message: 'Product not found.' }
+  } catch (err) {
+    console.error('toggleProductActive', err)
+    return { success: false, message: 'Could not update the product. Try again.' }
+  }
   revalidatePath('/dashboard/products')
   revalidatePath('/')
+  revalidatePath('/produce')
+  return {
+    success: true,
+    message: isActive ? 'Product is now live on the website' : 'Product hidden from the website',
+  }
 }
 
 export async function deleteProduct(productId: number) {

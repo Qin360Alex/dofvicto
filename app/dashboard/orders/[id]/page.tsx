@@ -1,19 +1,19 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
-import { getOrderById } from '@/lib/orders'
+import { getOrderById, isOrderAssignedToDriver } from '@/lib/orders'
 import { getDeliveryByOrderId, getDeliveryDrivers } from '@/lib/deliveries'
 import { getInvoiceByOrderId } from '@/lib/invoices'
+import { ORDER_DETAIL_ROLES, canOpenTrail } from '@/lib/dashboard-access'
 import { OrderDeliveryPanel } from '@/components/dashboard/order-delivery-panel'
 import { OrderFulfillmentPanel } from '@/components/dashboard/order-fulfillment-panel'
-import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '@/lib/order-types'
+import { ORDER_STATUS_LABELS, ORDER_STATUS_TONE } from '@/lib/order-types'
 import { DocumentLineItems } from '@/components/dashboard/document-line-items'
 import { OrderActions } from '@/components/dashboard/order-actions'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/dashboard/status-badge'
+import { DetailHeader, mapsHref } from '@/components/dashboard/detail-header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import { getTraceForOrder } from '@/lib/ops-trace'
 import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
 import { OrderTimeline } from '@/components/portal/order-timeline'
@@ -22,7 +22,8 @@ import type { OrderStatus } from '@/lib/order-types'
 type Props = { params: Promise<{ id: string }> }
 
 export default async function OrderDetailPage({ params }: Props) {
-  const session = await requireRole(['super_admin', 'sales', 'delivery'])
+  const session = await requireRole(ORDER_DETAIL_ROLES)
+  const role = session.role
 
   const { id } = await params
   const orderId = Number(id)
@@ -31,46 +32,68 @@ export default async function OrderDetailPage({ params }: Props) {
   const order = await getOrderById(orderId)
   if (!order) notFound()
 
+  // Drivers only see orders on their own runs.
+  if (role === 'delivery' && !(await isOrderAssignedToDriver(orderId, session.user.id))) notFound()
+
+  const isSales = role === 'super_admin' || role === 'sales'
   const [invoice, delivery, drivers, trace] = await Promise.all([
-    getInvoiceByOrderId(orderId),
+    isSales ? getInvoiceByOrderId(orderId) : Promise.resolve(null),
     getDeliveryByOrderId(orderId),
-    session.user.role === 'super_admin' || session.user.role === 'sales'
-      ? getDeliveryDrivers()
-      : Promise.resolve([]),
+    isSales ? getDeliveryDrivers() : Promise.resolve([]),
     getTraceForOrder(orderId),
   ])
-  const canSchedule = session.user.role === 'super_admin' || session.user.role === 'sales'
-  const canConfirmStock =
-    session.user.role === 'super_admin' ||
-    session.user.role === 'inventory' ||
-    session.user.role === 'sales'
+  const canConfirmStock = role === 'super_admin' || role === 'inventory' || role === 'sales'
+
+  const back =
+    role === 'inventory'
+      ? { href: '/dashboard/inventory', label: 'Back to inventory' }
+      : { href: '/dashboard/orders', label: 'Back to orders' }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <Button nativeButton={false} render={<Link href="/dashboard/orders" />} variant="ghost" size="sm" className="-ml-2 w-fit">
-        <ArrowLeft className="h-4 w-4" />
-        Back to orders
-      </Button>
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Badge variant="outline" className={cn('mb-2 font-normal', ORDER_STATUS_COLORS[order.status])}>
-            {ORDER_STATUS_LABELS[order.status]}
-          </Badge>
-          <h2 className="font-heading text-2xl font-semibold sm:text-3xl">{order.orderNumber}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            <Link href={`/dashboard/customers/${order.customerId}`} className="text-accent underline-offset-2 hover:underline">
+    <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
+      <DetailHeader
+        backHref={back.href}
+        backLabel={back.label}
+        badge={<StatusBadge tone={ORDER_STATUS_TONE[order.status]}>{ORDER_STATUS_LABELS[order.status]}</StatusBadge>}
+        title={order.orderNumber}
+        actions={isSales ? <OrderActions orderId={order.id} invoiceId={invoice?.id ?? null} /> : undefined}
+      >
+        <p>
+          {canOpenTrail('customer', role) ? (
+            <Link
+              href={`/dashboard/customers/${order.customerId}`}
+              className="font-medium text-leaf underline-offset-2 hover:underline"
+            >
               {order.customerName}
             </Link>
-          </p>
-          {order.deliveryAddress && (
-            <p className="mt-1 text-xs text-muted-foreground">Deliver to: {order.deliveryAddress}</p>
+          ) : (
+            <span className="font-medium text-foreground">{order.customerName}</span>
           )}
-        </div>
-        <OrderActions orderId={order.id} invoiceId={invoice?.id ?? null} />
-      </div>
+        </p>
+        {order.deliveryAddress && (
+          <p>
+            <a
+              href={mapsHref(order.deliveryAddress)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-start gap-1.5 underline-offset-2 hover:text-foreground hover:underline"
+            >
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {order.deliveryAddress}
+            </a>
+          </p>
+        )}
+      </DetailHeader>
 
-      {trace && <OpsTracePanel trace={trace} />}
+      <OrderFulfillmentPanel
+        orderId={order.id}
+        orderStatus={order.status}
+        awaitingStockConfirm={order.awaitingStockConfirm}
+        stockDeductedAt={order.stockDeductedAt}
+        canConfirmStock={canConfirmStock}
+      />
+
+      {trace && <OpsTracePanel trace={trace} role={role} />}
 
       <Card>
         <CardHeader>
@@ -81,28 +104,23 @@ export default async function OrderDetailPage({ params }: Props) {
         </CardContent>
       </Card>
 
-      <OrderFulfillmentPanel
-        orderId={order.id}
-        orderStatus={order.status}
-        awaitingStockConfirm={order.awaitingStockConfirm}
-        stockDeductedAt={order.stockDeductedAt}
-        canConfirmStock={canConfirmStock}
-      />
-
-      <OrderDeliveryPanel
-        orderId={order.id}
-        orderStatus={order.status}
-        delivery={delivery}
-        drivers={drivers}
-        canSchedule={canSchedule}
-      />
+      {role !== 'inventory' && (
+        <OrderDeliveryPanel
+          orderId={order.id}
+          orderStatus={order.status}
+          delivery={delivery}
+          drivers={drivers}
+          canSchedule={isSales}
+          canOpenDelivery={canOpenTrail('delivery', role)}
+        />
+      )}
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Order items</CardTitle>
         </CardHeader>
         <CardContent>
-          <DocumentLineItems items={order.items ?? []} total={order.total} linkProducts />
+          <DocumentLineItems items={order.items ?? []} total={order.total} linkProducts={canOpenTrail('product', role)} />
         </CardContent>
       </Card>
     </div>

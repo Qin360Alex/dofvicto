@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useTransition } from 'react'
-import { Phone, Mail, Package, Clock, ChevronRight } from 'lucide-react'
+import { Phone, Mail, Package, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { updateLeadStatus } from '@/app/actions/leads'
 import {
@@ -13,11 +13,13 @@ import {
   type LeadStatus,
   type LeadSource,
 } from '@/lib/lead-types'
+import { telHref } from '@/components/dashboard/detail-header'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
 import { cn } from '@/lib/utils'
 
 function timeAgo(date: Date) {
   const diff = Date.now() - date.getTime()
-  const mins = Math.floor(diff / 60000)
+  const mins = Math.max(0, Math.floor(diff / 60000))
   if (mins < 60) return `${mins}m ago`
   const hours = Math.floor(mins / 60)
   if (hours < 24) return `${hours}h ago`
@@ -37,54 +39,42 @@ export function LeadCard({ lead }: { lead: LeadRow }) {
     })
   }
 
-  const sourceLabel =
-    LEAD_SOURCE_LABELS[lead.source as LeadSource] ?? lead.source
+  const sourceLabel = LEAD_SOURCE_LABELS[lead.source as LeadSource] ?? lead.source
 
   return (
     <article
       className={cn(
-        'group rounded-xl border border-border bg-card p-3.5 shadow-sm transition-all hover:border-primary/25 hover:shadow-md',
+        'relative rounded-xl border border-border bg-card p-3.5 shadow-sm transition-all hover:border-primary/25 hover:shadow-md',
         pending && 'opacity-60',
       )}
     >
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <Link
-            href={`/dashboard/leads/${lead.id}`}
-            className="font-medium text-foreground hover:text-primary"
-          >
-            {lead.name}
-          </Link>
-          <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-            {sourceLabel}
-          </p>
-        </div>
+      <div className="mb-2 min-w-0">
         <Link
           href={`/dashboard/leads/${lead.id}`}
-          className="shrink-0 rounded-lg p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-primary"
-          aria-label="View lead"
+          className="font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] hover:text-primary focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
         >
-          <ChevronRight className="h-4 w-4" />
+          {lead.name}
         </Link>
+        <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{sourceLabel}</p>
       </div>
 
       <div className="space-y-1 text-xs text-muted-foreground">
         <p className="flex items-center gap-1.5">
           <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <a href={`tel:${lead.phone.replace(/\s/g, '')}`} className="hover:text-primary">
+          <a href={telHref(lead.phone)} className="relative z-10 hover:text-primary hover:underline">
             {lead.phone}
           </a>
         </p>
         {lead.email && (
-          <p className="flex items-center gap-1.5 truncate">
+          <p className="flex items-center gap-1.5">
             <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
-            {lead.email}
+            <span className="truncate">{lead.email}</span>
           </p>
         )}
         {lead.productInterest && (
           <p className="flex items-center gap-1.5">
             <Package className="h-3 w-3 shrink-0" aria-hidden="true" />
-            {lead.productInterest}
+            <span className="truncate">{lead.productInterest}</span>
           </p>
         )}
         <p className="flex items-center gap-1.5 pt-1">
@@ -97,12 +87,12 @@ export function LeadCard({ lead }: { lead: LeadRow }) {
         value={lead.status}
         onChange={(e) => handleStatusChange(e.target.value as LeadStatus)}
         disabled={pending}
-        className="mt-3 h-7 w-full rounded-lg border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-        aria-label="Move lead"
+        className={cn(SELECT_CLASS, 'relative z-10 mt-3 h-8 text-xs')}
+        aria-label={`Move ${lead.name} to stage`}
       >
         {LEAD_STATUSES.map((s) => (
           <option key={s} value={s}>
-            → {LEAD_STATUS_LABELS[s]}
+            {s === lead.status ? LEAD_STATUS_LABELS[s] : `Move to ${LEAD_STATUS_LABELS[s]}`}
           </option>
         ))}
       </select>

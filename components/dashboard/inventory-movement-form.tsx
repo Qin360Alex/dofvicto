@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
 
 type ProductOption = { id: number; name: string; slug: string; stockQty?: string; unit?: string }
 
@@ -30,10 +31,10 @@ export function InventoryMovementForm({ products }: { products: ProductOption[] 
   }, [state])
 
   return (
-    <Card className="border-primary/10">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/8 text-primary">
+          <span className="sec-tile flex h-9 w-9 items-center justify-center rounded-lg">
             <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
           </span>
           Record stock movement
@@ -50,7 +51,7 @@ export function InventoryMovementForm({ products }: { products: ProductOption[] 
               id="productId"
               name="productId"
               required
-              className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className={SELECT_CLASS}
               disabled={pending}
               defaultValue=""
             >
@@ -73,7 +74,7 @@ export function InventoryMovementForm({ products }: { products: ProductOption[] 
                 id="type"
                 name="type"
                 required
-                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className={SELECT_CLASS}
                 disabled={pending}
                 defaultValue="purchase"
               >
@@ -91,6 +92,7 @@ export function InventoryMovementForm({ products }: { products: ProductOption[] 
                 id="quantity"
                 name="quantity"
                 type="number"
+                inputMode="decimal"
                 min="0.01"
                 step="0.01"
                 required

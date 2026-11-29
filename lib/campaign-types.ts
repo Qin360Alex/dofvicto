@@ -1,3 +1,4 @@
+import type { StatusTone } from '@/lib/status-tone'
 import { CUSTOMER_SEGMENT_LABELS, type CustomerSegment } from '@/lib/customer-types'
 
 export const CAMPAIGN_SEGMENTS = [
@@ -35,6 +36,13 @@ export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
   active: 'Active',
   paused: 'Paused',
   completed: 'Completed',
+}
+
+export const CAMPAIGN_STATUS_TONE: Record<CampaignStatus, StatusTone> = {
+  draft: 'neutral',
+  active: 'success',
+  paused: 'progress',
+  completed: 'info',
 }
 
 export type CampaignRow = {

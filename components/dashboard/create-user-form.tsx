@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
 
 const initialState: UserActionState = { success: false, message: '' }
 
@@ -17,7 +18,7 @@ export function CreateUserForm() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
+        <div className="sec-tile flex h-10 w-10 items-center justify-center rounded-xl">
           <UserPlus className="h-5 w-5" aria-hidden="true" />
         </div>
         <CardTitle>Invite team member</CardTitle>
@@ -78,7 +79,7 @@ export function CreateUserForm() {
                 name="role"
                 required
                 disabled={pending}
-                className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                className={SELECT_CLASS}
                 defaultValue="sales"
               >
                 {STAFF_ROLES.map((role) => (

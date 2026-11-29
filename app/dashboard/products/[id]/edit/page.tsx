@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation'
-import { Pencil } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getCategories, getProductById } from '@/lib/products'
 import { ProductForm } from '@/components/dashboard/product-form'
@@ -21,19 +20,11 @@ export default async function EditProductPage({ params }: Props) {
   if (!product) notFound()
 
   return (
-    <div className="space-y-4">
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-accent">
-          <Pencil className="h-5 w-5" aria-hidden="true" />
-          <span className="text-sm font-semibold uppercase tracking-wider">Edit</span>
-        </div>
-        <h2 className="font-heading text-2xl font-semibold tracking-tight">{product.name}</h2>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="min-w-0 truncate font-heading text-xl font-semibold tracking-tight sm:text-2xl">{product.name}</h2>
+        {session.role === 'super_admin' && <DeleteProductButton productId={productId} productName={product.name} />}
       </div>
-      {session.role === 'super_admin' && (
-        <div className="flex justify-end">
-          <DeleteProductButton productId={productId} productName={product.name} />
-        </div>
-      )}
       <ProductForm
         categories={categories}
         mode="edit"

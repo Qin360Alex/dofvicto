@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Loader2, Upload, ImageIcon, ArrowLeft } from 'lucide-react'
+import { Loader2, Upload, ImageIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   createProduct,
@@ -16,6 +16,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
+import { BackLink } from '@/components/dashboard/back-link'
 
 type Category = { id: number; name: string; slug: string }
 
@@ -83,17 +86,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
 
   return (
     <form action={formAction} className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-center gap-3">
-        <Button
-          nativeButton={false}
-          render={<Link href="/dashboard/products" />}
-          variant="ghost"
-          size="sm"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back
-        </Button>
-      </div>
+      <BackLink href="/dashboard/products" label="Back to products" />
 
       {state.message && !state.success && (
         <div
@@ -144,7 +137,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
                   id="categoryId"
                   name="categoryId"
                   defaultValue={initial?.categoryId ?? ''}
-                  className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className={SELECT_CLASS}
                   disabled={pending}
                 >
                   <option value="">Uncategorised</option>
@@ -185,7 +178,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
                   id="unit"
                   name="unit"
                   defaultValue={initial?.unit ?? 'kg'}
-                  className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className={SELECT_CLASS}
                   disabled={pending}
                 >
                   {UNITS.map((u) => (
@@ -316,7 +309,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
         </Card>
       </div>
 
-      <div className="flex justify-end gap-3">
+      <FormActions className="lg:justify-end">
         <Button
           nativeButton={false}
           render={<Link href="/dashboard/products" />}
@@ -337,7 +330,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
             'Save changes'
           )}
         </Button>
-      </div>
+      </FormActions>
     </form>
   )
 }

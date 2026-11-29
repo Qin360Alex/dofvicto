@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { FileText, Mail, MapPin, Pencil, Phone, Plus, Receipt, ShoppingCart, type LucideIcon } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getCustomerById } from '@/lib/customers'
 import { getInvoicesForCustomer } from '@/lib/invoices'
@@ -8,15 +8,69 @@ import { getOrdersForCustomer } from '@/lib/orders'
 import { getQuotationsForCustomer } from '@/lib/quotations'
 import { getTraceForCustomer } from '@/lib/ops-trace'
 import { CUSTOMER_SEGMENT_LABELS } from '@/lib/customer-types'
+import { ORDER_STATUS_LABELS, ORDER_STATUS_TONE } from '@/lib/order-types'
+import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONE } from '@/lib/invoice-types'
+import { QUOTATION_STATUS_LABELS, QUOTATION_STATUS_TONE } from '@/lib/quotation-types'
+import type { StatusTone } from '@/lib/status-tone'
 import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/dashboard/status-badge'
+import { DetailHeader, mapsHref, telHref } from '@/components/dashboard/detail-header'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { formatKes } from '@/lib/format-money'
 
 type Props = { params: Promise<{ id: string }> }
 
+type RecordItem = { id: number; href: string; label: string; status: string; tone: StatusTone; amount?: string }
+
+function RecordList({
+  title,
+  icon: Icon,
+  items,
+  emptyText,
+  section,
+}: {
+  title: string
+  icon: LucideIcon
+  items: RecordItem[]
+  emptyText: string
+  section: string
+}) {
+  return (
+    <section data-section={section} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm" aria-label={title}>
+      <h3 className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-semibold">
+        <span className="sec-tile flex h-7 w-7 items-center justify-center rounded-lg">
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+        {title}
+        <span className="ml-auto rounded-full bg-muted px-2 text-xs tabular-nums text-muted-foreground">{items.length}</span>
+      </h3>
+      {items.length === 0 ? (
+        <p className="px-4 py-5 text-sm text-muted-foreground">{emptyText}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {items.slice(0, 6).map((r) => (
+            <li key={r.id}>
+              <Link
+                href={r.href}
+                className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5 text-sm outline-none hover:bg-muted/30 focus-visible:bg-muted/40"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{r.label}</span>
+                  {r.amount && <span className="block text-xs text-muted-foreground tabular-nums">{r.amount}</span>}
+                </span>
+                <StatusBadge tone={r.tone}>{r.status}</StatusBadge>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {items.length > 6 && <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">+ {items.length - 6} more</p>}
+    </section>
+  )
+}
+
 export default async function CustomerHubPage({ params }: Props) {
-  await requireRole(['super_admin', 'sales'])
+  const session = await requireRole(['super_admin', 'sales'])
 
   const { id } = await params
   const customerId = Number(id)
@@ -31,104 +85,106 @@ export default async function CustomerHubPage({ params }: Props) {
   ])
   if (!customer || !trace) notFound()
 
+  const outstanding = invoices
+    .filter((i) => i.status !== 'paid' && i.status !== 'cancelled')
+    .reduce((s, i) => s + Math.max(0, parseFloat(i.total) - parseFloat(i.amountPaid ?? '0')), 0)
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <Button
-        nativeButton={false}
-        render={<Link href="/dashboard/customers" />}
-        variant="ghost"
-        size="sm"
-        className="-ml-2 w-fit"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to customers
-      </Button>
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Badge variant="secondary" className="mb-2 font-normal">
+    <div className="mx-auto max-w-4xl space-y-5 sm:space-y-6">
+      <DetailHeader
+        backHref="/dashboard/customers"
+        backLabel="Back to customers"
+        badge={
+          <span className="inline-flex h-6 items-center rounded-full border border-border bg-muted/60 px-2.5 text-xs font-medium text-muted-foreground">
             {CUSTOMER_SEGMENT_LABELS[customer.segment]}
-          </Badge>
-          <h2 className="font-heading text-2xl font-semibold sm:text-3xl">{customer.name}</h2>
-          {customer.businessName && (
-            <p className="mt-1 text-sm text-muted-foreground">{customer.businessName}</p>
-          )}
-          <p className="mt-2 text-sm text-muted-foreground">
+          </span>
+        }
+        title={customer.name}
+        actions={
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+            <Button nativeButton={false} render={<Link href={`/dashboard/orders/new?customer=${customerId}`} />}>
+              <Plus aria-hidden="true" />
+              New order
+            </Button>
+            <Button nativeButton={false} render={<Link href={`/dashboard/customers/${customerId}/edit`} />} variant="outline">
+              <Pencil aria-hidden="true" />
+              Edit
+            </Button>
+          </div>
+        }
+      >
+        {customer.businessName && <p className="font-medium text-foreground">{customer.businessName}</p>}
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <a href={telHref(customer.phone)} className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline">
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
             {customer.phone}
-            {customer.email ? ` · ${customer.email}` : ''}
+          </a>
+          {customer.email && (
+            <a href={`mailto:${customer.email}`} className="inline-flex min-w-0 items-center gap-1.5 hover:text-foreground hover:underline">
+              <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{customer.email}</span>
+            </a>
+          )}
+          {customer.location && (
+            <a href={mapsHref(customer.location)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              {customer.location}
+            </a>
+          )}
+        </p>
+        {outstanding > 0 && (
+          <p className="font-medium text-foreground">
+            Balance owed: <span className="tabular-nums">{formatKes(outstanding)}</span>
           </p>
-        </div>
-        <Button
-          nativeButton={false}
-          render={<Link href={`/dashboard/customers/${customerId}/edit`} />}
-          variant="outline"
-          size="sm"
-        >
-          <Pencil className="h-4 w-4" />
-          Edit details
-        </Button>
+        )}
+      </DetailHeader>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <RecordList
+          title="Orders"
+          icon={ShoppingCart}
+          section="fulfil"
+          emptyText="No orders yet."
+          items={orders.map((o) => ({
+            id: o.id,
+            href: `/dashboard/orders/${o.id}`,
+            label: o.orderNumber,
+            status: ORDER_STATUS_LABELS[o.status],
+            tone: ORDER_STATUS_TONE[o.status],
+            amount: formatKes(o.total),
+          }))}
+        />
+        <RecordList
+          title="Quotations"
+          icon={FileText}
+          section="sell"
+          emptyText="No quotes yet."
+          items={quotes.map((q) => ({
+            id: q.id,
+            href: `/dashboard/quotations/${q.id}`,
+            label: q.quoteNumber,
+            status: QUOTATION_STATUS_LABELS[q.status],
+            tone: QUOTATION_STATUS_TONE[q.status],
+            amount: formatKes(q.total),
+          }))}
+        />
+        <RecordList
+          title="Invoices"
+          icon={Receipt}
+          section="money"
+          emptyText="No invoices yet."
+          items={invoices.map((inv) => ({
+            id: inv.id,
+            href: `/dashboard/invoices/${inv.id}`,
+            label: inv.invoiceNumber,
+            status: INVOICE_STATUS_LABELS[inv.status],
+            tone: INVOICE_STATUS_TONE[inv.status],
+            amount: formatKes(inv.total),
+          }))}
+        />
       </div>
 
-      <OpsTracePanel trace={trace} />
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Orders</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {orders.slice(0, 5).map((o) => (
-              <Link
-                key={o.id}
-                href={`/dashboard/orders/${o.id}`}
-                className="block rounded-lg border border-transparent px-2 py-1 hover:border-border hover:bg-muted/30"
-              >
-                <span className="font-medium">{o.orderNumber}</span>
-                <span className="text-muted-foreground"> · {o.status}</span>
-              </Link>
-            ))}
-            {orders.length === 0 && <p className="text-muted-foreground">No orders yet.</p>}
-            {orders.length > 5 && (
-              <p className="text-xs text-muted-foreground">+ {orders.length - 5} more</p>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Quotations</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {quotes.slice(0, 5).map((q) => (
-              <Link
-                key={q.id}
-                href={`/dashboard/quotations/${q.id}`}
-                className="block rounded-lg border border-transparent px-2 py-1 hover:border-border hover:bg-muted/30"
-              >
-                <span className="font-medium">{q.quoteNumber}</span>
-              </Link>
-            ))}
-            {quotes.length === 0 && <p className="text-muted-foreground">No quotes yet.</p>}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Invoices</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {invoices.slice(0, 5).map((inv) => (
-              <Link
-                key={inv.id}
-                href={`/dashboard/invoices/${inv.id}`}
-                className="block rounded-lg border border-transparent px-2 py-1 hover:border-border hover:bg-muted/30"
-              >
-                <span className="font-medium">{inv.invoiceNumber}</span>
-                <span className="text-muted-foreground"> · {inv.status}</span>
-              </Link>
-            ))}
-            {invoices.length === 0 && <p className="text-muted-foreground">No invoices yet.</p>}
-          </CardContent>
-        </Card>
-      </div>
+      <OpsTracePanel trace={trace} role={session.role} />
     </div>
   )
 }

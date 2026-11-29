@@ -6,7 +6,12 @@ import { db } from '@/lib/db'
 import { deliveries } from '@/lib/db/schema'
 import { requireRole } from '@/lib/rbac'
 import { scheduleDeliveryForOrder } from '@/lib/delivery-schedule'
-import { DELIVERY_STATUSES, type DeliveryStatus } from '@/lib/delivery-types'
+import {
+  DELIVERY_STATUSES,
+  DELIVERY_STATUS_LABELS,
+  getAllowedDeliveryTransitions,
+  type DeliveryStatus,
+} from '@/lib/delivery-types'
 import { updateOrderStatus } from '@/app/actions/orders'
 import type { OrderStatus } from '@/lib/order-types'
 
@@ -95,6 +100,26 @@ export async function updateDeliveryStatus(
     return { success: false, message: 'This delivery is not assigned to you.' }
   }
 
+  const current = existing.status as DeliveryStatus
+  if (!getAllowedDeliveryTransitions(current, session.user.role ?? '').includes(status)) {
+    return {
+      success: false,
+      message: `Can't move a run from ${DELIVERY_STATUS_LABELS[current]} to ${DELIVERY_STATUS_LABELS[status]}.`,
+    }
+  }
+
+  if (
+    status === 'delivered' &&
+    session.user.role === 'delivery' &&
+    !existing.proofImageUrl?.trim() &&
+    !existing.proofNotes?.trim()
+  ) {
+    return {
+      success: false,
+      message: 'Add a proof-of-delivery photo or note (who received it) before marking delivered.',
+    }
+  }
+
   const now = new Date()
   const patch: Partial<typeof deliveries.$inferInsert> = {
     status,
@@ -143,8 +168,9 @@ export async function updateDeliveryProof(
     })
     .where(eq(deliveries.id, deliveryId))
 
+  revalidatePath('/dashboard/deliveries')
   revalidatePath(`/dashboard/deliveries/${deliveryId}`)
   revalidatePath(`/portal/orders/${existing.orderId}`)
 
-  return { success: true, message: 'Delivery notes saved.' }
+  return { success: true, message: 'Proof of delivery saved.' }
 }

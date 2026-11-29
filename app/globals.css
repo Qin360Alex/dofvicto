@@ -85,6 +85,25 @@
   --sidebar-accent-foreground: oklch(0.95 0.02 130);
   --sidebar-border: oklch(0.38 0.06 152);
   --sidebar-ring: oklch(0.7 0.16 138);
+
+  /* Dashboard section identity — muted, earthy, low chroma. Used only for small
+     accents (icon tiles, active markers, eyebrows), never large fills.
+     --sec-*      : for light surfaces (icons/text ≥ 4.5:1 on white)
+     --sec-*-dark : for the dark-green sidebar */
+  --sec-today: oklch(0.5 0.11 148);
+  --sec-sell: oklch(0.5 0.09 235);
+  --sec-fulfil: oklch(0.52 0.1 70);
+  --sec-money: oklch(0.48 0.09 320);
+  --sec-stock: oklch(0.52 0.11 40);
+  --sec-manage: oklch(0.48 0.03 255);
+  --sec-today-dark: oklch(0.8 0.13 145);
+  --sec-sell-dark: oklch(0.8 0.08 230);
+  --sec-fulfil-dark: oklch(0.84 0.1 80);
+  --sec-money-dark: oklch(0.8 0.08 320);
+  --sec-stock-dark: oklch(0.8 0.09 45);
+  --sec-manage-dark: oklch(0.82 0.03 250);
+  --sec: var(--sec-today);
+  --sec-on-dark: var(--sec-today-dark);
 }
 
 .dark {
@@ -180,6 +199,45 @@
 
   .animate-ken-burns-alt {
     animation: ken-burns-alt 14s ease-in-out infinite alternate;
+  }
+
+  /* ── Dashboard section colour (set --sec via [data-section]) ── */
+  [data-section='today'] { --sec: var(--sec-today); --sec-on-dark: var(--sec-today-dark); }
+  [data-section='sell'] { --sec: var(--sec-sell); --sec-on-dark: var(--sec-sell-dark); }
+  [data-section='fulfil'] { --sec: var(--sec-fulfil); --sec-on-dark: var(--sec-fulfil-dark); }
+  [data-section='money'] { --sec: var(--sec-money); --sec-on-dark: var(--sec-money-dark); }
+  [data-section='stock'] { --sec: var(--sec-stock); --sec-on-dark: var(--sec-stock-dark); }
+  [data-section='manage'] { --sec: var(--sec-manage); --sec-on-dark: var(--sec-manage-dark); }
+
+  .sec-text { color: var(--sec); }
+  .sec-bg { background-color: var(--sec); }
+  .sec-border { border-color: color-mix(in oklch, var(--sec) 28%, transparent); }
+  .sec-tile {
+    color: var(--sec);
+    background-color: color-mix(in oklch, var(--sec) 11%, transparent);
+  }
+  .sec-tile-dark {
+    color: var(--sec-on-dark);
+    background-color: color-mix(in oklch, var(--sec-on-dark) 14%, transparent);
+  }
+  .sec-text-dark { color: var(--sec-on-dark); }
+  .sec-bg-dark { background-color: var(--sec-on-dark); }
+}
+
+/* Dashboard on phones/tablets: comfortable touch targets (≥ 44px).
+   Unlayered so it beats h-7 / h-8 utilities; desktop keeps the compact density. */
+@media (max-width: 1023px) {
+  [data-dashboard] [data-slot='button'],
+  [data-dashboard] select,
+  [data-dashboard] [data-slot='input']:not([type='file']) {
+    min-height: 2.75rem;
+  }
+  [data-dashboard] [data-slot='button'] {
+    min-width: 2.75rem;
+  }
+  [data-dashboard] [data-slot='input'][type='file'] {
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
   }
 }
 

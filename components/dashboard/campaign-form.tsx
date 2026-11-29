@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
 
 const initial: CampaignActionState = { success: false, message: '' }
 
@@ -57,7 +59,7 @@ export function CampaignForm({ campaign }: { campaign?: CampaignRow }) {
             id="segment"
             name="segment"
             defaultValue={campaign?.segment ?? 'all'}
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+            className={SELECT_CLASS}
           >
             {CAMPAIGN_SEGMENTS.map((s) => (
               <option key={s} value={s}>
@@ -72,7 +74,7 @@ export function CampaignForm({ campaign }: { campaign?: CampaignRow }) {
             id="channel"
             name="channel"
             defaultValue={campaign?.channel ?? 'whatsapp'}
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+            className={SELECT_CLASS}
           >
             {CAMPAIGN_CHANNELS.map((c) => (
               <option key={c} value={c}>
@@ -89,7 +91,7 @@ export function CampaignForm({ campaign }: { campaign?: CampaignRow }) {
           id="status"
           name="status"
           defaultValue={campaign?.status ?? 'draft'}
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+          className={SELECT_CLASS}
         >
           {CAMPAIGN_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -148,10 +150,12 @@ export function CampaignForm({ campaign }: { campaign?: CampaignRow }) {
         <Textarea id="notes" name="notes" rows={2} defaultValue={campaign?.notes ?? ''} />
       </div>
 
-      <Button type="submit" disabled={pending}>
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {campaign ? 'Save campaign' : 'Create campaign'}
-      </Button>
+      <FormActions>
+        <Button type="submit" disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : null}
+          {campaign ? 'Save campaign' : 'Create campaign'}
+        </Button>
+      </FormActions>
     </form>
   )
 }

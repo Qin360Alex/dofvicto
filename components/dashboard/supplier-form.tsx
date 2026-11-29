@@ -1,8 +1,7 @@
 'use client'
 
 import { useActionState, useEffect } from 'react'
-import Link from 'next/link'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   createSupplier,
@@ -15,6 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { FormActions } from '@/components/dashboard/form-actions'
+import { BackLink } from '@/components/dashboard/back-link'
 
 const initial: SupplierActionState = { success: false, message: '' }
 
@@ -39,16 +40,7 @@ export function SupplierForm({
   return (
     <Card>
       <CardHeader>
-        <Button
-          nativeButton={false}
-          render={<Link href="/dashboard/procurement/suppliers" />}
-          variant="ghost"
-          size="sm"
-          className="-ml-2 mb-2 w-fit text-muted-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to suppliers
-        </Button>
+        <BackLink href="/dashboard/procurement/suppliers" label="Back to suppliers" />
         <CardTitle>{mode === 'create' ? 'New supplier' : 'Edit supplier'}</CardTitle>
       </CardHeader>
       <CardContent>
@@ -91,11 +83,12 @@ export function SupplierForm({
               <Label htmlFor="isActive">Active supplier</Label>
             </div>
           )}
-          <div className="sm:col-span-2">
+          <FormActions className="sm:col-span-2">
             <Button type="submit" disabled={pending}>
-              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === 'create' ? 'Add supplier' : 'Save changes'}
+              {pending ? <Loader2 className="animate-spin" /> : null}
+              {mode === 'create' ? 'Add supplier' : 'Save changes'}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </CardContent>
     </Card>

@@ -1,39 +1,58 @@
-import Link from 'next/link'
-import { Plus, ShoppingCart } from 'lucide-react'
+import { CheckCircle2, Clock, PackageCheck, Plus, ShoppingCart } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
-import { getAllOrders, getOrderStats } from '@/lib/orders'
+import { getAllOrders, getOrdersForDriver } from '@/lib/orders'
 import { OrdersTable } from '@/components/dashboard/orders-table'
-import { StatCard } from '@/components/dashboard/stat-card'
-import { Button } from '@/components/ui/button'
+import { PageIntro } from '@/components/dashboard/page-intro'
+import { StatCard, StatGrid } from '@/components/dashboard/stat-card'
+import type { OrderRow } from '@/lib/order-types'
+
+function summarize(orders: OrderRow[]) {
+  return {
+    total: orders.length,
+    active: orders.filter((o) => !['completed', 'cancelled'].includes(o.status)).length,
+    completed: orders.filter((o) => o.status === 'completed').length,
+    awaitingStock: orders.filter((o) => o.awaitingStockConfirm && !o.stockDeductedAt).length,
+  }
+}
 
 export default async function OrdersPage() {
-  await requireRole(['super_admin', 'sales', 'delivery'])
-  const [orders, stats] = await Promise.all([getAllOrders(), getOrderStats()])
+  const session = await requireRole(['super_admin', 'sales', 'delivery'])
+  const isDriver = session.role === 'delivery'
+
+  const orders = isDriver ? await getOrdersForDriver(session.user.id) : await getAllOrders()
+  const stats = summarize(orders)
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-accent">
-            <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-            <span className="text-sm font-semibold uppercase tracking-wider">Fulfillment</span>
-          </div>
-          <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Orders</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Draft → confirmed → delivered → completed</p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/dashboard/orders/new" />}>
-          <Plus className="h-4 w-4" />
-          New order
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+      <PageIntro
+        description={
+          isDriver
+            ? 'Orders on your assigned delivery runs. Update progress from the delivery run.'
+            : 'Draft → confirmed → packed → dispatched → delivered → completed.'
+        }
+        primaryAction={isDriver ? undefined : { href: '/dashboard/orders/new', label: 'New order', icon: Plus }}
+      />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Total orders" value={String(stats.total)} icon={ShoppingCart} />
-        <StatCard label="Active" value={String(stats.active)} icon={ShoppingCart} />
-        <StatCard label="Completed" value={String(stats.completed)} icon={ShoppingCart} />
-      </div>
+      <StatGrid cols={4}>
+        <StatCard label={isDriver ? 'My orders' : 'Total orders'} value={String(stats.total)} icon={ShoppingCart} />
+        <StatCard label="Active" value={String(stats.active)} hint="Not completed or cancelled" icon={Clock} />
+        <StatCard label="Completed" value={String(stats.completed)} icon={CheckCircle2} />
+        <StatCard
+          label="Awaiting stock confirm"
+          value={String(stats.awaitingStock)}
+          hint="Delivered, inventory not yet deducted"
+          icon={PackageCheck}
+          emphasis={stats.awaitingStock > 0 ? 'attention' : undefined}
+        />
+      </StatGrid>
 
-      <OrdersTable orders={orders} />
+      <OrdersTable
+        orders={orders}
+        canUpdateStatus={!isDriver}
+        canCreate={!isDriver}
+        emptyTitle={isDriver ? 'No orders assigned to you' : undefined}
+        emptyDescription={isDriver ? 'When a run is assigned to you, its order appears here.' : undefined}
+      />
     </div>
   )
 }

@@ -1,36 +1,65 @@
+import Link from 'next/link'
+import type { LucideIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-/** Consistent page title block for dashboard list/detail pages (below shell header). */
+type PrimaryAction = { href: string; label: string; icon?: LucideIcon }
+
+/**
+ * Intro row for dashboard list pages. The sticky shell header already shows the page <h1>,
+ * so this only carries context + actions (no duplicated title).
+ * On phones the primary action becomes a floating button above the bottom tab bar.
+ */
 export function PageIntro({
-  eyebrow,
-  title,
   description,
+  note,
+  primaryAction,
   actions,
   className,
 }: {
-  eyebrow?: string
-  title: string
-  description?: string
+  description?: React.ReactNode
+  note?: React.ReactNode
+  primaryAction?: PrimaryAction
   actions?: React.ReactNode
   className?: string
 }) {
+  const PrimaryIcon = primaryAction?.icon
+
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
-        className,
-      )}
-    >
-      <div className="min-w-0">
-        {eyebrow && (
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-accent">{eyebrow}</p>
+    <>
+      <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', className)}>
+        {(description || note) && (
+          <div className="min-w-0 space-y-1">
+            {description && <div className="max-w-2xl text-sm text-muted-foreground">{description}</div>}
+            {note && <div className="max-w-2xl text-xs text-muted-foreground/90">{note}</div>}
+          </div>
         )}
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{title}</h2>
-        {description && (
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        {(actions || primaryAction) && (
+          <div className="flex flex-wrap gap-2 sm:ml-auto sm:shrink-0">
+            {actions}
+            {primaryAction && (
+              <Button
+                nativeButton={false}
+                render={<Link href={primaryAction.href} />}
+                className="hidden sm:inline-flex"
+              >
+                {PrimaryIcon && <PrimaryIcon aria-hidden="true" />}
+                {primaryAction.label}
+              </Button>
+            )}
+          </div>
         )}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
-    </div>
+
+      {primaryAction && (
+        <Link
+          href={primaryAction.href}
+          className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 inline-flex h-12 items-center gap-2 rounded-full bg-primary pr-5 pl-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 outline-none ring-ring/50 transition-transform focus-visible:ring-4 active:scale-95 sm:hidden"
+        >
+          {PrimaryIcon && <PrimaryIcon className="h-5 w-5" aria-hidden="true" />}
+          {primaryAction.label}
+        </Link>
+      )}
+    </>
   )
 }

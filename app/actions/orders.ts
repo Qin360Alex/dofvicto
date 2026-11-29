@@ -16,7 +16,7 @@ import {
   sendOrderStaffNotification,
   sendOrderStatusToCustomer,
 } from '@/lib/email'
-import { getOrderById } from '@/lib/orders'
+import { getOrderById, isOrderAssignedToDriver } from '@/lib/orders'
 import { requireRole } from '@/lib/rbac'
 import { parseLineItemsFromForm, sumLineItems, toEmailLineItems } from '@/lib/sales-parse'
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/order-types'
@@ -159,6 +159,16 @@ export async function updateOrderStatus(
 
   const [existing] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1)
   if (!existing) return { success: false, message: 'Order not found.' }
+
+  // Drivers only move their own orders, and only through the delivery steps.
+  if (session.user.role === 'delivery') {
+    if (status !== 'dispatched' && status !== 'delivered') {
+      return { success: false, message: 'Drivers can only mark orders dispatched or delivered.' }
+    }
+    if (!(await isOrderAssignedToDriver(orderId, session.user.id))) {
+      return { success: false, message: 'This order is not assigned to you.' }
+    }
+  }
 
   await db
     .update(orders)

@@ -1,11 +1,11 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getCampaignAudience, getCampaignById } from '@/lib/campaigns'
+import { CAMPAIGN_CHANNEL_LABELS, CAMPAIGN_SEGMENT_LABELS, CAMPAIGN_STATUS_LABELS, CAMPAIGN_STATUS_TONE } from '@/lib/campaign-types'
 import { CampaignForm } from '@/components/dashboard/campaign-form'
 import { CampaignAudienceTable } from '@/components/dashboard/campaign-audience-table'
-import { Button } from '@/components/ui/button'
+import { DetailHeader } from '@/components/dashboard/detail-header'
+import { StatusBadge } from '@/components/dashboard/status-badge'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -22,21 +22,32 @@ export default async function CampaignDetailPage({ params }: Props) {
   const audience = await getCampaignAudience(campaign.segment)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <Button nativeButton={false} render={<Link href="/dashboard/campaigns" />} variant="ghost" size="sm" className="-ml-2 w-fit">
-        <ArrowLeft className="h-4 w-4" />
-        Campaigns
-      </Button>
+    <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
+      <DetailHeader
+        backHref="/dashboard/campaigns"
+        backLabel="Back to campaigns"
+        badge={<StatusBadge tone={CAMPAIGN_STATUS_TONE[campaign.status]}>{CAMPAIGN_STATUS_LABELS[campaign.status]}</StatusBadge>}
+        title={campaign.name}
+      >
+        <p>
+          {CAMPAIGN_SEGMENT_LABELS[campaign.segment]} · {CAMPAIGN_CHANNEL_LABELS[campaign.channel]} · {audience.length} contact
+          {audience.length === 1 ? '' : 's'}
+        </p>
+      </DetailHeader>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-4">
-          <h2 className="font-heading text-2xl font-semibold">{campaign.name}</h2>
-          <CampaignForm campaign={campaign} />
-        </div>
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Audience ({audience.length})</h3>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="space-y-3" aria-labelledby="audience-heading">
+          <h3 id="audience-heading" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Audience · {audience.length}
+          </h3>
           <CampaignAudienceTable campaign={campaign} audience={audience} />
-        </div>
+        </section>
+        <section className="space-y-3 lg:order-first" aria-labelledby="settings-heading">
+          <h3 id="settings-heading" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Campaign settings
+          </h3>
+          <CampaignForm campaign={campaign} />
+        </section>
       </div>
     </div>
   )

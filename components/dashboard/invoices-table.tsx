@@ -3,79 +3,122 @@
 import Link from 'next/link'
 import { Receipt } from 'lucide-react'
 import type { InvoiceRow } from '@/lib/invoice-types'
-import { INVOICE_STATUS_LABELS, INVOICE_STATUS_COLORS } from '@/lib/invoice-types'
-import { Badge } from '@/components/ui/badge'
+import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONE } from '@/lib/invoice-types'
 import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/dashboard/status-badge'
+import {
+  DesktopTable,
+  EmptyState,
+  MobileList,
+  MobileListItem,
+  TBODY,
+  TD,
+  TH,
+  THEAD_ROW,
+  TR,
+} from '@/components/dashboard/data-list'
 import { cn } from '@/lib/utils'
-import { TableScroll } from '@/components/dashboard/table-scroll'
 
 function formatKes(v: string) {
   return `KES ${parseFloat(v).toLocaleString('en-KE', { minimumFractionDigits: 2 })}`
 }
 
+function balance(inv: InvoiceRow) {
+  return Math.max(0, parseFloat(inv.total) - parseFloat(inv.amountPaid ?? '0'))
+}
+
 export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
   if (invoices.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-16 text-center">
-        <Receipt className="mb-3 h-10 w-10 text-muted-foreground/50" aria-hidden="true" />
-        <p className="font-medium">No invoices yet</p>
-        <p className="mt-1 text-sm text-muted-foreground">Generate invoices from orders on the order detail page.</p>
-      </div>
+      <EmptyState
+        icon={Receipt}
+        title="No invoices yet"
+        description="Create one from a confirmed order above, or from the order detail page."
+      />
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <TableScroll>
-        <table className="w-full min-w-[720px] text-sm">
+    <>
+      <MobileList label="Invoices">
+        {invoices.map((inv) => {
+          const bal = balance(inv)
+          return (
+            <MobileListItem
+              key={inv.id}
+              href={`/dashboard/invoices/${inv.id}`}
+              title={inv.customerName}
+              subtitle={`${inv.invoiceNumber} · ${inv.isConsolidated ? 'Consolidated' : inv.orderNumber}`}
+              value={formatKes(inv.total)}
+              badge={<StatusBadge tone={INVOICE_STATUS_TONE[inv.status]}>{INVOICE_STATUS_LABELS[inv.status]}</StatusBadge>}
+              meta={
+                bal > 0 && inv.status !== 'cancelled' ? (
+                  <span className="tabular-nums">Balance {formatKes(String(bal))}</span>
+                ) : undefined
+              }
+            />
+          )
+        })}
+      </MobileList>
+
+      <DesktopTable>
+        <table className="w-full min-w-170 text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <th className="px-4 py-3">Invoice #</th>
-              <th className="px-4 py-3">Order</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Total</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Actions</th>
+            <tr className={THEAD_ROW}>
+              <th className={TH}>Invoice #</th>
+              <th className={TH}>Order</th>
+              <th className={TH}>Customer</th>
+              <th className={cn(TH, 'text-right')}>Total</th>
+              <th className={cn(TH, 'text-right')}>Balance</th>
+              <th className={TH}>Status</th>
+              <th className={cn(TH, 'text-right')}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
-            {invoices.map((inv) => (
-              <tr key={inv.id} className="hover:bg-muted/20">
-                <td className="px-4 py-3 font-medium">{inv.invoiceNumber}</td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  <span className="line-clamp-2 max-w-[14rem]" title={inv.orderNumber}>
-                    {inv.orderNumber}
-                  </span>
-                  {inv.isConsolidated && (
-                    <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-wide text-accent">
-                      Consolidated
+          <tbody className={TBODY}>
+            {invoices.map((inv) => {
+              const bal = balance(inv)
+              return (
+                <tr key={inv.id} className={TR}>
+                  <td className={cn(TD, 'font-medium')}>
+                    <Link href={`/dashboard/invoices/${inv.id}`} className="hover:text-primary hover:underline">
+                      {inv.invoiceNumber}
+                    </Link>
+                  </td>
+                  <td className={cn(TD, 'text-muted-foreground')}>
+                    <span className="line-clamp-2 max-w-56" title={inv.orderNumber}>
+                      {inv.orderNumber}
                     </span>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/dashboard/customers/${inv.customerId}`}
-                    className="underline-offset-2 hover:text-accent hover:underline"
-                  >
-                    {inv.customerName}
-                  </Link>
-                </td>
-                <td className="px-4 py-3 tabular-nums">{formatKes(inv.total)}</td>
-                <td className="px-4 py-3">
-                  <Badge variant="outline" className={cn('font-normal', INVOICE_STATUS_COLORS[inv.status])}>
-                    {INVOICE_STATUS_LABELS[inv.status]}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Button nativeButton={false} render={<Link href={`/dashboard/invoices/${inv.id}`} />} variant="ghost" size="sm">
-                    Open
-                  </Button>
-                </td>
-              </tr>
-            ))}
+                    {inv.isConsolidated && (
+                      <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-leaf">
+                        Consolidated
+                      </span>
+                    )}
+                  </td>
+                  <td className={TD}>
+                    <Link href={`/dashboard/customers/${inv.customerId}`} className="underline-offset-2 hover:text-leaf hover:underline">
+                      {inv.customerName}
+                    </Link>
+                  </td>
+                  <td className={cn(TD, 'text-right tabular-nums')}>{formatKes(inv.total)}</td>
+                  <td className={cn(TD, 'text-right tabular-nums', bal > 0 ? 'font-medium' : 'text-muted-foreground')}>
+                    {inv.status === 'cancelled' ? '—' : formatKes(String(bal))}
+                  </td>
+                  <td className={TD}>
+                    <StatusBadge tone={INVOICE_STATUS_TONE[inv.status]}>{INVOICE_STATUS_LABELS[inv.status]}</StatusBadge>
+                  </td>
+                  <td className={cn(TD, 'text-right')}>
+                    <Button nativeButton={false} render={<Link href={`/dashboard/invoices/${inv.id}`} />} variant="ghost" size="sm">
+                      Open
+                    </Button>
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
-      </TableScroll>
-    </div>
+      </DesktopTable>
+    </>
   )
 }

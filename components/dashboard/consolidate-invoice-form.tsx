@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
 
 function formatKes(v: string) {
   return `KES ${parseFloat(v).toLocaleString('en-KE', { minimumFractionDigits: 2 })}`
@@ -83,7 +85,7 @@ export function ConsolidateInvoiceForm({ customers }: { customers: CustomerRow[]
           <Label htmlFor="customerId">Customer</Label>
           <select
             id="customerId"
-            className="flex h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+            className={SELECT_CLASS}
             value={customerId}
             onChange={(e) => setCustomerId(e.target.value)}
             required
@@ -153,10 +155,12 @@ export function ConsolidateInvoiceForm({ customers }: { customers: CustomerRow[]
         </p>
       )}
 
-      <Button type="submit" disabled={pending || selected.size < 2}>
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileStack className="h-4 w-4" />}
-        Create consolidated invoice
-      </Button>
+      <FormActions>
+        <Button type="submit" disabled={pending || selected.size < 2}>
+          {pending ? <Loader2 className="animate-spin" /> : <FileStack />}
+          Create consolidated invoice
+        </Button>
+      </FormActions>
     </form>
   )
 }

@@ -1,58 +1,32 @@
-import { Megaphone, Sparkles } from 'lucide-react'
+import { CheckCircle2, Inbox, Megaphone, TrendingUp } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getAllLeads, getLeadStats } from '@/lib/leads'
-import { LEAD_STATUS_LABELS } from '@/lib/lead-types'
 import { LeadsPageClient } from '@/components/dashboard/leads-page-client'
-import { StatCard } from '@/components/dashboard/stat-card'
-import { Badge } from '@/components/ui/badge'
+import { PageIntro } from '@/components/dashboard/page-intro'
+import { StatCard, StatGrid } from '@/components/dashboard/stat-card'
 
 export default async function LeadsPage() {
   await requireRole(['super_admin', 'sales'])
 
   const [leads, stats] = await Promise.all([getAllLeads(), getLeadStats()])
+  const winRate = stats.total > 0 ? Math.round((stats.won / stats.total) * 100) : 0
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-accent">
-            <Megaphone className="h-5 w-5" aria-hidden="true" />
-            <span className="text-sm font-semibold uppercase tracking-wider">Sales CRM</span>
-          </div>
-          <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-            Lead pipeline
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Website quotes and manual leads — drag through stages from new to won.
-          </p>
-        </div>
-        <Badge variant="outline" className="w-fit gap-1.5 font-normal">
-          <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-          Quote form syncs live
-        </Badge>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      <PageIntro description="Website quote requests and manual leads. Move each one through the stages from new to won." />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total leads" value={String(stats.total)} hint="All time" icon={Megaphone} />
+      <StatGrid cols={4}>
         <StatCard
           label="New"
           value={String(stats.newCount)}
-          hint={LEAD_STATUS_LABELS.new}
-          icon={Megaphone}
+          hint="Not yet contacted"
+          icon={Inbox}
+          emphasis={stats.newCount > 0 ? 'attention' : undefined}
         />
-        <StatCard
-          label="Active pipeline"
-          value={String(stats.active)}
-          hint="Not won or lost"
-          icon={Megaphone}
-        />
-        <StatCard
-          label="Won"
-          value={String(stats.won)}
-          hint="Converted to customers"
-          icon={Megaphone}
-        />
-      </div>
+        <StatCard label="In pipeline" value={String(stats.active)} hint="Not won or lost" icon={TrendingUp} />
+        <StatCard label="Won" value={String(stats.won)} hint={`${winRate}% win rate`} icon={CheckCircle2} />
+        <StatCard label="All leads" value={String(stats.total)} hint="All time" icon={Megaphone} />
+      </StatGrid>
 
       <LeadsPageClient leads={leads} />
     </div>

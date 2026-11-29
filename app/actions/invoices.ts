@@ -240,12 +240,23 @@ export async function updateInvoiceStatus(
   return { success: true, message: 'Invoice status updated.' }
 }
 
-export async function markInvoicePaid(invoiceId: number): Promise<InvoiceActionState> {
+export async function markInvoicePaid(
+  invoiceId: number,
+  method: 'cash' | 'mpesa' = 'cash',
+): Promise<InvoiceActionState> {
+  await requireRole(['super_admin', 'sales'])
+  if (method !== 'cash' && method !== 'mpesa') return { success: false, message: 'Choose cash or M-Pesa.' }
+
   const [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1)
   if (!invoice) return { success: false, message: 'Invoice not found.' }
 
   const balance = parseMoney(invoice.total) - parseMoney(invoice.amountPaid)
   if (balance <= 0) return { success: false, message: 'Invoice is already paid.' }
 
-  return recordInvoicePayment(invoiceId, balance, 'mpesa', 'Marked paid from invoice screen')
+  return recordInvoicePayment(
+    invoiceId,
+    balance,
+    method,
+    `Marked paid (${method === 'cash' ? 'cash' : 'M-Pesa'}) from invoice screen`,
+  )
 }

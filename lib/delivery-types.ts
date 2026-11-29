@@ -1,3 +1,5 @@
+import { toneClasses, type StatusTone } from '@/lib/status-tone'
+
 export const DELIVERY_STATUSES = [
   'scheduled',
   'in_transit',
@@ -16,12 +18,42 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
   cancelled: 'Cancelled',
 }
 
-export const DELIVERY_STATUS_COLORS: Record<DeliveryStatus, string> = {
-  scheduled: 'bg-sky-500/15 text-sky-800 border-sky-200 dark:text-sky-200',
-  in_transit: 'bg-amber-500/15 text-amber-900 border-amber-200 dark:text-amber-100',
-  delivered: 'bg-emerald-500/15 text-emerald-900 border-emerald-200 dark:text-emerald-100',
-  failed: 'bg-destructive/10 text-destructive border-destructive/20',
-  cancelled: 'bg-muted text-muted-foreground border-border',
+export const DELIVERY_STATUS_TONE: Record<DeliveryStatus, StatusTone> = {
+  scheduled: 'info',
+  in_transit: 'progress',
+  delivered: 'success',
+  failed: 'danger',
+  cancelled: 'neutral',
+}
+
+export const DELIVERY_STATUS_COLORS: Record<DeliveryStatus, string> = toneClasses(DELIVERY_STATUS_TONE)
+
+/** Driver-friendly action wording for each target status. */
+export const DELIVERY_ACTION_LABELS: Record<DeliveryStatus, string> = {
+  scheduled: 'Back to scheduled',
+  in_transit: 'Start run',
+  delivered: 'Mark delivered',
+  failed: 'Delivery failed',
+  cancelled: 'Cancel run',
+}
+
+/** Statuses that need an explicit confirm before applying. */
+export const DELIVERY_CONFIRM_STATUSES: readonly DeliveryStatus[] = ['failed', 'cancelled', 'scheduled']
+
+/**
+ * Allowed next statuses. Drivers follow the run forward (scheduled → in transit → delivered/failed,
+ * failed → retry); admins can correct anything except closed runs.
+ */
+export function getAllowedDeliveryTransitions(status: DeliveryStatus, role: string): DeliveryStatus[] {
+  if (status === 'delivered' || status === 'cancelled') return []
+  if (role === 'delivery') {
+    if (status === 'scheduled') return ['in_transit']
+    if (status === 'in_transit') return ['delivered', 'failed']
+    if (status === 'failed') return ['in_transit']
+    return []
+  }
+  if (role === 'super_admin') return DELIVERY_STATUSES.filter((s) => s !== status)
+  return []
 }
 
 export type DeliveryRow = {

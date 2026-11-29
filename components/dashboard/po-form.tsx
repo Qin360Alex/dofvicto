@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
 
 type SupplierOption = { id: number; name: string }
 
@@ -43,7 +45,7 @@ export function POForm({
                 name="supplierId"
                 required
                 disabled={pending}
-                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+                className={SELECT_CLASS}
               >
                 <option value="">Select supplier…</option>
                 {suppliers.map((s) => (
@@ -67,9 +69,12 @@ export function POForm({
             priceLabel="Unit cost (KES)"
             priceKey="unitCost"
           />
-          <Button type="submit" disabled={pending}>
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create purchase order'}
-          </Button>
+          <FormActions>
+            <Button type="submit" disabled={pending}>
+              {pending ? <Loader2 className="animate-spin" /> : null}
+              Create purchase order
+            </Button>
+          </FormActions>
         </form>
       </CardContent>
     </Card>

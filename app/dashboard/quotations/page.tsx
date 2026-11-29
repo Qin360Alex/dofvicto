@@ -1,32 +1,29 @@
-import Link from 'next/link'
-import { Plus, FileText } from 'lucide-react'
+import { CheckCircle2, FileText, Plus, Send } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getAllQuotations } from '@/lib/quotations'
 import { QuotationsTable } from '@/components/dashboard/quotations-table'
-import { Button } from '@/components/ui/button'
+import { PageIntro } from '@/components/dashboard/page-intro'
+import { StatCard, StatGrid } from '@/components/dashboard/stat-card'
 
 export default async function QuotationsPage() {
   await requireRole(['super_admin', 'sales'])
   const quotations = await getAllQuotations()
 
+  const sent = quotations.filter((q) => q.status === 'sent').length
+  const accepted = quotations.filter((q) => q.status === 'accepted').length
+  const drafts = quotations.filter((q) => q.status === 'draft').length
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-accent">
-            <FileText className="h-5 w-5" aria-hidden="true" />
-            <span className="text-sm font-semibold uppercase tracking-wider">Sales</span>
-          </div>
-          <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Quotations</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Build quotes, email customers, convert to orders.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/dashboard/quotations/new" />}>
-          <Plus className="h-4 w-4" />
-          New quotation
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+      <PageIntro
+        description="Build quotes, email them to buyers, then convert accepted ones into orders."
+        primaryAction={{ href: '/dashboard/quotations/new', label: 'New quotation', icon: Plus }}
+      />
+      <StatGrid cols={3} className="grid-cols-3">
+        <StatCard label="Drafts" value={String(drafts)} icon={FileText} />
+        <StatCard label="Awaiting reply" value={String(sent)} icon={Send} />
+        <StatCard label="Accepted" value={String(accepted)} icon={CheckCircle2} />
+      </StatGrid>
       <QuotationsTable quotations={quotations} />
     </div>
   )

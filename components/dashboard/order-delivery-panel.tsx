@@ -6,13 +6,13 @@ import { Loader2, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { createDeliveryForOrder } from '@/app/actions/deliveries'
 import type { DeliveryRow } from '@/lib/delivery-types'
-import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from '@/lib/delivery-types'
+import { DELIVERY_STATUS_LABELS, DELIVERY_STATUS_TONE } from '@/lib/delivery-types'
 import type { DriverOption } from '@/lib/deliveries'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/dashboard/status-badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
 
 export function OrderDeliveryPanel({
   orderId,
@@ -20,12 +20,14 @@ export function OrderDeliveryPanel({
   delivery,
   drivers,
   canSchedule,
+  canOpenDelivery = true,
 }: {
   orderId: number
   orderStatus: string
   delivery: DeliveryRow | null
   drivers: DriverOption[]
   canSchedule: boolean
+  canOpenDelivery?: boolean
 }) {
   const [pending, startTransition] = useTransition()
 
@@ -44,7 +46,7 @@ export function OrderDeliveryPanel({
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-        <Truck className="h-4 w-4 text-accent" aria-hidden="true" />
+        <Truck className="h-4 w-4 text-leaf" aria-hidden="true" />
         Delivery
       </div>
 
@@ -52,9 +54,9 @@ export function OrderDeliveryPanel({
         <div className="space-y-2 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{delivery.deliveryNumber}</span>
-            <Badge variant="outline" className={cn('font-normal', DELIVERY_STATUS_COLORS[delivery.status])}>
+            <StatusBadge tone={DELIVERY_STATUS_TONE[delivery.status]}>
               {DELIVERY_STATUS_LABELS[delivery.status]}
-            </Badge>
+            </StatusBadge>
           </div>
           {delivery.assignedToName && (
             <p className="text-muted-foreground">Driver: {delivery.assignedToName}</p>
@@ -68,14 +70,16 @@ export function OrderDeliveryPanel({
               })}
             </p>
           )}
-          <Button
-            nativeButton={false}
-            render={<Link href={`/dashboard/deliveries/${delivery.id}`} />}
-            size="sm"
-            variant="outline"
-          >
-            Manage delivery
-          </Button>
+          {canOpenDelivery && (
+            <Button
+              nativeButton={false}
+              render={<Link href={`/dashboard/deliveries/${delivery.id}`} />}
+              size="sm"
+              variant="outline"
+            >
+              Open delivery run
+            </Button>
+          )}
         </div>
       ) : canSchedule ? (
         <form action={schedule} className="space-y-3">
@@ -92,7 +96,7 @@ export function OrderDeliveryPanel({
                 <select
                   id="assignedTo"
                   name="assignedTo"
-                  className="flex h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                  className={SELECT_CLASS}
                   defaultValue=""
                 >
                   <option value="">Assign later</option>

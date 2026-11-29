@@ -5,7 +5,7 @@ export default async function NewCustomerPage() {
   await requireRole(['super_admin', 'sales'])
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <CustomerForm mode="create" />
     </div>
   )

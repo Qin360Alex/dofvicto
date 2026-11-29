@@ -1,8 +1,7 @@
 'use client'
 
 import { useActionState, useEffect } from 'react'
-import Link from 'next/link'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   createCustomer,
@@ -19,6 +18,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { FormActions } from '@/components/dashboard/form-actions'
+import { BackLink } from '@/components/dashboard/back-link'
 
 const actionInitial: CustomerActionState = { success: false, message: '' }
 
@@ -46,16 +48,7 @@ export function CustomerForm({ mode, customerId, initial: customerInitial }: Cus
   return (
     <Card>
       <CardHeader>
-        <Button
-          nativeButton={false}
-          render={<Link href="/dashboard/customers" />}
-          variant="ghost"
-          size="sm"
-          className="-ml-2 mb-2 w-fit text-muted-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to customers
-        </Button>
+        <BackLink href="/dashboard/customers" label="Back to customers" />
         <CardTitle>{mode === 'create' ? 'New customer' : 'Edit customer'}</CardTitle>
       </CardHeader>
       <CardContent>
@@ -117,7 +110,7 @@ export function CustomerForm({ mode, customerId, initial: customerInitial }: Cus
               name="segment"
               defaultValue={customerInitial?.segment ?? 'retail'}
               disabled={pending}
-              className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+              className={SELECT_CLASS}
             >
               {CUSTOMER_SEGMENTS.map((s) => (
                 <option key={s} value={s}>
@@ -136,7 +129,7 @@ export function CustomerForm({ mode, customerId, initial: customerInitial }: Cus
               disabled={pending}
             />
           </div>
-          <div className="sm:col-span-2">
+          <FormActions className="sm:col-span-2">
             <Button type="submit" disabled={pending}>
               {pending ? (
                 <>
@@ -149,7 +142,7 @@ export function CustomerForm({ mode, customerId, initial: customerInitial }: Cus
                 'Save changes'
               )}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </CardContent>
     </Card>

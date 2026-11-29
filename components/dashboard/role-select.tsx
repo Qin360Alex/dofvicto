@@ -4,6 +4,8 @@ import { useTransition } from 'react'
 import { toast } from 'sonner'
 import { updateUserRole } from '@/app/actions/users'
 import { STAFF_ROLES, ROLE_LABELS, type Role } from '@/lib/roles'
+import { SELECT_CLASS } from '@/components/dashboard/form-styles'
+import { cn } from '@/lib/utils'
 
 type RoleSelectProps = {
   userId: string
@@ -34,7 +36,7 @@ export function RoleSelect({ userId, currentRole, isSelf }: RoleSelectProps) {
       value={currentRole}
       onChange={handleChange}
       disabled={pending || (isSelf && currentRole === 'super_admin')}
-      className="h-8 min-w-[10rem] rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+      className={cn(SELECT_CLASS, 'w-full bg-card sm:w-44')}
       aria-label="Change user role"
     >
       {STAFF_ROLES.map((role) => (

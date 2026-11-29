@@ -276,7 +276,7 @@ Route: `/dashboard/books` (+ expenses, payments, ar, ap, reports)
 | Stock deduct **after** delivery with staff confirm + reminder email | ✅ `lib/order-stock.ts` · Overview queue |
 | One invoice per order + **consolidated** multi-order / LPO | ✅ `/dashboard/invoices/consolidate` |
 | Pay on delivery policy on invoices & notes | ✅ `CASH_ONLY_POLICY` |
-| Sidebar regroup: Today · Sell · Get paid · Stock & buy · Admin | ✅ `lib/dashboard-nav.ts` |
+| Sidebar regroup: Today · Sell · Fulfil · Money · Stock · Manage (section colours, mobile tab bar) | ✅ `lib/dashboard-nav.ts` |
 | DB migrate | ✅ `pnpm db:migrate-ops` (`invoice_orders`, stock flags) |
 | Lead **won** → customer segment from `buyerSegment` | ✅ |
 

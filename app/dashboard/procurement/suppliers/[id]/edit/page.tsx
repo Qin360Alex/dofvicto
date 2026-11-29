@@ -16,7 +16,7 @@ export default async function EditSupplierPage({ params }: Props) {
   if (!supplier) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <SupplierForm mode="edit" supplierId={supplierId} initial={supplier} />
     </div>
   )

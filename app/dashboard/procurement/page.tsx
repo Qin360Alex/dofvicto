@@ -1,53 +1,36 @@
 import Link from 'next/link'
-import { Plus, ClipboardList, Tractor } from 'lucide-react'
+import { CheckCircle2, ClipboardList, Clock, Plus, Tractor } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getAllPurchaseOrders, getPOStats } from '@/lib/purchase-orders'
 import { getAllSuppliers } from '@/lib/suppliers'
 import { PurchaseOrdersTable } from '@/components/dashboard/purchase-orders-table'
-import { StatCard } from '@/components/dashboard/stat-card'
+import { PageIntro } from '@/components/dashboard/page-intro'
+import { StatCard, StatGrid } from '@/components/dashboard/stat-card'
 import { Button } from '@/components/ui/button'
 
 export default async function ProcurementPage() {
   await requireRole(['super_admin', 'procurement'])
 
-  const [orders, stats, suppliers] = await Promise.all([
-    getAllPurchaseOrders(),
-    getPOStats(),
-    getAllSuppliers(true),
-  ])
+  const [orders, stats, suppliers] = await Promise.all([getAllPurchaseOrders(), getPOStats(), getAllSuppliers(true)])
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-accent">
-            <ClipboardList className="h-5 w-5" />
-            <span className="text-sm font-semibold uppercase tracking-wider">Procurement</span>
-          </div>
-          <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-            Purchase orders
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Draft → approve → receive — stock updates automatically on receive.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+      <PageIntro
+        description="Draft → approve → receive. Stock updates automatically when a PO is received."
+        primaryAction={{ href: '/dashboard/procurement/new', label: 'New PO', icon: Plus }}
+        actions={
           <Button nativeButton={false} render={<Link href="/dashboard/procurement/suppliers" />} variant="outline">
-            <Tractor className="h-4 w-4" />
+            <Tractor aria-hidden="true" />
             Suppliers ({suppliers.length})
           </Button>
-          <Button nativeButton={false} render={<Link href="/dashboard/procurement/new" />}>
-            <Plus className="h-4 w-4" />
-            New PO
-          </Button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Total POs" value={String(stats.total)} icon={ClipboardList} />
-        <StatCard label="Open" value={String(stats.open)} icon={ClipboardList} />
-        <StatCard label="Received" value={String(stats.received)} icon={ClipboardList} />
-      </div>
+      <StatGrid cols={3} className="grid-cols-3">
+        <StatCard label="Open" value={String(stats.open)} hint="Not yet received" icon={Clock} emphasis={stats.open > 0 ? 'attention' : undefined} />
+        <StatCard label="Received" value={String(stats.received)} icon={CheckCircle2} />
+        <StatCard label="All POs" value={String(stats.total)} icon={ClipboardList} />
+      </StatGrid>
 
       <PurchaseOrdersTable orders={orders} />
     </div>

@@ -1,38 +1,37 @@
-import Link from 'next/link'
-import { Plus, Package } from 'lucide-react'
+import { AlertTriangle, Eye, Package, Plus } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getAllProductsAdmin } from '@/lib/products'
+import { getStockStatus } from '@/lib/product-types'
 import { ProductsTable } from '@/components/dashboard/products-table'
-import { Button } from '@/components/ui/button'
+import { PageIntro } from '@/components/dashboard/page-intro'
+import { StatCard, StatGrid } from '@/components/dashboard/stat-card'
 
 export default async function ProductsPage() {
   const session = await requireRole(['super_admin', 'inventory', 'sales'])
   const canManage = session.role === 'super_admin' || session.role === 'inventory'
 
   const products = await getAllProductsAdmin()
+  const live = products.filter((p) => p.isActive).length
+  const low = products.filter((p) => getStockStatus(p.stockQty, p.reorderLevel) !== 'in_stock').length
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-accent">
-            <Package className="h-5 w-5" aria-hidden="true" />
-            <span className="text-sm font-semibold uppercase tracking-wider">Catalog</span>
-          </div>
-          <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-            Products
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {products.length} product{products.length === 1 ? '' : 's'} · changes sync to the public website
-          </p>
-        </div>
-        {canManage && (
-          <Button nativeButton={false} render={<Link href="/dashboard/products/new" />}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add product
-          </Button>
-        )}
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
+      <PageIntro
+        description={canManage ? 'Changes sync to the public website straight away.' : 'Catalog and prices (read-only for your role).'}
+        primaryAction={canManage ? { href: '/dashboard/products/new', label: 'Add product', icon: Plus } : undefined}
+      />
+
+      <StatGrid cols={3} className="grid-cols-3">
+        <StatCard label="Products" value={String(products.length)} icon={Package} />
+        <StatCard label="Live on site" value={String(live)} icon={Eye} />
+        <StatCard
+          label="Low / out"
+          value={String(low)}
+          icon={AlertTriangle}
+          emphasis={low > 0 ? 'attention' : undefined}
+          href={canManage ? '/dashboard/inventory' : undefined}
+        />
+      </StatGrid>
 
       <ProductsTable products={products} canManage={canManage} />
     </div>
