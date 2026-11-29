@@ -7,6 +7,7 @@ import { Menu, Phone, X } from "lucide-react"
 import { LogoClient } from "@/components/logo-client"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
 import { Button } from "@/components/ui/button"
+import { BasketButton } from "@/components/basket/basket-button"
 import { contact } from "@/lib/produce"
 import { telHref, whatsappHref } from "@/lib/contact-links"
 import { buyerSignIn } from "@/lib/site-nav-copy"
@@ -14,11 +15,9 @@ import { cn } from "@/lib/utils"
 
 const navLinks = [
   { href: "/produce", label: "Produce" },
-  { href: "/retail", label: "Retail" },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/export", label: "Export" },
   { href: "/about", label: "About" },
-  { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ]
 
@@ -87,20 +86,21 @@ export function SiteHeader() {
           >
             {buyerSignIn.label}
           </Button>
-          <Button nativeButton={false} render={<Link href="/contact" />} size="sm" className="shrink-0">
-            Get a quote
-          </Button>
+          <BasketButton showLabel className="ml-1" />
         </div>
 
+        <div className="flex items-center gap-1 lg:hidden">
+          <BasketButton />
         <button
           type="button"
-          className="inline-flex items-center justify-center rounded-md p-2 text-foreground lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
+        </div>
       </div>
 
       {open && (
@@ -112,7 +112,9 @@ export function SiteHeader() {
                 href={link.href}
                 className={cn(
                   "rounded-md px-3 py-2 text-base font-medium transition-colors hover:bg-secondary hover:text-primary",
-                  pathname === link.href ? "bg-secondary text-primary" : "text-foreground/80",
+                  pathname === link.href || pathname.startsWith(`${link.href}/`)
+                    ? "bg-secondary text-primary"
+                    : "text-foreground/80",
                 )}
                 onClick={() => setOpen(false)}
               >
@@ -150,13 +152,13 @@ export function SiteHeader() {
                   <span className="text-[11px] font-normal text-muted-foreground">{buyerSignIn.mobileHint}</span>
                 </span>
               </Button>
-              <Button
-                nativeButton={false}
-                render={<Link href="/contact" onClick={() => setOpen(false)} />}
-                className="w-full"
+              <Link
+                href="/contact?segment=wholesale"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
               >
-                Get a quote
-              </Button>
+                Request a wholesale quote
+              </Link>
             </div>
           </nav>
         </div>

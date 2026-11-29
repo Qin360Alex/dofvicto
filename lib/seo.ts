@@ -111,21 +111,30 @@ export function productJsonLd(product: {
   slug: string
   image: string | null
   unit: string
+  /** Published price in KES; omit or null when priced on request. */
+  price?: number | null
 }) {
   const siteUrl = getSiteUrl()
+  const url = `${siteUrl}/produce/${product.slug}`
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     description: product.description ?? `${product.name} from DOFVICTO Limited`,
     image: product.image ?? `${siteUrl}/brand/hero.png`,
-    url: `${siteUrl}/produce/${product.slug}`,
+    url,
     brand: { '@type': 'Brand', name: SITE_NAME },
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      priceCurrency: 'KES',
-      url: `${siteUrl}/contact`,
-    },
+    // Google requires a price on Offer — only emit one when we publish a price.
+    ...(product.price
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: product.price,
+            priceCurrency: 'KES',
+            availability: 'https://schema.org/InStock',
+            url,
+          },
+        }
+      : {}),
   }
 }

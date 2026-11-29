@@ -6,9 +6,8 @@ import { hasSecondaryPhone, telHref, whatsappHref } from "@/lib/contact-links"
 import { footerSignIn } from "@/lib/site-nav-copy"
 
 const exploreLinks = [
-  { href: "/produce", label: "Produce catalog" },
-  { href: "/retail", label: "Retail & home" },
-  { href: "/wholesale", label: "Wholesale & B2B" },
+  { href: "/produce", label: "Shop produce" },
+  { href: "/wholesale", label: "Supermarkets & wholesale" },
   { href: "/export", label: "Export buyers" },
   { href: "/about", label: "About us" },
   { href: "/faq", label: "FAQ" },
@@ -104,7 +103,7 @@ export function SiteFooter({ logoUrl, logoCacheKey }: { logoUrl?: string; logoCa
       <div className="border-t border-sidebar-border">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-sidebar-foreground/60 sm:flex-row sm:px-6">
           <p>&copy; {new Date().getFullYear()} DOFVICTO Limited. All rights reserved.</p>
-          <p>Kenyan fresh produce · Retail &amp; wholesale supply</p>
+          <p>Kenyan fresh produce · Supermarket, wholesale &amp; export supply</p>
         </div>
       </div>
     </footer>

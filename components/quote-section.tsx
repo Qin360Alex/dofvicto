@@ -21,7 +21,7 @@ const initialState: QuoteState = { success: false, message: "" }
 function SubmitButton() {
   const { pending } = useFormStatus()
   return (
-    <Button type="submit" size="lg" className="w-full" disabled={pending}>
+    <Button type="submit" size="lg" className="h-12 w-full rounded-full text-base" disabled={pending}>
       <Send className="h-4 w-4" aria-hidden="true" />
       {pending ? "Sending..." : "Send Request"}
     </Button>
@@ -70,7 +70,7 @@ export function QuoteSection({
     : ''
 
   const form = (
-          <form ref={formRef} action={formAction} className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <form ref={formRef} action={formAction} className="rounded-2xl border border-border bg-card p-5 sm:p-8">
             <div className="grid gap-5">
               <div className="grid gap-2">
                 <Label htmlFor="segment">I&apos;m buying for *</Label>
@@ -79,7 +79,7 @@ export function QuoteSection({
                   name="segment"
                   required
                   defaultValue={validSegment}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-base shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-sm"
                 >
                   <option value="" disabled>
                     Select buyer type
@@ -95,17 +95,17 @@ export function QuoteSection({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Full name *</Label>
-                  <Input id="name" name="name" placeholder="Jane Wanjiru" required />
+                  <Input className="h-11 md:h-9" id="name" name="name" placeholder="Jane Wanjiru" required />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="phone">Phone number *</Label>
-                  <Input id="phone" name="phone" type="tel" placeholder="+254 7..." required />
+                  <Input className="h-11 md:h-9" id="phone" name="phone" type="tel" placeholder="+254 7..." required />
                 </div>
               </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="email">Email (optional)</Label>
-                <Input id="email" name="email" type="email" placeholder="you@example.com" />
+                <Input className="h-11 md:h-9" id="email" name="email" type="email" placeholder="you@example.com" />
               </div>
 
               <div className="grid gap-2">
@@ -114,7 +114,7 @@ export function QuoteSection({
                   id="product"
                   name="product"
                   key={matchedProduct || 'empty'}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-base shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-sm"
                   defaultValue={matchedProduct || ''}
                 >
                   <option value="" disabled>

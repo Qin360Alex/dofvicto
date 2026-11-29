@@ -2,10 +2,7 @@ import type { Metadata } from 'next'
 import { Clock, Mail, MapPin, MessageCircle, Phone, Truck } from 'lucide-react'
 import Link from 'next/link'
 import { PageHero } from '@/components/marketing/page-hero'
-import { FaqSection } from '@/components/marketing/faq-section'
-import { ProduceStrip } from '@/components/marketing/produce-strip'
 import { QuoteSection } from '@/components/quote-section'
-import { faqItems } from '@/lib/content/faq'
 import { contact } from '@/lib/produce'
 import { hasSecondaryPhone, telHref, whatsappHref } from '@/lib/contact-links'
 import { siteContact } from '@/lib/site-contact'
@@ -43,7 +40,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
         compact
         eyebrow="Get in touch"
         title="Request a quotation"
-        description="Tell us what you need — volumes, destination and timing. Our sales team responds with availability, grades and pricing."
+        description="Tell us what you need. We reply with price, grades and delivery."
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Contact' },
@@ -53,7 +50,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
       <section className="bg-background">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
           <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-            <div className="space-y-6">
+            <div className="order-2 space-y-6 lg:order-1">
               <div className="rounded-2xl border border-border bg-card p-6">
                 <h2 className="font-heading text-lg font-semibold text-foreground">Talk to sales</h2>
                 <ul className="mt-5 space-y-4 text-sm">
@@ -63,7 +60,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
                       <p className="font-medium text-foreground">Phone &amp; WhatsApp</p>
                       <a
                         href={telHref(contact.phonePrimary)}
-                        className="text-muted-foreground hover:text-primary"
+                        className="inline-block py-2.5 text-muted-foreground hover:text-primary"
                       >
                         {contact.phonePrimary}
                       </a>
@@ -76,7 +73,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
                         <p className="font-medium text-foreground">Alternate line</p>
                         <a
                           href={telHref(contact.phoneSecondary)}
-                          className="text-muted-foreground hover:text-primary"
+                          className="inline-block py-2.5 text-muted-foreground hover:text-primary"
                         >
                           {contact.phoneSecondary}
                         </a>
@@ -87,7 +84,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
                       <p className="font-medium text-foreground">Email</p>
-                      <a href={`mailto:${contact.email}`} className="text-muted-foreground hover:text-primary">
+                      <a href={`mailto:${contact.email}`} className="inline-block py-2.5 text-muted-foreground hover:text-primary">
                         {contact.email}
                       </a>
                     </div>
@@ -133,6 +130,13 @@ export default async function ContactPage({ searchParams }: PageProps) {
                   <li>Sales confirms grades, volumes and delivery options.</li>
                   <li>You receive a formal quotation by email or WhatsApp.</li>
                 </ol>
+                <p className="mt-3">
+                  More answers in our{' '}
+                  <Link href="/faq" className="inline-block py-2.5 font-medium text-primary underline-offset-4 hover:underline">
+                    FAQ
+                  </Link>
+                  .
+                </p>
               </div>
               <div className="rounded-2xl border border-border bg-card p-6">
                 <div className="flex items-center gap-2">
@@ -148,46 +152,17 @@ export default async function ContactPage({ searchParams }: PageProps) {
                   ))}
                 </ul>
               </div>
-
-              <div className="overflow-hidden rounded-2xl border border-border bg-card">
-                <iframe
-                  title="DOFVICTO service area map"
-                  src={siteContact.mapEmbedUrl}
-                  className="aspect-[4/3] w-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
             </div>
 
-            <QuoteSection
-              products={productOptions}
-              defaultProduct={defaultProduct}
-              defaultSegment={defaultSegment}
-              embedded
-            />
+            <div className="order-1 lg:order-2">
+              <QuoteSection
+                products={productOptions}
+                defaultProduct={defaultProduct}
+                defaultSegment={defaultSegment}
+                embedded
+              />
+            </div>
           </div>
-        </div>
-      </section>
-
-      <ProduceStrip variant="accent" title="While you wait — explore what we supply" />
-
-      <section className="border-t border-border bg-secondary/20">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-18">
-          <div className="mb-8 space-y-3">
-            <span className="text-sm font-semibold uppercase tracking-wider text-accent">Common questions</span>
-            <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Before you enquire
-            </h2>
-            <p className="text-muted-foreground">
-              Quick answers below — or see the{' '}
-              <Link href="/faq" className="font-medium text-primary underline-offset-4 hover:underline">
-                full FAQ
-              </Link>
-              .
-            </p>
-          </div>
-          <FaqSection items={faqItems.slice(0, 4)} />
         </div>
       </section>
     </>

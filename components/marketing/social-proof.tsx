@@ -1,68 +1,48 @@
 import { Quote } from 'lucide-react'
-import { SectionHeading } from '@/components/marketing/section-heading'
-import { TrustedBy } from '@/components/marketing/trusted-by'
-import { ScrollReveal } from '@/components/marketing/scroll-reveal'
-import { testimonials } from '@/lib/content/testimonials'
-import { getLiveTrustStats } from '@/lib/content/trust'
+import { testimonials, type Testimonial } from '@/lib/content/testimonials'
+import { cn } from '@/lib/utils'
 
-const segmentLabels: Record<string, string> = {
-  wholesale: 'Wholesale',
-  retail: 'Retail',
-  export: 'Export',
+type SocialProofProps = {
+  title?: string
+  /** Only show testimonials from these buyer segments. */
+  segments?: Testimonial['segment'][]
+  className?: string
 }
 
-export async function SocialProof() {
-  const trustStats = await getLiveTrustStats()
+export function SocialProof({ title = 'What buyers say', segments, className }: SocialProofProps) {
+  const items = segments ? testimonials.filter((t) => segments.includes(t.segment)) : testimonials
+  if (items.length === 0) return null
 
   return (
-    <section className="border-y border-border bg-secondary/30">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-        <ScrollReveal>
-          <div className="mb-12 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-end">
-            <SectionHeading
-              eyebrow="Trusted supply"
-              title="Buyers who rely on DOFVICTO"
-              description="From hotel kitchens to export programmes and home tables — we earn repeat business with consistency, not promises."
-            />
-            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {trustStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-border bg-card px-4 py-3 text-center"
-                >
-                  <dt className="font-heading text-2xl font-semibold text-primary">{stat.value}</dt>
-                  <dd className="mt-0.5 text-xs text-muted-foreground">{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </ScrollReveal>
-
-        <ScrollReveal delay={80}>
-          <TrustedBy />
-        </ScrollReveal>
-
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {testimonials.map((t, i) => (
-            <ScrollReveal key={t.quote} delay={i * 60}>
-              <figure className="relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <Quote className="h-8 w-8 text-accent/40" aria-hidden="true" />
-                  <span className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {segmentLabels[t.segment] ?? t.segment}
-                  </span>
-                </div>
-                <blockquote className="flex-1 text-sm leading-relaxed text-foreground">
+    <section className={cn('bg-secondary/40', className)} aria-labelledby="testimonials-heading">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+        <h2
+          id="testimonials-heading"
+          className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+        >
+          {title}
+        </h2>
+        <ul
+          className={cn(
+            '-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 lg:gap-4',
+            items.length >= 4 ? 'md:grid-cols-2 xl:grid-cols-4' : items.length === 1 ? 'md:grid-cols-1 md:max-w-2xl' : 'md:grid-cols-2',
+          )}
+        >
+          {items.map((t) => (
+            <li key={t.quote} className="w-[85%] shrink-0 snap-start sm:w-[60%] md:w-auto">
+              <figure className="flex h-full flex-col rounded-2xl border border-border bg-card p-5">
+                <Quote className="h-6 w-6 text-accent" aria-hidden="true" />
+                <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-foreground">
                   &ldquo;{t.quote}&rdquo;
                 </blockquote>
-                <figcaption className="mt-4 border-t border-border pt-4">
-                  <p className="font-heading text-sm font-semibold text-foreground">{t.author}</p>
+                <figcaption className="mt-4 border-t border-border pt-3">
+                  <p className="text-sm font-semibold text-foreground">{t.author}</p>
                   <p className="text-xs text-muted-foreground">{t.role}</p>
                 </figcaption>
               </figure>
-            </ScrollReveal>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

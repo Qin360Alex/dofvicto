@@ -2,17 +2,16 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
-import { PageHero } from '@/components/marketing/page-hero'
-import { ProductStoryPanel } from '@/components/marketing/product-story-panel'
-import { ProductPrice } from '@/components/catalog/product-price'
-import { ProductDetailActions } from '@/components/catalog/product-detail-actions'
-import { StockBadge } from '@/components/catalog/stock-badge'
+import { ArrowRight, Calendar, ChevronRight, Refrigerator, Scale, Store } from 'lucide-react'
+import { PriceTag } from '@/components/catalog/price-tag'
 import { ProduceCard } from '@/components/catalog/produce-card'
+import { AddToBasketDetail } from '@/components/basket/add-to-basket'
 import { getProductBySlug, getCatalogProducts } from '@/lib/products'
-import { getStockStatus } from '@/lib/product-types'
+import { getPublicAvailability } from '@/lib/product-types'
 import { getProductStory } from '@/lib/product-story'
+import { getProductPricing } from '@/lib/pricing'
 import { PRODUCT_PLACEHOLDER } from '@/lib/product-image'
+import { whatsappHref } from '@/lib/contact-links'
 import { JsonLd } from '@/components/seo/json-ld'
 import { buildPageMetadata, productJsonLd } from '@/lib/seo'
 
@@ -28,10 +27,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product) return { title: 'Product not found — DOFVICTO' }
 
   return buildPageMetadata({
-    title: `${product.name} — DOFVICTO Fresh Produce`,
+    title: `${product.name} — Order Fresh | DOFVICTO`,
     description:
       product.description ??
-      `Order ${product.name} from DOFVICTO Limited. Fresh Kenyan produce with retail and wholesale supply.`,
+      `Order fresh ${product.name} from DOFVICTO Limited — supermarket, wholesale and home supply in Kenya.`,
     path: `/produce/${slug}`,
     image: product.imageUrl ?? undefined,
   })
@@ -39,18 +38,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const [product, allProducts] = await Promise.all([getProductBySlug(slug), getCatalogProducts()])
   if (!product) notFound()
 
-  const status = getStockStatus(product.stockQty, product.reorderLevel)
-  const inStock = status !== 'out_of_stock'
+  const availability = getPublicAvailability(product.stockQty, product.reorderLevel)
   const story = getProductStory(product)
+  const pricing = getProductPricing(product.unitPrice, product.wholesalePrice, product.unit)
   const imageSrc = product.imageUrl || PRODUCT_PLACEHOLDER
+  const waLink = whatsappHref(
+    `Hello DOFVICTO, I'm interested in ${product.name}. Please share price and availability.`,
+  )
 
-  const allProducts = await getCatalogProducts()
-  const related = allProducts
-    .filter((p) => p.slug !== product.slug && p.categorySlug === product.categorySlug)
-    .slice(0, 4)
+  const others = allProducts.filter((p) => p.slug !== product.slug)
+  const related = [
+    ...others.filter((p) => p.categorySlug === product.categorySlug),
+    ...others.filter((p) => p.categorySlug !== product.categorySlug),
+  ].slice(0, 4)
+
+  const facts = [
+    { icon: Scale, label: `Sold per ${product.unit}${product.grade ? ` · Grade ${product.grade}` : ''}` },
+    { icon: Calendar, label: story.seasonality },
+    { icon: Refrigerator, label: story.storageTip },
+  ]
 
   return (
     <>
@@ -61,114 +70,119 @@ export default async function ProductDetailPage({ params }: PageProps) {
           slug: product.slug,
           image: product.imageUrl,
           unit: product.unit,
+          price: pricing.retail ?? pricing.wholesale,
         })}
       />
-      <PageHero
-        compact
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Produce', href: '/produce' },
-          { label: product.name },
-        ]}
-        eyebrow={product.categoryName ?? 'Fresh produce'}
-        title={product.name}
-        description={product.description ?? undefined}
-      />
 
-      <section className="border-b border-border bg-background">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
-          <Link
-            href="/produce"
-            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to catalog
-          </Link>
+      <section className="bg-background">
+        <div className="mx-auto max-w-7xl px-4 pb-12 pt-4 sm:px-6 md:pb-16 md:pt-8">
+          <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
+            <ol className="flex items-center gap-1">
+              <li>
+                <Link href="/produce" className="hover:text-primary">
+                  Produce
+                </Link>
+              </li>
+              <li aria-hidden="true">
+                <ChevronRight className="h-3.5 w-3.5" />
+              </li>
+              <li className="truncate font-medium text-foreground" aria-current="page">
+                {product.name}
+              </li>
+            </ol>
+          </nav>
 
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-            <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-secondary/40 to-primary/5 shadow-lg">
+          <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
+            <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-3xl border border-border/70 bg-white sm:aspect-square sm:max-w-lg lg:max-w-none">
               <Image
                 src={imageSrc}
                 alt={product.name}
-                width={800}
-                height={800}
-                className="aspect-square w-full object-cover"
+                fill
                 priority
+                sizes="(max-width: 1024px) 90vw, 45vw"
+                className="object-contain p-4 sm:p-10"
               />
+              {availability === 'limited' && (
+                <span className="absolute left-4 top-4 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-900">
+                  Limited this week
+                </span>
+              )}
             </div>
 
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-wrap items-center gap-3">
-                <StockBadge status={status} className="text-xs" />
-                {product.grade && (
-                  <span className="rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
-                    Grade {product.grade}
-                  </span>
-                )}
+            <div className="flex flex-col gap-4 sm:gap-5 lg:py-4">
+              <div className="space-y-2">
                 {product.categoryName && (
-                  <span className="rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-xs font-medium text-primary">
+                  <Link
+                    href={product.categorySlug ? `/produce?category=${product.categorySlug}` : '/produce'}
+                    className="-mx-1 inline-flex min-h-10 items-center px-1 text-xs font-semibold uppercase tracking-wider text-leaf hover:underline"
+                  >
                     {product.categoryName}
-                  </span>
+                  </Link>
                 )}
+                <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                  {product.name}
+                </h1>
+                {product.description && <p className="text-base text-muted-foreground">{product.description}</p>}
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-6">
-                <h2 className="mb-4 font-heading text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  Pricing
-                </h2>
-                <ProductPrice
-                  unitPrice={product.unitPrice}
-                  wholesalePrice={product.wholesalePrice}
-                  unit={product.unit}
-                  variant="detail"
-                  highlight="both"
+              <PriceTag
+                unitPrice={product.unitPrice}
+                wholesalePrice={product.wholesalePrice}
+                unit={product.unit}
+                size="lg"
+              />
+
+              <AddToBasketDetail
+                product={{ slug: product.slug, name: product.name, unit: product.unit, imageUrl: product.imageUrl }}
+                whatsappHref={waLink}
+              />
+
+              <ul className="space-y-2.5 border-t border-border pt-5 text-sm text-muted-foreground">
+                {facts.map((fact) => (
+                  <li key={fact.label} className="flex items-start gap-2.5">
+                    <fact.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{fact.label}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/wholesale"
+                className="group flex items-center gap-3 rounded-2xl border border-border bg-secondary/40 p-4 transition-colors hover:border-primary/30"
+              >
+                <Store className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <span className="flex-1 text-sm">
+                  <span className="font-semibold text-foreground">Supplying a supermarket or hotel?</span>{' '}
+                  <span className="text-muted-foreground">Get weekly volume pricing.</span>
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
                 />
-              </div>
-
-              <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-secondary/20 p-5 text-sm">
-                <div>
-                  <dt className="text-muted-foreground">Unit</dt>
-                  <dd className="mt-0.5 font-medium text-foreground">{product.unit}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Availability</dt>
-                  <dd className="mt-0.5 font-medium text-foreground capitalize">
-                    {status.replace('_', ' ')}
-                  </dd>
-                </div>
-              </dl>
-
-              <ProductStoryPanel story={story} />
-
-              <ProductDetailActions productName={product.name} inStock={inStock} />
-
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Buying for home or a small shop?{' '}
-                <Link href="/retail" className="font-medium text-primary underline-offset-4 hover:underline">
-                  See retail options
-                </Link>
-                . Need contract supply or export volumes?{' '}
-                <Link href="/wholesale" className="font-medium text-primary underline-offset-4 hover:underline">
-                  Wholesale solutions
-                </Link>{' '}
-                or contact sales directly.
-              </p>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
       {related.length > 0 && (
-        <section className="bg-secondary/20">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-            <h2 className="mb-8 font-heading text-2xl font-semibold tracking-tight text-foreground">
-              More {product.categoryName?.toLowerCase() ?? 'produce'}
-            </h2>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {related.map((item) => (
-                <ProduceCard key={item.id} product={item} size="sm" />
-              ))}
+        <section className="border-t border-border/70 bg-secondary/30" aria-labelledby="related-heading">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <h2 id="related-heading" className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+                Add to your order
+              </h2>
+              <Link href="/produce" className="-my-2 inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:underline">
+                See all
+              </Link>
             </div>
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {related.map((item) => (
+                <li key={item.id} className="flex">
+                  <ProduceCard product={item} orderable className="w-full" />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

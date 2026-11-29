@@ -25,8 +25,8 @@ export const siteContact = {
 export type BuyerSegment = 'retail' | 'wholesale' | 'export' | 'other'
 
 export const buyerSegmentOptions: { value: BuyerSegment; label: string; description: string }[] = [
+  { value: 'wholesale', label: 'Supermarket / wholesale', description: 'Supermarkets, hotels, restaurants' },
   { value: 'retail', label: 'Home / small retail', description: 'Households & small shops' },
-  { value: 'wholesale', label: 'Wholesale / B2B', description: 'Hotels, restaurants, supermarkets' },
   { value: 'export', label: 'Export buyer', description: 'International volumes & grades' },
   { value: 'other', label: 'Other', description: 'General enquiry' },
 ]

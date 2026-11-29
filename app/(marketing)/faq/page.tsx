@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHero } from '@/components/marketing/page-hero'
 import { FaqSection } from '@/components/marketing/faq-section'
-import { ProduceStrip } from '@/components/marketing/produce-strip'
 import { faqItems } from '@/lib/content/faq'
 import { Button } from '@/components/ui/button'
 import { buildPageMetadata } from '@/lib/seo'
@@ -23,14 +22,12 @@ export default function FaqPage() {
         compact
         eyebrow="Help centre"
         title="Frequently asked questions"
-        description="Everything you need to know about ordering, pricing, delivery and customer accounts."
+        description="Ordering, pricing, delivery and accounts."
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'FAQ' },
         ]}
       />
-
-      <ProduceStrip variant="accent" title="What we grow & source" />
 
       <section className="bg-background">
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">
@@ -42,11 +39,11 @@ export default function FaqPage() {
               Our sales team is happy to help with volumes, grades and delivery.
             </p>
             <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button nativeButton={false} render={<Link href="/contact" />}>
+              <Button className="h-11 rounded-full px-6 text-base" nativeButton={false} render={<Link href="/contact" />}>
                 Contact sales
               </Button>
-              <Button nativeButton={false} render={<Link href="/produce" />} variant="outline">
-                Browse catalog
+              <Button className="h-11 rounded-full px-6 text-base" nativeButton={false} render={<Link href="/produce" />} variant="outline">
+                Shop produce
               </Button>
             </div>
           </div>

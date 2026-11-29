@@ -1,5 +1,5 @@
 import { Analytics } from '@vercel/analytics/next'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Fraunces } from 'next/font/google'
 import { buildPageMetadata, getSiteUrl, siteSeo } from '@/lib/seo'
 import { getBrandLogo, getDefaultHeroImageUrl } from '@/lib/marketing-media-store'
@@ -67,6 +67,13 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: logoUrl,
     },
   }
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#1d4a2e',
 }
 
 export const dynamic = 'force-dynamic'

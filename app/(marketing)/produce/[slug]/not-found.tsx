@@ -21,7 +21,7 @@ export default function ProductNotFound() {
         ]}
       />
       <div className="mx-auto max-w-6xl px-4 py-12 text-center sm:px-6">
-        <Button nativeButton={false} render={<Link href="/" />}>
+        <Button className="h-11 rounded-full px-6 text-base" nativeButton={false} render={<Link href="/" />}>
           Back to home
         </Button>
       </div>

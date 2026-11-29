@@ -136,11 +136,11 @@ export function LoginForm() {
 
       <p className="text-center text-xs text-muted-foreground lg:text-left">
         Staff need an account from your Super Admin. Customers are set up by sales.{' '}
-        <Link href="/" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/" className="inline-block py-2.5 font-medium text-primary underline-offset-4 hover:underline">
           Back to website
         </Link>
         {' · '}
-        <Link href="/contact" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/contact" className="inline-block py-2.5 font-medium text-primary underline-offset-4 hover:underline">
           Request access
         </Link>
       </p>

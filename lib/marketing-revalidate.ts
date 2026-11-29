@@ -7,7 +7,6 @@ const MARKETING_PATHS = [
   '/',
   '/about',
   '/produce',
-  '/retail',
   '/wholesale',
   '/export',
   '/contact',

@@ -4,8 +4,16 @@ const proxyMaxBody =
   process.env.PROXY_CLIENT_MAX_BODY_SIZE?.trim() || bodySizeLimit
 
 const nextConfig = {
+  async redirects() {
+    return [
+      // Retail now lives on the homepage shop and /produce.
+      { source: '/retail', destination: '/produce', permanent: true },
+    ]
+  },
   images: {
-    unoptimized: true,
+    // Serve resized WebP/AVIF instead of the ~1.4 MB source PNGs (critical on mobile data).
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },
     ],

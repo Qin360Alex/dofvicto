@@ -1,188 +1,117 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import {
-  Globe,
-  PackageCheck,
-  ShieldCheck,
-  Plane,
-  FileCheck,
-  Thermometer,
-} from 'lucide-react'
+import { FileCheck, Globe, PackageCheck, Plane, ShieldCheck, Thermometer } from 'lucide-react'
 import { PageHero } from '@/components/marketing/page-hero'
-import { ProduceStrip } from '@/components/marketing/produce-strip'
-import { SectionVisualBreak } from '@/components/marketing/section-visual-break'
-import { SectionHeading } from '@/components/marketing/section-heading'
+import { ProduceCard } from '@/components/catalog/produce-card'
 import { SocialProof } from '@/components/marketing/social-proof'
-import { Button } from '@/components/ui/button'
+import { FinalCta } from '@/components/marketing/final-cta'
+import { getFeaturedProducts } from '@/lib/products'
 import { buildPageMetadata } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Export Produce — DOFVICTO Limited',
+  title: 'Export Produce from Kenya — DOFVICTO Limited',
   description:
-    'Export-grade Kenyan fruits and vegetables. Graded, packed and supplied for international buyers with reliable volumes and quality you can plan around.',
+    'Export-grade Kenyan passion fruit, berries, chillies and vegetables. Graded and packed for air and sea freight, with reliable weekly volumes.',
   path: '/export',
 })
 
 const capabilities = [
-  {
-    icon: PackageCheck,
-    title: 'Export-grade sorting',
-    description:
-      'Sizing, colour and defect thresholds aligned to your market specification — not whatever is left in the field.',
-  },
-  {
-    icon: Thermometer,
-    title: 'Cold-chain aware',
-    description:
-      'Handling and packing designed to protect shelf life from packhouse to port or nominated forwarder.',
-  },
-  {
-    icon: Globe,
-    title: 'Kenyan origin',
-    description:
-      'Passion fruit, berries, vegetables and more from our farms and vetted grower network across Kenya.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Traceable supply',
-    description:
-      'Know where your lot came from. We work with known farms and pack with batch discipline.',
-  },
+  { icon: PackageCheck, title: 'Export-grade sorting', detail: 'Sized to your market spec.' },
+  { icon: Thermometer, title: 'Cold-chain aware', detail: 'Packed to protect shelf life.' },
+  { icon: ShieldCheck, title: 'Traceable lots', detail: 'Known farms, batch discipline.' },
+  { icon: Globe, title: 'Kenyan origin', detail: 'Our farms & vetted growers.' },
 ]
 
-const markets = [
-  'Middle East & GCC',
-  'United Kingdom & EU',
-  'East Africa regional',
-  'Indian Ocean islands',
-]
+const markets = ['Middle East & GCC', 'United Kingdom & EU', 'East Africa', 'Indian Ocean islands']
 
-export default function ExportPage() {
+export default async function ExportPage() {
+  const exportLines = await getFeaturedProducts()
+
   return (
     <>
       <PageHero
         eyebrow="Export supply"
         title="Kenyan produce for international buyers"
-        description="Export-grade fruits and vegetables, carefully graded and packed for air and sea freight. Tell us your market, certification needs and weekly programme — we will respond with availability and pricing."
+        description="Export-grade lines for air and sea programmes. Share your market and weekly volume — we reply with grades and pricing."
         imageKey="harvest"
+        compact
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Export' },
         ]}
         ctas={[
-          { label: 'Request export quote', href: '/contact' },
-          { label: 'Browse catalog', href: '/produce', variant: 'outline' },
+          { label: 'Request export quote', href: '/contact?segment=export' },
+          { label: 'See export lines', href: '#export-lines', variant: 'outline' },
         ]}
       />
 
-      <section className="bg-background">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <SectionHeading
-            eyebrow="Export capabilities"
-            title="Built for buyers who cannot afford inconsistency"
-            align="center"
-            className="mb-12"
-          />
-          <div className="grid gap-6 sm:grid-cols-2">
-            {capabilities.map((item) => (
-              <article
-                key={item.title}
-                className="flex gap-4 rounded-2xl border border-border bg-card p-6 transition-shadow hover:shadow-md"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <item.icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-heading text-lg font-semibold text-foreground">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
-                </div>
-              </article>
+      <section className="border-b border-border/70 bg-card" aria-label="Export capabilities">
+        <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 py-7 sm:px-6 lg:grid-cols-4">
+          {capabilities.map((c) => (
+            <li key={c.title} className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+                <c.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-foreground">{c.title}</span>
+                <span className="block text-xs text-muted-foreground">{c.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="export-lines" className="scroll-mt-20 bg-background" aria-labelledby="export-lines-heading">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14">
+          <h2
+            id="export-lines-heading"
+            className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+          >
+            Export-grade lines
+          </h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+            {exportLines.map((item) => (
+              <li key={item.id} className="flex">
+                <ProduceCard product={item} orderable className="w-full" />
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
 
-      <ProduceStrip variant="dark" title="Export-grade lines we supply" />
-
-      <SectionVisualBreak
-        imageKey="farmField"
-        headline="Kenya to the world"
-        subline="Air and sea programmes built around your specification — not whatever is left in the field."
-        href="/contact"
-        ctaLabel="Discuss your market"
-      />
-
-      <section className="border-y border-border bg-secondary/30">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <SectionHeading
-              eyebrow="Markets served"
-              title="Regional and long-haul programmes"
-              description="We work with buyers who need recurring volumes — not one-off spot loads. Share your destination and product mix."
-            />
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {markets.map((market) => (
-                <li
-                  key={market}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-foreground"
-                >
-                  <Plane className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                  {market}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-background">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <div className="rounded-3xl border border-border bg-gradient-to-br from-primary/5 to-accent/10 p-8 md:p-10">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <FileCheck className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="font-heading text-xl font-semibold text-foreground">Documentation & compliance</h2>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                    Phytosanitary certificates, packing lists and export paperwork are on our roadmap. For current
-                    programmes, our team coordinates documentation requirements with your freight partner — ask us
-                    what we support today for your destination.
-                  </p>
-                </div>
-              </div>
-              <Button size="lg" nativeButton={false} render={<Link href="/contact" />} className="shrink-0">
-                Discuss your market
-              </Button>
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Markets we serve</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {markets.map((m) => (
+                  <li
+                    key={m}
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground"
+                  >
+                    <Plane className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-4">
+              <FileCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground">Documentation:</span> we coordinate phytosanitary and
+                packing paperwork with your freight partner — ask what we support for your destination.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <SocialProof />
-
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
-          <h2 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl text-balance">
-            Planning an export programme?
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-primary-foreground/80">
-            Share product list, target market, weekly volume and certification needs. We will respond with grades,
-            availability and pricing.
-          </p>
-          <Button
-            size="lg"
-            nativeButton={false}
-            render={<Link href="/contact" />}
-            className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90"
-          >
-            Request export quote
-          </Button>
-        </div>
-      </section>
+      <SocialProof title="From our export buyers" segments={['export']} />
+      <FinalCta
+        title="Planning an export programme?"
+        subtitle="Send your product list, market and weekly volume."
+        whatsappMessage="Hello DOFVICTO, I would like to discuss an export programme."
+        quoteHref="/contact?segment=export"
+        quoteLabel="Request export quote"
+      />
     </>
   )
 }

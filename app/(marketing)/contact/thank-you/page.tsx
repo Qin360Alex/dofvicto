@@ -113,11 +113,11 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Button nativeButton={false} render={<Link href="/produce" />}>
+            <Button className="h-11 rounded-full px-6 text-base" nativeButton={false} render={<Link href="/produce" />}>
               Browse more produce
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button nativeButton={false} render={<Link href="/" />} variant="outline">
+            <Button className="h-11 rounded-full px-6 text-base" nativeButton={false} render={<Link href="/" />} variant="outline">
               Back to home
             </Button>
           </div>

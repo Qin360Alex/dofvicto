@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { MarketingImage } from '@/components/marketing/marketing-image'
 import { resolveMarketingSlot } from '@/lib/marketing-media-store'
 import type { MarketingSlotId } from '@/lib/marketing-media-slots'
@@ -47,7 +46,7 @@ export async function PageHero({
     <section
       className={cn(
         'relative overflow-hidden border-b border-border bg-gradient-to-br from-secondary/50 via-background to-background',
-        compact ? 'py-12 md:py-16' : 'py-16 md:py-24',
+        compact ? 'py-7 sm:py-12 md:py-16' : 'py-10 sm:py-16 md:py-24',
         className,
       )}
     >
@@ -62,7 +61,7 @@ export async function PageHero({
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-6">
+          <nav aria-label="Breadcrumb" className="mb-4 sm:mb-6">
             <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
               {breadcrumbs.map((crumb, i) => (
                 <li key={crumb.label} className="flex items-center gap-1">
@@ -81,37 +80,47 @@ export async function PageHero({
         )}
 
         <div className={cn('grid items-center gap-10', heroImage && 'lg:grid-cols-2')}>
-          <div className="space-y-5">
+          <div className="space-y-4 sm:space-y-5">
             {eyebrow && (
               <span className="inline-flex items-center rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
                 {eyebrow}
               </span>
             )}
-            <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground text-balance sm:text-5xl">
+            <h1 className="font-heading text-[2rem] font-semibold leading-[1.1] tracking-tight text-foreground text-balance sm:text-5xl">
               {title}
             </h1>
             {description && (
-              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">{description}</p>
+              <p className="max-w-xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">{description}</p>
             )}
             {ctas && ctas.length > 0 && (
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className={cn('grid gap-2.5 sm:flex sm:gap-3', ctas.length > 1 && 'grid-cols-2')}>
                 {ctas.map((cta) => (
-                  <Button
+                  <Link
                     key={cta.href}
-                    size="lg"
-                    variant={cta.variant ?? 'default'}
-                    nativeButton={false}
-                    render={<Link href={cta.href} />}
+                    href={cta.href}
+                    className={cn(
+                      'inline-flex h-12 items-center justify-center rounded-full px-4 text-center text-[0.95rem] font-semibold leading-tight transition-colors sm:px-6 sm:text-base',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                      cta.variant === 'outline'
+                        ? 'border border-primary/25 bg-background text-primary hover:bg-secondary'
+                        : 'bg-primary text-primary-foreground hover:bg-primary/90',
+                    )}
                   >
                     {cta.label}
-                  </Button>
+                  </Link>
                 ))}
               </div>
             )}
           </div>
 
           {heroImage && (
-            <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-primary/5">
+            <div
+              className={cn(
+                'relative overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-primary/5',
+                // On phones a compact hero goes straight to the content.
+                compact && 'hidden lg:block',
+              )}
+            >
               <div className="absolute inset-0 z-10 bg-gradient-to-t from-primary/25 to-transparent" aria-hidden="true" />
               <div className="relative aspect-[4/3]">
                 <MarketingImage

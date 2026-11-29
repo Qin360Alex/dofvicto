@@ -24,7 +24,7 @@ export function SectionHeading({
       )}
     >
       {eyebrow && (
-        <span className="text-sm font-semibold uppercase tracking-wider text-accent">{eyebrow}</span>
+        <span className="text-sm font-semibold uppercase tracking-wider text-leaf">{eyebrow}</span>
       )}
       <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl text-balance">
         {title}

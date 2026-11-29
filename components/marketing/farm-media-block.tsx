@@ -46,16 +46,15 @@ export function FarmMediaBlock({
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="space-y-5">
-            <span className="text-sm font-semibold uppercase tracking-wider text-accent">See the harvest</span>
+            <span className="text-sm font-semibold uppercase tracking-wider text-leaf">See the harvest</span>
             <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl text-balance">
               From Kenyan soil to your kitchen
             </h2>
             <p className="leading-relaxed text-muted-foreground text-pretty">
-              Walk through our fields and packhouse — where grading, care and cold-chain awareness turn a harvest into
-              produce you can trust.
+              Our fields and packhouse — where every harvest is graded and packed for your shelf.
             </p>
-            <Button nativeButton={false} render={<Link href="/about" />} variant="outline">
-              Our story
+            <Button nativeButton={false} render={<Link href="/produce" />} variant="outline" className="h-11 rounded-full px-6 text-base">
+              Shop produce
             </Button>
           </div>
 
@@ -88,7 +87,7 @@ export function FarmMediaBlock({
                   <button
                     type="button"
                     onClick={() => setMuted((m) => !m)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-background/80 text-muted-foreground backdrop-blur-sm"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-background/80 text-muted-foreground backdrop-blur-sm"
                     aria-label={muted ? 'Unmute' : 'Mute'}
                   >
                     {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}

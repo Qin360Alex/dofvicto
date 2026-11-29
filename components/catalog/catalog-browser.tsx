@@ -1,31 +1,40 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import type { CatalogProduct } from '@/lib/product-types'
 import type { PublicCategory } from '@/lib/products'
 import { ProduceCard } from '@/components/catalog/produce-card'
-import { CategoryIntroPanel } from '@/components/marketing/category-intro-panel'
-import { getCategoryIntro } from '@/lib/content/categories'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { whatsappHref } from '@/lib/contact-links'
 import { cn } from '@/lib/utils'
 
 type CatalogBrowserProps = {
   products: CatalogProduct[]
   categories: PublicCategory[]
+  showSearch?: boolean
+  initialCategory?: string
+  /** Number of cards to load eagerly (above the fold). */
+  priorityCount?: number
 }
 
-export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
+const chipBase =
+  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+
+export function CatalogBrowser({
+  products,
+  categories,
+  showSearch = false,
+  initialCategory = 'all',
+  priorityCount = 4,
+}: CatalogBrowserProps) {
+  const validInitial = categories.some((c) => c.slug === initialCategory) ? initialCategory : 'all'
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<string>('all')
-  const [inStockOnly, setInStockOnly] = useState(false)
+  const [category, setCategory] = useState<string>(validInitial)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return products.filter((p) => {
       if (category !== 'all' && p.categorySlug !== category) return false
-      if (inStockOnly && Number(p.stockQty) <= 0) return false
       if (!q) return true
       return (
         p.name.toLowerCase().includes(q) ||
@@ -33,119 +42,102 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
         (p.categoryName?.toLowerCase().includes(q) ?? false)
       )
     })
-  }, [products, search, category, inStockOnly])
+  }, [products, search, category])
 
-  const hasFilters = search.trim() !== '' || category !== 'all' || inStockOnly
-  const categoryIntro = category !== 'all' ? getCategoryIntro(category) : undefined
+  const chips = [{ slug: 'all', name: 'All', count: products.length }, ...categories]
+  const missingText = search.trim()
+    ? `Hello DOFVICTO, do you supply ${search.trim()}?`
+    : 'Hello DOFVICTO, I am looking for a product not listed on your website.'
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              placeholder="Search fruits, vegetables, grades..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-              aria-label="Search produce catalog"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:inline-flex">
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              Filter
-            </span>
-            <button
-              type="button"
-              onClick={() => setCategory('all')}
-              className={cn(
-                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                category === 'all'
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground',
-              )}
-            >
-              All ({products.length})
-            </button>
-            {categories.map((cat) => (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0"
+          role="group"
+          aria-label="Filter by category"
+        >
+          {chips.map((chip) => {
+            const active = category === chip.slug
+            return (
               <button
-                key={cat.slug}
+                key={chip.slug}
                 type="button"
-                onClick={() => setCategory(cat.slug)}
+                onClick={() => setCategory(chip.slug)}
+                aria-pressed={active}
                 className={cn(
-                  'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                  category === cat.slug
+                  chipBase,
+                  active
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground',
+                    : 'border-border bg-card text-foreground hover:border-primary/40',
                 )}
               >
-                {cat.name} ({cat.count})
+                {chip.slug === 'all' ? 'All' : pluralizeCategory(chip.name)}
+                <span className={cn('text-xs', active ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+                  {chip.count}
+                </span>
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setInStockOnly((v) => !v)}
-              className={cn(
-                'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                inStockOnly
-                  ? 'border-accent bg-accent/15 text-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground',
-              )}
-            >
-              In stock only
-            </button>
-            {hasFilters && (
-              <Button
+            )
+          })}
+        </div>
+
+        {showSearch && (
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              placeholder="Search produce…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-11 w-full rounded-full border border-input bg-card pl-10 pr-10 sm:h-10 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+              aria-label="Search produce"
+            />
+            {search && (
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearch('')
-                  setCategory('all')
-                  setInStockOnly(false)
-                }}
-                className="h-8 gap-1 text-xs"
+                onClick={() => setSearch('')}
+                className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                aria-label="Clear search"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                Clear
-              </Button>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
             )}
           </div>
-        </div>
+        )}
       </div>
 
-      {categoryIntro && <CategoryIntroPanel intro={categoryIntro} />}
-
-      <p className="text-sm text-muted-foreground">
-        Showing <span className="font-medium text-foreground">{filtered.length}</span> of{' '}
-        {products.length} products
-      </p>
-
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-16 text-center">
-          <p className="font-heading text-lg font-semibold text-foreground">No matches found</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Try a different search or{' '}
-            <a href="/contact" className="font-medium text-primary underline-offset-4 hover:underline">
-              contact us
-            </a>{' '}
-            for seasonal availability.
-          </p>
+        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
+          <p className="font-heading text-lg font-semibold text-foreground">Not listed yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">We may still supply it — just ask.</p>
+          <a
+            href={whatsappHref(missingText)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Ask on WhatsApp
+          </a>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((item) => (
-            <ProduceCard key={item.id} product={item} size="md" />
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {filtered.map((item, i) => (
+            <li key={item.id} className="flex">
+              <ProduceCard product={item} orderable priority={i < priorityCount} className="w-full" />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
+}
+
+function pluralizeCategory(name: string): string {
+  const lower = name.toLowerCase()
+  if (lower === 'fruit') return 'Fruits'
+  if (lower === 'vegetable') return 'Vegetables'
+  return name
 }

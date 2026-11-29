@@ -31,7 +31,7 @@ export async function ProduceMosaic({ className, linkToCatalog = true }: Produce
       {linkToCatalog && (
         <Link
           href="/produce"
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
         >
           Explore full catalog
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

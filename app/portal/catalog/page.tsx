@@ -31,7 +31,7 @@ export default async function PortalCatalogPage() {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
-          <ProduceCard key={product.id} product={product} size="md" />
+          <ProduceCard key={product.id} product={product} />
         ))}
       </div>
     </div>
