@@ -10,6 +10,7 @@ import {
   Megaphone,
   ShoppingCart,
   FileText,
+  PackageCheck,
 } from 'lucide-react'
 import { StatCard } from '@/components/dashboard/stat-card'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,7 +24,7 @@ import { sql, inArray } from 'drizzle-orm'
 import { getLowStockProducts } from '@/lib/products'
 import { getLeadStats } from '@/lib/leads'
 import { getCustomerCount } from '@/lib/customers'
-import { getOrderStats } from '@/lib/orders'
+import { getOrderStats, getOrdersAwaitingStockConfirm } from '@/lib/orders'
 import { LowStockPanel } from '@/components/dashboard/low-stock-panel'
 
 export default async function DashboardPage() {
@@ -31,8 +32,11 @@ export default async function DashboardPage() {
   const { role } = session
 
   const showCrm = role === 'super_admin' || role === 'sales'
+  const showStockQueue =
+    role === 'super_admin' || role === 'inventory' || role === 'sales'
 
-  const [productStats, teamCount, lowStock, leadStats, customerCount, orderStats] = await Promise.all([
+  const [productStats, teamCount, lowStock, leadStats, customerCount, orderStats, stockQueue] =
+    await Promise.all([
     db
       .select({
         total: sql<number>`count(*)::int`,
@@ -59,7 +63,8 @@ export default async function DashboardPage() {
       : Promise.resolve([]),
     showCrm ? getLeadStats() : Promise.resolve({ total: 0, newCount: 0, active: 0, won: 0 }),
     showCrm ? getCustomerCount() : Promise.resolve(0),
-    showCrm ? getOrderStats() : Promise.resolve({ total: 0, active: 0, completed: 0 }),
+    showCrm ? getOrderStats() : Promise.resolve({ total: 0, active: 0, completed: 0, awaitingStockConfirm: 0 }),
+    showStockQueue ? getOrdersAwaitingStockConfirm() : Promise.resolve([]),
   ])
 
   const stats = productStats[0] ?? { total: 0, active: 0, lowStock: 0 }
@@ -212,6 +217,41 @@ export default async function DashboardPage() {
 
       {(role === 'super_admin' || role === 'inventory') && lowStock.length > 0 && (
         <LowStockPanel items={lowStock} />
+      )}
+
+      {showStockQueue && stockQueue.length > 0 && (
+        <Card className="border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <PackageCheck className="h-4 w-4 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+              Confirm stock after delivery
+            </CardTitle>
+            <CardDescription>
+              {stockQueue.length} order{stockQueue.length === 1 ? '' : 's'} delivered — deduct inventory to close them out.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <ul className="divide-y divide-border rounded-xl border border-border bg-card/80 text-sm">
+              {stockQueue.slice(0, 5).map((o) => (
+                <li key={o.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <span className="font-medium">{o.orderNumber}</span>
+                  <span className="text-muted-foreground">{o.customerName}</span>
+                  <Button
+                    nativeButton={false}
+                    render={<Link href={`/dashboard/orders/${o.id}`} />}
+                    variant="outline"
+                    size="sm"
+                  >
+                    Review
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            {stockQueue.length > 5 && (
+              <p className="text-xs text-muted-foreground">+ {stockQueue.length - 5} more in the orders list</p>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {showCrm && (

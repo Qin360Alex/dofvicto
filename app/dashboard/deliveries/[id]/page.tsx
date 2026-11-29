@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { getTraceForDelivery } from '@/lib/ops-trace'
+import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
 import type { Role } from '@/lib/roles'
 
 type Props = { params: Promise<{ id: string }> }
@@ -16,14 +18,17 @@ type Props = { params: Promise<{ id: string }> }
 export default async function DeliveryDetailPage({ params }: Props) {
   const session = await requireStaffSession()
   const role = session.user.role as Role
-  if (role !== 'super_admin' && role !== 'delivery') notFound()
+  if (role !== 'super_admin' && role !== 'delivery' && role !== 'sales') notFound()
 
   const { id } = await params
   const deliveryId = Number(id)
   if (!Number.isFinite(deliveryId)) notFound()
 
-  const delivery = await getDeliveryById(deliveryId)
-  if (!delivery) notFound()
+  const [delivery, trace] = await Promise.all([
+    getDeliveryById(deliveryId),
+    getTraceForDelivery(deliveryId),
+  ])
+  if (!delivery || !trace) notFound()
 
   if (role === 'delivery' && delivery.assignedTo !== session.user.id) {
     notFound()
@@ -57,6 +62,8 @@ export default async function DeliveryDetailPage({ params }: Props) {
           · {delivery.customerName}
         </p>
       </div>
+
+      <OpsTracePanel trace={trace} />
 
       <Card>
         <CardHeader>

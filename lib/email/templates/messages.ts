@@ -410,3 +410,105 @@ export function lowStockStaffEmail(payload: {
     text: `Low stock: ${payload.productName}\nOn hand: ${payload.stockQty} ${payload.unit}\nReorder: ${payload.reorderLevel}`,
   }
 }
+
+const CASH_ON_DELIVERY_NOTE =
+  'Payment is due on delivery (cash or M-Pesa). We do not offer credit terms at this time.'
+
+export function deliveryScheduledStaffEmail(payload: {
+  orderNumber: string
+  deliveryNumber: string
+  customerName: string
+  deliveryAddress?: string
+  source: 'auto' | 'manual'
+}) {
+  const rows = [
+    detailRow('Order', escapeHtml(payload.orderNumber)),
+    detailRow('Delivery', escapeHtml(payload.deliveryNumber)),
+    detailRow('Customer', escapeHtml(payload.customerName)),
+    ...(payload.deliveryAddress ? [detailRow('Drop-off', escapeHtml(payload.deliveryAddress))] : []),
+    detailRow('Scheduled via', payload.source === 'auto' ? 'Auto (order confirmed)' : 'Manual'),
+  ].join('')
+
+  const html = renderEmailLayout({
+    preheader: `Delivery scheduled for ${payload.orderNumber}`,
+    title: 'Delivery scheduled',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        A delivery run is on the board. ${CASH_ON_DELIVERY_NOTE}
+      </p>
+      ${detailsTable(rows)}`,
+    cta: {
+      label: 'Open deliveries',
+      href: `${getAppUrl()}/dashboard/deliveries`,
+    },
+    footerNote: 'Operations notification.',
+  })
+
+  return {
+    subject: `Delivery scheduled: ${payload.deliveryNumber}`,
+    html,
+    text: `Delivery ${payload.deliveryNumber} for order ${payload.orderNumber}`,
+  }
+}
+
+export function deliveryScheduledCustomerEmail(payload: {
+  orderNumber: string
+  deliveryNumber: string
+  customerName: string
+  deliveryAddress?: string
+}) {
+  const rows = [
+    detailRow('Order', escapeHtml(payload.orderNumber)),
+    detailRow('Reference', escapeHtml(payload.deliveryNumber)),
+    ...(payload.deliveryAddress ? [detailRow('Deliver to', escapeHtml(payload.deliveryAddress))] : []),
+  ].join('')
+
+  const html = renderEmailLayout({
+    preheader: 'Your DOFVICTO delivery is scheduled',
+    title: `Hi ${escapeHtml(payload.customerName.split(' ')[0] || payload.customerName)}`,
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Your fresh produce order is scheduled for delivery. ${CASH_ON_DELIVERY_NOTE}
+      </p>
+      ${detailsTable(rows)}`,
+    footerNote: 'Questions? Reply on WhatsApp or call our team.',
+  })
+
+  return {
+    subject: `Delivery scheduled — order ${payload.orderNumber}`,
+    html,
+    text: `Delivery scheduled for order ${payload.orderNumber}. ${CASH_ON_DELIVERY_NOTE}`,
+  }
+}
+
+export function stockConfirmStaffEmail(payload: {
+  orderId: number
+  orderNumber: string
+  customerName: string
+  total: string
+}) {
+  const html = renderEmailLayout({
+    preheader: 'Confirm delivery & deduct stock',
+    title: 'Confirm stock deduction',
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
+        Order <strong>${escapeHtml(payload.orderNumber)}</strong> is marked <strong>delivered</strong>.
+        Please confirm in the dashboard that goods were delivered to <strong>${escapeHtml(payload.customerName)}</strong>
+        before we deduct inventory.
+      </p>
+      <p style="margin:0 0 16px;font-size:14px;color:#5c6b63;">
+        Total: ${escapeHtml(formatKes(payload.total))} · ${CASH_ON_DELIVERY_NOTE}
+      </p>`,
+    cta: {
+      label: 'Confirm stock deduction',
+      href: `${getAppUrl()}/dashboard/orders/${payload.orderId}`,
+    },
+    footerNote: 'Inventory is only reduced after you confirm.',
+  })
+
+  return {
+    subject: `Action needed: confirm stock for ${payload.orderNumber}`,
+    html,
+    text: `Confirm stock deduction for delivered order ${payload.orderNumber}`,
+  }
+}

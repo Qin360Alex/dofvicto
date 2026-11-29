@@ -21,6 +21,8 @@ import { requireRole } from '@/lib/rbac'
 import { parseLineItemsFromForm, sumLineItems, toEmailLineItems } from '@/lib/sales-parse'
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/order-types'
 import { site } from '@/lib/site'
+import { scheduleDeliveryForOrder } from '@/lib/delivery-schedule'
+import { markOrderAwaitingStockConfirm } from '@/lib/order-stock'
 
 export type OrderActionState = { success: boolean; message: string }
 
@@ -128,9 +130,18 @@ export async function createOrderFromQuotation(quotationId: number): Promise<Ord
   }
   notifyOrderStaff(full!)
 
+  await scheduleDeliveryForOrder({
+    orderId: order.id,
+    createdBy: session.user.id,
+    notify: true,
+    source: 'auto',
+  })
+
   revalidatePath('/dashboard/orders')
+  revalidatePath('/dashboard/deliveries')
   revalidatePath('/dashboard/quotations')
   revalidatePath(`/dashboard/quotations/${quotationId}`)
+  revalidatePath(`/dashboard/orders/${order.id}`)
 
   return { success: true, message: `Order ${orderNumber} created from quotation.` }
 }
@@ -138,8 +149,9 @@ export async function createOrderFromQuotation(quotationId: number): Promise<Ord
 export async function updateOrderStatus(
   orderId: number,
   status: OrderStatus,
+  options?: { skipAutoDelivery?: boolean },
 ): Promise<OrderActionState> {
-  await requireRole(['super_admin', 'sales', 'delivery'])
+  const session = await requireRole(['super_admin', 'sales', 'delivery'])
 
   if (!(ORDER_STATUSES as readonly string[]).includes(status)) {
     return { success: false, message: 'Invalid status.' }
@@ -152,6 +164,20 @@ export async function updateOrderStatus(
     .update(orders)
     .set({ status, updatedAt: new Date() })
     .where(eq(orders.id, orderId))
+
+  if (status === 'confirmed' && !options?.skipAutoDelivery) {
+    await scheduleDeliveryForOrder({
+      orderId,
+      createdBy: session.user.id,
+      notify: true,
+      source: 'auto',
+    })
+    revalidatePath('/dashboard/deliveries')
+  }
+
+  if (status === 'delivered') {
+    await markOrderAwaitingStockConfirm(orderId)
+  }
 
   const full = await getOrderById(orderId)
   if (full) {
@@ -228,6 +254,13 @@ export async function createCustomerOrder(
     })),
   )
 
+  await scheduleDeliveryForOrder({
+    orderId: order.id,
+    createdBy: session.user.id,
+    notify: true,
+    source: 'auto',
+  })
+
   const full = await getOrderById(order.id)
   if (full) {
     notifyOrderStaff(full)
@@ -236,6 +269,7 @@ export async function createCustomerOrder(
 
   revalidatePath('/portal/orders')
   revalidatePath('/dashboard/orders')
+  revalidatePath('/dashboard/deliveries')
   redirect('/portal/orders')
 }
 

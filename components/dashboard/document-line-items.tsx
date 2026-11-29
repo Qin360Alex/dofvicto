@@ -1,14 +1,25 @@
+import Link from 'next/link'
 import type { QuotationItemRow } from '@/lib/quotation-types'
 import type { OrderItemRow } from '@/lib/order-types'
 import type { InvoiceItemRow } from '@/lib/invoice-types'
 
 type Item = QuotationItemRow | OrderItemRow | InvoiceItemRow
 
+type ProductLinkable = Item & { productId?: number | null }
+
 function formatKes(v: string) {
   return `KES ${parseFloat(v).toLocaleString('en-KE', { minimumFractionDigits: 2 })}`
 }
 
-export function DocumentLineItems({ items, total }: { items: Item[]; total: string }) {
+export function DocumentLineItems({
+  items,
+  total,
+  linkProducts = false,
+}: {
+  items: Item[]
+  total: string
+  linkProducts?: boolean
+}) {
   return (
     <div className="overflow-hidden rounded-xl border border-border">
       <table className="w-full text-sm">
@@ -23,7 +34,18 @@ export function DocumentLineItems({ items, total }: { items: Item[]; total: stri
         <tbody className="divide-y divide-border">
           {items.map((item) => (
             <tr key={item.id}>
-              <td className="px-4 py-2">{item.description}</td>
+              <td className="px-4 py-2">
+                {linkProducts && (item as ProductLinkable).productId ? (
+                  <Link
+                    href={`/dashboard/products/${(item as ProductLinkable).productId}/edit`}
+                    className="text-accent underline-offset-2 hover:underline"
+                  >
+                    {item.description}
+                  </Link>
+                ) : (
+                  item.description
+                )}
+              </td>
               <td className="px-4 py-2 text-right tabular-nums">
                 {item.quantity} {item.unit}
               </td>

@@ -49,7 +49,12 @@ export function CustomersTable({ customers }: { customers: CustomerRow[] }) {
             {customers.map((customer) => (
               <tr key={customer.id} className="transition-colors hover:bg-muted/20">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-foreground">{customer.name}</p>
+                  <Link
+                    href={`/dashboard/customers/${customer.id}`}
+                    className="font-medium text-foreground underline-offset-2 hover:text-accent hover:underline"
+                  >
+                    {customer.name}
+                  </Link>
                   {customer.businessName && (
                     <p className="text-xs text-muted-foreground">{customer.businessName}</p>
                   )}

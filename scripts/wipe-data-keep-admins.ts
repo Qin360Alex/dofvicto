@@ -16,6 +16,7 @@ const confirm = process.argv.includes('--confirm')
 const WIPE_SQL = `
 -- Child / line tables first
 DELETE FROM "invoice_items";
+DELETE FROM "invoice_orders";
 DELETE FROM "invoices";
 DELETE FROM "order_items";
 DELETE FROM "deliveries";

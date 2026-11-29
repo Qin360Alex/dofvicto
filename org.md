@@ -266,6 +266,22 @@ Route: `/dashboard/books` (+ expenses, payments, ar, ap, reports)
 
 ---
 
+## Phase 6c — Connected operations ✅ DONE
+
+**Goal:** Order → delivery → stock → invoice on one cash-on-delivery rail (no credit).
+
+| Item | Status |
+|------|--------|
+| Auto-schedule delivery when order confirmed (+ manual reschedule + emails) | ✅ `lib/delivery-schedule.ts` |
+| Stock deduct **after** delivery with staff confirm + reminder email | ✅ `lib/order-stock.ts` · Overview queue |
+| One invoice per order + **consolidated** multi-order / LPO | ✅ `/dashboard/invoices/consolidate` |
+| Pay on delivery policy on invoices & notes | ✅ `CASH_ONLY_POLICY` |
+| Sidebar regroup: Today · Sell · Get paid · Stock & buy · Admin | ✅ `lib/dashboard-nav.ts` |
+| DB migrate | ✅ `pnpm db:migrate-ops` (`invoice_orders`, stock flags) |
+| Lead **won** → customer segment from `buyerSegment` | ✅ |
+
+---
+
 ## Phase 7 — Marketing + WhatsApp ✅ MVP
 
 **Goal:** Leads don't die in a notebook.
@@ -295,8 +311,8 @@ Route: `/dashboard/books` (+ expenses, payments, ar, ap, reports)
 
 ```
 DONE:  Phases 1–5 + 5B + 5C (admin + CRM + public marketing)
-NEXT:  Phase 6 — Deliveries + admin reports
-THEN:  Phase 7 — Campaigns + WhatsApp automation
+DONE:  Phase 6 + 6b + **6c** (deliveries, reports, connected ops)
+NEXT:  Phase 7 polish · WhatsApp API · M-Pesa (when ready)
 ```
 
 **Rationale:** Backend can run orders today, but buyers still experience a single marketing page. Phase 5B closes the gap between operational power and what customers see — without blocking delivery/reporting work afterward.

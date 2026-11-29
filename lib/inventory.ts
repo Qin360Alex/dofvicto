@@ -1,6 +1,6 @@
 import { desc, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { inventoryMovements, products, user } from '@/lib/db/schema'
+import { inventoryMovements, orders, products, user } from '@/lib/db/schema'
 import { sendLowStockNotification } from '@/lib/email/send'
 
 import type { MovementType } from '@/lib/inventory-types'
@@ -18,12 +18,13 @@ export type RecordMovementInput = {
   type: MovementType
   quantity: number
   note?: string
+  orderId?: number | null
   recordedBy: string
   expiryDate?: Date | null
 }
 
 export async function recordMovement(input: RecordMovementInput) {
-  const { productId, type, quantity, note, recordedBy, expiryDate } = input
+  const { productId, type, quantity, note, orderId, recordedBy, expiryDate } = input
 
   if (!Number.isFinite(quantity) || quantity <= 0) {
     throw new Error('Quantity must be a positive number')
@@ -61,6 +62,7 @@ export async function recordMovement(input: RecordMovementInput) {
         type,
         quantity: String(signedQty),
         note: note ?? null,
+        orderId: orderId ?? null,
         recordedBy,
         expiryDate: expiryDate ?? null,
       })
@@ -102,6 +104,8 @@ export async function getRecentMovements(limit = 50) {
       type: inventoryMovements.type,
       quantity: inventoryMovements.quantity,
       note: inventoryMovements.note,
+      orderId: inventoryMovements.orderId,
+      orderNumber: orders.orderNumber,
       recordedBy: inventoryMovements.recordedBy,
       recorderName: user.name,
       expiryDate: inventoryMovements.expiryDate,
@@ -109,6 +113,7 @@ export async function getRecentMovements(limit = 50) {
     })
     .from(inventoryMovements)
     .innerJoin(products, eq(inventoryMovements.productId, products.id))
+    .leftJoin(orders, eq(inventoryMovements.orderId, orders.id))
     .leftJoin(user, eq(inventoryMovements.recordedBy, user.id))
     .orderBy(desc(inventoryMovements.createdAt))
     .limit(limit)

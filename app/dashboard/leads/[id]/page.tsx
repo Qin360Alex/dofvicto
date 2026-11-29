@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { getTraceForLead } from '@/lib/ops-trace'
+import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -36,8 +38,12 @@ export default async function LeadDetailPage({ params }: Props) {
   const leadId = Number(id)
   if (!Number.isFinite(leadId)) notFound()
 
-  const [lead, salesTeam] = await Promise.all([getLeadById(leadId), getSalesTeam()])
-  if (!lead) notFound()
+  const [lead, salesTeam, trace] = await Promise.all([
+    getLeadById(leadId),
+    getSalesTeam(),
+    getTraceForLead(leadId),
+  ])
+  if (!lead || !trace) notFound()
 
   const sourceLabel = LEAD_SOURCE_LABELS[lead.source as LeadSource] ?? lead.source
 
@@ -116,6 +122,17 @@ export default async function LeadDetailPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      <OpsTracePanel trace={trace} />
+
+      {lead.customerId && (
+        <p className="text-sm text-muted-foreground">
+          Customer record:{' '}
+          <Link href={`/dashboard/customers/${lead.customerId}`} className="font-medium text-accent underline-offset-2 hover:underline">
+            Open buyer hub
+          </Link>
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-2">

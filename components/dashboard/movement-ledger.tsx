@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { MOVEMENT_LABELS, type MovementType } from '@/lib/inventory-types'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,6 +11,8 @@ type MovementRow = {
   type: string
   quantity: string
   note: string | null
+  orderId: number | null
+  orderNumber: string | null
   recorderName: string | null
   recordedBy: string
   expiryDate: Date | null
@@ -38,6 +41,7 @@ export function MovementLedger({ movements }: { movements: MovementRow[] }) {
                   <th className="px-4 py-2.5">Type</th>
                   <th className="px-4 py-2.5">Qty</th>
                   <th className="px-4 py-2.5">By</th>
+                  <th className="px-4 py-2.5">Order</th>
                   <th className="px-4 py-2.5">Note</th>
                 </tr>
               </thead>
@@ -74,6 +78,18 @@ export function MovementLedger({ movements }: { movements: MovementRow[] }) {
                       </td>
                       <td className="px-4 py-2.5 text-muted-foreground">
                         {m.recorderName ?? 'Staff'}
+                      </td>
+                      <td className="px-4 py-2.5 text-xs">
+                        {m.orderId ? (
+                          <Link
+                            href={`/dashboard/orders/${m.orderId}`}
+                            className="text-accent underline-offset-2 hover:underline"
+                          >
+                            {m.orderNumber ?? `Order #${m.orderId}`}
+                          </Link>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td className="max-w-[180px] truncate px-4 py-2.5 text-xs text-muted-foreground">
                         {m.note ?? '—'}

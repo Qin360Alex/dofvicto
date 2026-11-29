@@ -19,25 +19,17 @@ import {
 import type { Role } from '@/lib/roles'
 import { STAFF_ROLES } from '@/lib/roles'
 
-export type NavGroup = 'core' | 'catalog' | 'sales' | 'finance' | 'operations' | 'admin'
+export type NavGroup = 'today' | 'sell' | 'getPaid' | 'stock' | 'admin'
 
 export const NAV_GROUP_LABELS: Record<NavGroup, string> = {
-  core: 'Home',
-  catalog: 'Catalog',
-  sales: 'Sales & CRM',
-  finance: 'Finance',
-  operations: 'Supply chain',
-  admin: 'Administration',
+  today: 'Today',
+  sell: 'Sell',
+  getPaid: 'Get paid',
+  stock: 'Stock & buy',
+  admin: 'Admin',
 }
 
-export const NAV_GROUP_ORDER: NavGroup[] = [
-  'core',
-  'catalog',
-  'sales',
-  'finance',
-  'operations',
-  'admin',
-]
+export const NAV_GROUP_ORDER: NavGroup[] = ['today', 'sell', 'getPaid', 'stock', 'admin']
 
 export type NavItem = {
   label: string
@@ -54,91 +46,91 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: '/dashboard',
     icon: LayoutDashboard,
     roles: STAFF_ROLES,
-    group: 'core',
-  },
-  {
-    label: 'Products',
-    href: '/dashboard/products',
-    icon: Package,
-    roles: ['super_admin', 'inventory', 'sales'],
-    group: 'catalog',
-  },
-  {
-    label: 'Inventory',
-    href: '/dashboard/inventory',
-    icon: Warehouse,
-    roles: ['super_admin', 'inventory'],
-    group: 'catalog',
+    group: 'today',
   },
   {
     label: 'Leads',
     href: '/dashboard/leads',
     icon: Megaphone,
     roles: ['super_admin', 'sales'],
-    group: 'sales',
+    group: 'sell',
   },
   {
     label: 'Campaigns',
     href: '/dashboard/campaigns',
     icon: Send,
     roles: ['super_admin', 'sales'],
-    group: 'sales',
+    group: 'sell',
   },
   {
     label: 'Customers',
     href: '/dashboard/customers',
     icon: Users,
     roles: ['super_admin', 'sales'],
-    group: 'sales',
+    group: 'sell',
   },
   {
     label: 'Quotations',
     href: '/dashboard/quotations',
     icon: FileText,
     roles: ['super_admin', 'sales'],
-    group: 'sales',
+    group: 'sell',
   },
   {
     label: 'Orders',
     href: '/dashboard/orders',
     icon: ShoppingCart,
     roles: ['super_admin', 'sales', 'delivery'],
-    group: 'sales',
+    group: 'sell',
   },
   {
     label: 'Invoices',
     href: '/dashboard/invoices',
     icon: Receipt,
     roles: ['super_admin', 'sales'],
-    group: 'sales',
+    group: 'getPaid',
   },
   {
     label: 'Books',
     href: '/dashboard/books',
     icon: Landmark,
     roles: ['super_admin', 'sales', 'procurement', 'inventory'],
-    group: 'finance',
+    group: 'getPaid',
   },
   {
-    label: 'Reports',
-    href: '/dashboard/reports',
-    icon: BarChart3,
-    roles: ['super_admin', 'sales', 'inventory', 'procurement'],
-    group: 'finance',
+    label: 'Deliveries',
+    href: '/dashboard/deliveries',
+    icon: Truck,
+    roles: ['super_admin', 'sales', 'delivery'],
+    group: 'getPaid',
+  },
+  {
+    label: 'Products',
+    href: '/dashboard/products',
+    icon: Package,
+    roles: ['super_admin', 'inventory', 'sales'],
+    group: 'stock',
+  },
+  {
+    label: 'Inventory',
+    href: '/dashboard/inventory',
+    icon: Warehouse,
+    roles: ['super_admin', 'inventory'],
+    group: 'stock',
   },
   {
     label: 'Procurement',
     href: '/dashboard/procurement',
     icon: ClipboardList,
     roles: ['super_admin', 'procurement'],
-    group: 'operations',
+    group: 'stock',
   },
   {
-    label: 'Deliveries',
-    href: '/dashboard/deliveries',
-    icon: Truck,
-    roles: ['super_admin', 'delivery'],
-    group: 'operations',
+    label: 'Reports',
+    href: '/dashboard/reports',
+    icon: BarChart3,
+    roles: ['super_admin', 'sales', 'inventory', 'procurement'],
+    group: 'admin',
   },
   {
     label: 'Team',

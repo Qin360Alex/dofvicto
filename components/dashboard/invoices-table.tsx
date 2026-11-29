@@ -42,8 +42,24 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
             {invoices.map((inv) => (
               <tr key={inv.id} className="hover:bg-muted/20">
                 <td className="px-4 py-3 font-medium">{inv.invoiceNumber}</td>
-                <td className="px-4 py-3 text-muted-foreground">{inv.orderNumber}</td>
-                <td className="px-4 py-3">{inv.customerName}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  <span className="line-clamp-2 max-w-[14rem]" title={inv.orderNumber}>
+                    {inv.orderNumber}
+                  </span>
+                  {inv.isConsolidated && (
+                    <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-wide text-accent">
+                      Consolidated
+                    </span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <Link
+                    href={`/dashboard/customers/${inv.customerId}`}
+                    className="underline-offset-2 hover:text-accent hover:underline"
+                  >
+                    {inv.customerName}
+                  </Link>
+                </td>
                 <td className="px-4 py-3 tabular-nums">{formatKes(inv.total)}</td>
                 <td className="px-4 py-3">
                   <Badge variant="outline" className={cn('font-normal', INVOICE_STATUS_COLORS[inv.status])}>

@@ -6,6 +6,7 @@ import {
   serial,
   integer,
   numeric,
+  primaryKey,
 } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
@@ -115,6 +116,7 @@ export const inventoryMovements = pgTable('inventory_movements', {
   // positive = stock in, negative = stock out
   quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
   note: text('note'),
+  orderId: integer('orderId'),
   // staff member who recorded the movement
   recordedBy: text('recordedBy').notNull(),
   expiryDate: timestamp('expiryDate'),
@@ -199,6 +201,8 @@ export const orders = pgTable('orders', {
   total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
   notes: text('notes'),
   deliveryAddress: text('deliveryAddress'),
+  awaitingStockConfirm: boolean('awaitingStockConfirm').notNull().default(false),
+  stockDeductedAt: timestamp('stockDeductedAt'),
   createdBy: text('createdBy').notNull(),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
@@ -215,11 +219,23 @@ export const orderItems = pgTable('order_items', {
   lineTotal: numeric('lineTotal', { precision: 12, scale: 2 }).notNull(),
 })
 
+export const invoiceOrders = pgTable(
+  'invoice_orders',
+  {
+    invoiceId: integer('invoiceId').notNull(),
+    orderId: integer('orderId').notNull().unique(),
+  },
+  (t) => [primaryKey({ columns: [t.invoiceId, t.orderId] })],
+)
+
 export const invoices = pgTable('invoices', {
   id: serial('id').primaryKey(),
   invoiceNumber: text('invoiceNumber').notNull().unique(),
-  orderId: integer('orderId').notNull(),
+  /** Primary order when single-order invoice; null when consolidated */
+  orderId: integer('orderId'),
   customerId: integer('customerId').notNull(),
+  isConsolidated: boolean('isConsolidated').notNull().default(false),
+  lpoReference: text('lpoReference'),
   // draft | sent | paid | overdue | cancelled
   status: text('status').notNull().default('draft'),
   subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),

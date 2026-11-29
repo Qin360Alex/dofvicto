@@ -31,8 +31,11 @@ export type InvoiceItemRow = {
 export type InvoiceRow = {
   id: number
   invoiceNumber: string
-  orderId: number
+  orderId: number | null
   orderNumber: string
+  orderIds: number[]
+  isConsolidated: boolean
+  lpoReference: string | null
   customerId: number
   customerName: string
   customerEmail: string | null

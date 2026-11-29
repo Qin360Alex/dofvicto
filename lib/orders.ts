@@ -1,4 +1,5 @@
 import { desc, eq } from 'drizzle-orm'
+import { orderIdsAlreadyInvoiced } from '@/lib/invoices'
 import { db } from '@/lib/db'
 import { customers, orderItems, orders, user } from '@/lib/db/schema'
 import type { OrderItemRow, OrderRow, OrderStatus } from '@/lib/order-types'
@@ -15,6 +16,8 @@ const orderSelect = {
   total: orders.total,
   notes: orders.notes,
   deliveryAddress: orders.deliveryAddress,
+  awaitingStockConfirm: orders.awaitingStockConfirm,
+  stockDeductedAt: orders.stockDeductedAt,
   createdBy: orders.createdBy,
   createdByName: user.name,
   createdAt: orders.createdAt,
@@ -71,5 +74,19 @@ export async function getOrderStats() {
     total: all.length,
     active: all.filter((o) => !['completed', 'cancelled'].includes(o.status)).length,
     completed: all.filter((o) => o.status === 'completed').length,
+    awaitingStockConfirm: all.filter((o) => o.awaitingStockConfirm).length,
   }
+}
+
+export async function getOrdersAwaitingStockConfirm(): Promise<OrderRow[]> {
+  const all = await getAllOrders()
+  return all.filter((o) => o.awaitingStockConfirm && !o.stockDeductedAt)
+}
+
+export async function getOrdersReadyToInvoice(limit = 12): Promise<OrderRow[]> {
+  const invoiced = await orderIdsAlreadyInvoiced()
+  const all = await getAllOrders()
+  return all
+    .filter((o) => !['draft', 'cancelled'].includes(o.status) && !invoiced.has(o.id))
+    .slice(0, limit)
 }

@@ -9,7 +9,7 @@ export default async function DeliveriesPage() {
   const session = await requireStaffSession()
   const role = session.user.role as Role
 
-  if (role !== 'super_admin' && role !== 'delivery') {
+  if (role !== 'super_admin' && role !== 'delivery' && role !== 'sales') {
     return (
       <p className="text-sm text-muted-foreground">You do not have access to deliveries.</p>
     )

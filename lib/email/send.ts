@@ -160,6 +160,55 @@ export function sendOrderStaffNotification(payload: {
   })
 }
 
+export function sendDeliveryScheduledToStaff(payload: {
+  orderNumber: string
+  deliveryNumber: string
+  customerName: string
+  deliveryAddress?: string
+  scheduledDate?: Date
+  source: 'auto' | 'manual'
+}): void {
+  const msg = templates.deliveryScheduledStaffEmail(payload)
+  sendEmailAsync({
+    to: getSalesNotificationEmail(),
+    subject: msg.subject,
+    html: msg.html,
+    text: msg.text,
+  })
+}
+
+export function sendDeliveryScheduledToCustomer(payload: {
+  to: string
+  orderNumber: string
+  deliveryNumber: string
+  customerName: string
+  deliveryAddress?: string
+  scheduledDate?: Date
+}): void {
+  const msg = templates.deliveryScheduledCustomerEmail(payload)
+  sendEmailAsync({
+    to: payload.to,
+    subject: msg.subject,
+    html: msg.html,
+    text: msg.text,
+  })
+}
+
+export function sendStockConfirmReminderToStaff(payload: {
+  orderId: number
+  orderNumber: string
+  customerName: string
+  total: string
+}): void {
+  const msg = templates.stockConfirmStaffEmail(payload)
+  sendEmailAsync({
+    to: getInventoryNotificationEmail(),
+    subject: msg.subject,
+    html: msg.html,
+    text: msg.text,
+  })
+}
+
 export function sendLowStockNotification(payload: {
   productId: number
   productName: string

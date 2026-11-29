@@ -16,6 +16,15 @@ import {
   type LeadSource,
   LEAD_SOURCES,
 } from '@/lib/lead-types'
+import { CUSTOMER_SEGMENTS, type CustomerSegment } from '@/lib/customer-types'
+
+function customerSegmentFromLead(buyerSegment: string | null): CustomerSegment {
+  const raw = buyerSegment?.trim().toLowerCase()
+  if (raw && (CUSTOMER_SEGMENTS as readonly string[]).includes(raw)) {
+    return raw as CustomerSegment
+  }
+  return 'retail'
+}
 export type LeadActionState = {
   success: boolean
   message: string
@@ -40,7 +49,7 @@ export async function updateLeadStatus(leadId: number, status: LeadStatus): Prom
         name: lead.name,
         phone: lead.phone,
         email: lead.email,
-        segment: 'retail',
+        segment: customerSegmentFromLead(lead.buyerSegment),
         notes: lead.message,
         leadId: lead.id,
       })
@@ -111,7 +120,7 @@ export async function updateLeadDetails(
         name: lead.name,
         phone: lead.phone,
         email: lead.email,
-        segment: 'retail',
+        segment: customerSegmentFromLead(lead.buyerSegment),
         notes: lead.message,
         leadId: lead.id,
       })

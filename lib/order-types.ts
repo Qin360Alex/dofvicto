@@ -53,6 +53,8 @@ export type OrderRow = {
   total: string
   notes: string | null
   deliveryAddress: string | null
+  awaitingStockConfirm: boolean
+  stockDeductedAt: Date | null
   createdBy: string
   createdByName: string | null
   createdAt: Date
