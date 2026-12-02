@@ -43,7 +43,7 @@ Open [http://localhost:3000](http://localhost:3000).
 1. **Settings** — company KRA PIN, default eTIMS tax type, Paybill/bank, CU serial; email reply-to, accounts BCC, morning digest.
 2. **Per buyer** — *Invoice delivery* on the customer page: recipients, required documents (eTIMS invoice, LPO, signed delivery note, GRN, POD), subject/body templates with `{placeholders}`, payment terms, auto-send, overdue reminders.
 3. **Per invoice** — download PDF (`/api/invoices/:id/pdf?etims=1`) or a ZIP + eTIMS keying CSV (`/api/invoices/bundle`), key into the eTIMS client, upload the signed PDF (single or bulk, matched by file name), attach other documents, send. Every email is written to `email_log` and can be retried.
-4. **Automation** — `vercel.json` runs `/api/cron/daily` at 07:00 Nairobi (needs `CRON_SECRET`).
+4. **Automation** — the Netlify scheduled function `netlify/functions/daily-automation.mjs` calls `/api/cron/daily` at 07:00 Nairobi (set `CRON_SECRET` in Netlify env vars).
 
 Documents are stored on Cloudinary as `authenticated` raw files and are only served through `/api/documents/:id` after a role check.
 

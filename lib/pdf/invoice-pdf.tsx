@@ -1,4 +1,6 @@
 import { Document, Page, Text, View } from '@react-pdf/renderer'
+import { PdfBrandHeader } from '@/lib/docs/pdf'
+import { companyFromSettings } from '@/lib/docs/model'
 import type { InvoiceRow } from '@/lib/invoice-types'
 import { invoiceBuyerName } from '@/lib/invoice-types'
 import type { AppSettings } from '@/lib/settings-types'
@@ -60,49 +62,12 @@ export function InvoicePdf({ invoice, settings, deliveryNumbers, generatedAt }: 
         <View style={s.topBar} fixed />
         <View style={s.topBarAccent} fixed />
 
-        {/* Header */}
-        <View style={s.headerRow}>
-          <View style={{ maxWidth: 300 }}>
-            <Text style={s.brand}>{(biz.tradingName || biz.legalName).toUpperCase()}</Text>
-            {biz.tradingName && biz.legalName && biz.tradingName !== biz.legalName ? (
-              <Text style={s.brandSub}>{biz.legalName}</Text>
-            ) : null}
-            <View style={{ marginTop: 6 }}>
-              {biz.physicalAddress ? <Text style={s.companyLine}>{biz.physicalAddress}</Text> : null}
-              {biz.postalAddress ? <Text style={s.companyLine}>{biz.postalAddress}</Text> : null}
-              <Text style={s.companyLine}>{[biz.phone, biz.email].filter(Boolean).join('  ·  ')}</Text>
-              {biz.website ? <Text style={s.companyLine}>{biz.website}</Text> : null}
-              {biz.kraPin ? (
-                <Text style={[s.companyLine, { marginTop: 3, color: PDF_COLORS.ink }]}>
-                  KRA PIN: <Text style={s.strong}>{biz.kraPin}</Text>
-                </Text>
-              ) : null}
-            </View>
-          </View>
-          <View>
-            <Text style={s.docTitle}>{title}</Text>
-            <View style={s.metaTable}>
-              <View style={s.metaRow}>
-                <Text style={s.metaLabel}>Invoice no.</Text>
-                <Text style={s.metaValue}>{invoice.invoiceNumber}</Text>
-              </View>
-              <View style={s.metaRow}>
-                <Text style={s.metaLabel}>Invoice date</Text>
-                <Text style={s.metaValue}>{pdfDate(invoice.createdAt)}</Text>
-              </View>
-              <View style={s.metaRow}>
-                <Text style={s.metaLabel}>Due date</Text>
-                <Text style={s.metaValue}>{pdfDate(invoice.dueDate)}</Text>
-              </View>
-              {invoice.etimsInvoiceNumber ? (
-                <View style={s.metaRow}>
-                  <Text style={s.metaLabel}>eTIMS no.</Text>
-                  <Text style={s.metaValue}>{invoice.etimsInvoiceNumber}</Text>
-                </View>
-              ) : null}
-            </View>
-          </View>
-        </View>
+        <PdfBrandHeader company={companyFromSettings(settings)} title={title} meta={[
+          { label: 'Invoice no.', value: invoice.invoiceNumber },
+          { label: 'Invoice date', value: pdfDate(invoice.createdAt) },
+          { label: 'Due date', value: pdfDate(invoice.dueDate) },
+          ...(invoice.etimsInvoiceNumber ? [{ label: 'eTIMS no.', value: invoice.etimsInvoiceNumber }] : []),
+        ]} />
 
         <View style={s.divider} />
 

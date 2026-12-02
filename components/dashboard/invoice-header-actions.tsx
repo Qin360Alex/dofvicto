@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { ExternalLink, FileDown, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { InvoiceActions } from '@/components/dashboard/invoice-actions'
+import { DownloadMenu } from '@/components/dashboard/download-menu'
 import { SendInvoiceDialog } from '@/components/dashboard/send-invoice-dialog'
 import type { DispatchView } from '@/components/dashboard/invoice-dispatch-types'
 
@@ -36,25 +37,7 @@ export function InvoiceHeaderActions({ view }: { view: DispatchView }) {
 
   return (
     <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
-      <Button
-        nativeButton={false}
-        render={<a href={`/api/invoices/${view.invoiceId}/pdf`} />}
-        variant="outline"
-        className="h-10 sm:h-8"
-        data-guide="invoice-download-pdf"
-      >
-        <FileDown aria-hidden="true" />
-        Download PDF
-      </Button>
-      <Button
-        nativeButton={false}
-        render={<a href={`/api/invoices/${view.invoiceId}/pdf?inline=1`} target="_blank" rel="noreferrer" />}
-        variant="outline"
-        className="h-10 sm:h-8"
-      >
-        <ExternalLink aria-hidden="true" />
-        Open
-      </Button>
+      <DownloadMenu kind="invoice" id={view.invoiceId} className="col-span-2 sm:col-span-1" guideId="invoice-download-pdf" />
       {!cancelled && (
         <Button type="button" className="col-span-2 h-10 sm:h-8" onClick={() => setOpen(true)} data-guide="invoice-send">
           <Send aria-hidden="true" />

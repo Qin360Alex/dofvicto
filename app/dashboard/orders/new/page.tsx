@@ -1,32 +1,28 @@
 import { requireRole } from '@/lib/rbac'
-import { getAllCustomers } from '@/lib/customers'
-import { getAllProductsAdmin } from '@/lib/products'
+import { loadSalesFormData } from '@/lib/sales-form-data'
 import { SalesDocumentForm } from '@/components/dashboard/sales-document-form'
 import { BackLink } from '@/components/dashboard/back-link'
 import { createOrder } from '@/app/actions/orders'
 
-type Props = { searchParams: Promise<{ customer?: string }> }
+type Props = { searchParams: Promise<{ customer?: string; repeat?: string }> }
 
 export default async function NewOrderPage({ searchParams }: Props) {
   await requireRole(['super_admin', 'sales'])
-
-  const [{ customer }, customers, products] = await Promise.all([searchParams, getAllCustomers(), getAllProductsAdmin()])
-  const defaultCustomerId = customer ? Number(customer) : undefined
+  const { customer, repeat } = await searchParams
+  const repeatId = Number(repeat)
+  const data = await loadSalesFormData({ repeatOrderId: Number.isFinite(repeatId) && repeatId > 0 ? repeatId : undefined })
+  const fromParam = Number(customer)
+  const defaultCustomerId = data.customerId ?? (Number.isFinite(fromParam) && fromParam > 0 ? fromParam : undefined)
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <BackLink href="/dashboard/orders" label="Back to orders" />
       <SalesDocumentForm
         mode="order"
-        defaultCustomerId={Number.isFinite(defaultCustomerId) ? defaultCustomerId : undefined}
-        customers={customers.map((c) => ({ id: c.id, name: c.name, segment: c.segment, location: c.location }))}
-        products={products.map((p) => ({
-          id: p.id,
-          name: p.name,
-          unit: p.unit,
-          unitPrice: p.unitPrice,
-          wholesalePrice: p.wholesalePrice,
-        }))}
+        defaultCustomerId={defaultCustomerId}
+        customers={data.customerOptions}
+        products={data.productOptions}
+        initialLines={data.initialLines}
         action={createOrder}
       />
     </div>

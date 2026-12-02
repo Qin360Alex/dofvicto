@@ -15,6 +15,7 @@ const EXACT: Record<string, MetaCopy> = {
   '/dashboard': { title: 'Overview', subtitle: 'Today at a glance' },
   '/dashboard/products': { title: 'Products', subtitle: 'Catalog & pricing' },
   '/dashboard/products/new': { title: 'New product' },
+  '/dashboard/products/prices': { title: 'Price list', subtitle: 'Edit all prices' },
   '/dashboard/inventory': { title: 'Inventory', subtitle: 'Stock & movements' },
   '/dashboard/leads': { title: 'Leads', subtitle: 'Sales pipeline' },
   '/dashboard/campaigns': { title: 'Campaigns', subtitle: 'Segmented outreach' },

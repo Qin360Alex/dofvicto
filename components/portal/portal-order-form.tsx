@@ -16,7 +16,9 @@ const initial: OrderActionState = { success: false, message: '' }
 export function PortalOrderForm({
   products,
   defaultAddress,
+  useWholesale = false,
 }: {
+  useWholesale?: boolean
   products: ProductOption[]
   defaultAddress: string
 }) {
@@ -43,7 +45,7 @@ export function PortalOrderForm({
             <Label htmlFor="notes">Notes</Label>
             <Textarea id="notes" name="notes" rows={2} disabled={pending} placeholder="Preferred delivery window, special instructions…" />
           </div>
-          <LineItemsEditor products={products} />
+          <LineItemsEditor products={products} useWholesale={useWholesale} readOnlyPrices priceLabel="Price" />
           <Button type="submit" disabled={pending} className="w-full sm:w-auto">
             {pending ? (
               <>

@@ -60,6 +60,22 @@ export const auth = betterAuth({
 
   trustedOrigins: getTrustedOrigins(),
 
+  rateLimit: {
+
+    // The middleware checks the session on every navigation and link prefetch. Rate-limiting
+
+    // that read made busy pages (or several staff behind one office IP) get bounced to /login.
+
+    // Sign-in, sign-up and password changes keep the default protection.
+
+    customRules: {
+
+      '/get-session': false,
+
+    },
+
+  },
+
   session: {
 
     expiresIn: 60 * 60 * 24 * 7,

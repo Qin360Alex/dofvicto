@@ -133,3 +133,34 @@ export async function deleteProduct(productId: number) {
   revalidatePath('/')
   redirect('/dashboard/products')
 }
+
+export type BulkPriceRow = { id: number; unitPrice: string; wholesalePrice: string; taxCode: string }
+
+/** Save many product prices at once (Products → Edit prices). Only changed rows are sent. */
+export async function saveProductPrices(rows: BulkPriceRow[]): Promise<ProductActionState> {
+  await requireRole(['super_admin', 'inventory'])
+  if (!Array.isArray(rows) || rows.length === 0) return { success: false, message: 'Nothing to save.' }
+  let saved = 0
+  for (const r of rows.slice(0, 500)) {
+    const id = Number(r.id)
+    const retail = Number(r.unitPrice)
+    const wholesale = Number(r.wholesalePrice)
+    if (!Number.isFinite(id) || id <= 0) continue
+    if (!Number.isFinite(retail) || retail < 0 || retail > 10_000_000) return { success: false, message: 'Prices must be numbers of 0 or more.' }
+    if (!Number.isFinite(wholesale) || wholesale < 0 || wholesale > 10_000_000) return { success: false, message: 'Prices must be numbers of 0 or more.' }
+    await db
+      .update(products)
+      .set({
+        unitPrice: retail.toFixed(2),
+        wholesalePrice: wholesale.toFixed(2),
+        taxCode: isTaxCode(r.taxCode) ? r.taxCode : null,
+        updatedAt: new Date(),
+      })
+      .where(eq(products.id, id))
+    saved++
+  }
+  revalidatePath('/dashboard/products')
+  revalidatePath('/dashboard/products/prices')
+  revalidatePath('/')
+  return { success: true, message: `${saved} product${saved === 1 ? '' : 's'} updated.` }
+}

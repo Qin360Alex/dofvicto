@@ -9,7 +9,9 @@ import { LowStockPanel } from '@/components/dashboard/low-stock-panel'
 import { MovementLedger } from '@/components/dashboard/movement-ledger'
 import { PageIntro } from '@/components/dashboard/page-intro'
 
-export default async function InventoryPage() {
+export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
+  const { product } = await searchParams
+  const defaultProductId = Number(product) > 0 ? Number(product) : undefined
   await requireRole(['super_admin', 'inventory'])
 
   const [allProducts, lowStock, movements, stockQueue] = await Promise.all([
@@ -71,7 +73,7 @@ export default async function InventoryPage() {
       )}
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1fr_320px]">
-        <InventoryMovementForm products={productOptions} />
+        <InventoryMovementForm key={defaultProductId ?? 'none'} products={productOptions} defaultProductId={defaultProductId} />
         <LowStockPanel items={lowStock} />
       </div>
 

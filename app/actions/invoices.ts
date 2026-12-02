@@ -66,6 +66,7 @@ export async function createInvoiceFromOrder(orderId: number): Promise<InvoiceAc
       total: built.total,
       dueDate: terms.dueDate,
       notes: terms.note,
+      lpoReference: order.lpoReference,
     })
     .returning({ id: invoices.id })
 
@@ -131,7 +132,9 @@ export async function createConsolidatedInvoice(
   const built = await buildInvoiceLines(lineItems, settings)
   const terms = paymentTerms(profile.paymentTermsDays, CASH_ONLY_POLICY)
   const invoiceNumber = await nextInvoiceNumber()
-  const lpo = lpoReference?.trim() || null
+  // Fall back to the orders' own LPO when every selected order carries the same one.
+  const orderLpos = [...new Set(orderRows.map((o) => o.lpoReference).filter(Boolean))]
+  const lpo = lpoReference?.trim() || (orderLpos.length === 1 ? orderLpos[0]! : null)
 
   const [invoice] = await db
     .insert(invoices)

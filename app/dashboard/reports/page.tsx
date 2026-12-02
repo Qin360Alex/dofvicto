@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   ClipboardList,
-  Download,
   Megaphone,
   Package,
   Route,
@@ -15,6 +14,7 @@ import type { Role } from '@/lib/roles'
 import type { NavGroup } from '@/lib/dashboard-nav'
 import { getOpsOverview } from '@/lib/ops-reports'
 import { StatCard, StatGrid } from '@/components/dashboard/stat-card'
+import { ExportCard } from '@/components/dashboard/export-card'
 import { PageIntro } from '@/components/dashboard/page-intro'
 import { formatKesCompact } from '@/lib/format-money'
 
@@ -88,28 +88,13 @@ export default async function ReportsPage() {
       <section className="space-y-3" aria-labelledby="ops-exports">
         <div>
           <h3 id="ops-exports" className="font-heading text-lg font-semibold">
-            CSV exports
+            Downloads
           </h3>
-          <p className="text-sm text-muted-foreground">Up to 500 recent rows per report.</p>
+          <p className="text-sm text-muted-foreground">Branded Excel with totals and filters, or CSV · up to 500 recent rows per report.</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2" data-guide="report-exports">
           {exports.map((e) => (
-            <a
-              key={e.type}
-              href={`/api/reports/export?type=${e.type}`}
-              download
-              data-section={e.section}
-              className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span className="sec-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                <e.icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{e.label}</span>
-                <span className="block text-xs text-muted-foreground">{e.hint} · CSV</span>
-              </span>
-              <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </a>
+            <ExportCard key={e.type} href={`/api/reports/export?type=${e.type}`} label={e.label} hint={e.hint} icon={e.icon} section={e.section} />
           ))}
         </div>
       </section>

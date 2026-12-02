@@ -105,7 +105,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
             <CardTitle>Product details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Name *</Label>
                 <Input
@@ -117,16 +117,6 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
                     setName(e.target.value)
                     if (mode === 'create') setSlug(slugify(e.target.value))
                   }}
-                  disabled={pending}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="slug">URL slug</Label>
-                <Input
-                  id="slug"
-                  name="slug"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
                   disabled={pending}
                 />
               </div>
@@ -216,7 +206,7 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <div className="space-y-2">
                 <Label htmlFor="reorderLevel">Reorder level</Label>
                 <Input
@@ -226,16 +216,6 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
                   min="0"
                   step="0.01"
                   defaultValue={initial?.reorderLevel ?? '10'}
-                  disabled={pending}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="sortOrder">Sort order</Label>
-                <Input
-                  id="sortOrder"
-                  name="sortOrder"
-                  type="number"
-                  defaultValue={initial?.sortOrder ?? 0}
                   disabled={pending}
                 />
               </div>
@@ -261,6 +241,25 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
                 Printed on every invoice line and used when keying the invoice into eTIMS. Fresh produce is usually A (exempt).
               </p>
             </div>
+
+            <details className="group rounded-xl border border-border bg-muted/20 px-3 py-2 open:pb-3">
+              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-sm font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
+                Advanced — website address & ordering
+                <span className="transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="slug">URL slug</Label>
+                  <Input id="slug" name="slug" value={slug} onChange={(e) => setSlug(e.target.value)} disabled={pending} />
+                  <p className="text-xs text-muted-foreground">Filled from the name automatically.</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="sortOrder">Sort order</Label>
+                  <Input id="sortOrder" name="sortOrder" type="number" defaultValue={initial?.sortOrder ?? 0} disabled={pending} />
+                  <p className="text-xs text-muted-foreground">Lower numbers show first on the website.</p>
+                </div>
+              </div>
+            </details>
 
             <div className="flex flex-wrap gap-6 pt-2">
               <label className="flex items-center gap-2 text-sm">

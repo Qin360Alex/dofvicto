@@ -2,15 +2,17 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import {
   customers,
   orderItems,
   orders,
+  products,
   quotationItems,
   quotations,
 } from '@/lib/db/schema'
+import { saveLearnedPrices } from '@/lib/learned-prices'
 import { nextOrderNumber } from '@/lib/document-numbers'
 import {
   sendOrderStaffNotification,
@@ -26,6 +28,8 @@ import { markOrderAwaitingStockConfirm } from '@/lib/order-stock'
 
 export type OrderActionState = { success: boolean; message: string }
 
+
+
 export async function createOrder(
   _prev: OrderActionState,
   formData: FormData,
@@ -35,6 +39,8 @@ export async function createOrder(
   const customerId = Number(formData.get('customerId'))
   const notes = String(formData.get('notes') ?? '').trim() || null
   const deliveryAddress = String(formData.get('deliveryAddress') ?? '').trim() || null
+  const lpoReference = String(formData.get('lpoReference') ?? '').trim().slice(0, 80) || null
+  const confirmNow = formData.get('confirmNow') === 'on'
   const items = parseLineItemsFromForm(formData)
 
   if (!Number.isFinite(customerId) || items.length === 0) {
@@ -54,6 +60,7 @@ export async function createOrder(
       total,
       notes,
       deliveryAddress,
+      lpoReference,
       createdBy: session.user.id,
     })
     .returning({ id: orders.id })
@@ -71,6 +78,13 @@ export async function createOrder(
       lineTotal: item.lineTotal,
     })),
   )
+
+  await saveLearnedPrices(formData)
+
+  if (confirmNow) {
+    // Same path as changing the status on the list: notifies, schedules the delivery.
+    await updateOrderStatus(order.id, 'confirmed')
+  }
 
   revalidatePath('/dashboard/orders')
   redirect(`/dashboard/orders/${order.id}`)
@@ -227,11 +241,37 @@ export async function createCustomerOrder(
 
   const notes = String(formData.get('notes') ?? '').trim() || null
   const deliveryAddress = String(formData.get('deliveryAddress') ?? '').trim() || customer.location
-  const items = parseLineItemsFromForm(formData)
+  const submitted = parseLineItemsFromForm(formData)
 
-  if (items.length === 0) {
+  if (submitted.length === 0) {
     return { success: false, message: 'Add at least one product to your order.' }
   }
+
+  // Never trust prices from the browser: re-price catalogue lines from the database at the
+  // customer's tier. Free-text lines go in at 0 for sales to price before confirming delivery.
+  const ids = [...new Set(submitted.map((i) => i.productId).filter((x): x is number => x != null))]
+  const catalog = ids.length
+    ? await db
+        .select({ id: products.id, name: products.name, unit: products.unit, unitPrice: products.unitPrice, wholesalePrice: products.wholesalePrice })
+        .from(products)
+        .where(inArray(products.id, ids))
+    : []
+  const byId = new Map(catalog.map((c) => [c.id, c]))
+  const wholesale = customer.segment !== 'retail'
+  const items = submitted.map((item) => {
+    const prod = item.productId != null ? byId.get(item.productId) : undefined
+    if (!prod) return { ...item, productId: null, unitPrice: '0.00', lineTotal: '0.00' }
+    const w = parseFloat(prod.wholesalePrice) || 0
+    const r = parseFloat(prod.unitPrice) || 0
+    const price = wholesale ? w || r : r || w
+    return {
+      ...item,
+      description: prod.name,
+      unit: prod.unit,
+      unitPrice: price.toFixed(2),
+      lineTotal: (parseFloat(item.quantity) * price).toFixed(2),
+    }
+  })
 
   const { subtotal, total } = sumLineItems(items)
   const orderNumber = await nextOrderNumber()

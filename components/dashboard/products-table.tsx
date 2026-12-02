@@ -174,7 +174,13 @@ export function ProductsTable({ products, canManage = true }: { products: Catalo
                 leading={<Thumb product={p} />}
                 title={p.name}
                 subtitle={p.categoryName ?? undefined}
-                value={Number(p.unitPrice) > 0 ? `KES ${Number(p.unitPrice).toLocaleString()}` : undefined}
+                value={
+                  Number(p.unitPrice) > 0 || Number(p.wholesalePrice) > 0 ? (
+                    `KES ${Number(Number(p.unitPrice) > 0 ? p.unitPrice : p.wholesalePrice).toLocaleString()}`
+                  ) : (
+                    <span className="text-xs font-medium text-amber-700">No price</span>
+                  )
+                }
                 badge={<StockBadge status={getStockStatus(p.stockQty, p.reorderLevel)} />}
                 meta={
                   <span className="tabular-nums">
@@ -194,6 +200,7 @@ export function ProductsTable({ products, canManage = true }: { products: Catalo
                   <th className={TH}>Category</th>
                   <th className={TH}>Stock</th>
                   <th className={cn(TH, 'text-right')}>Retail</th>
+                  <th className={cn(TH, 'text-right')}>Wholesale</th>
                   <th className={TH}>Website</th>
                   {canManage && (
                     <th className={cn(TH, 'text-right')}>
@@ -230,8 +237,11 @@ export function ProductsTable({ products, canManage = true }: { products: Catalo
                         <StockBadge status={getStockStatus(p.stockQty, p.reorderLevel)} />
                       </div>
                     </td>
-                    <td className={cn(TD, 'text-right tabular-nums text-muted-foreground')}>
-                      {Number(p.unitPrice) > 0 ? `KES ${Number(p.unitPrice).toLocaleString()}` : '—'}
+                    <td className={cn(TD, 'text-right tabular-nums')}>
+                      {Number(p.unitPrice) > 0 ? `KES ${Number(p.unitPrice).toLocaleString()}` : <span className="text-xs font-medium text-amber-700">Not set</span>}
+                    </td>
+                    <td className={cn(TD, 'text-right tabular-nums')}>
+                      {Number(p.wholesalePrice) > 0 ? `KES ${Number(p.wholesalePrice).toLocaleString()}` : <span className="text-xs font-medium text-amber-700">Not set</span>}
                     </td>
                     <td className={TD}>{liveToggle(p)}</td>
                     {canManage && (

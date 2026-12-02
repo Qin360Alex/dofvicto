@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CalendarClock, FileText, MapPin, Navigation, Phone, Printer, User } from 'lucide-react'
+import { CalendarClock, MapPin, Navigation, Phone, User } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getDeliveryById, getDeliveryDrivers } from '@/lib/deliveries'
 import { DeliveryDetailActions } from '@/components/dashboard/delivery-detail-actions'
 import { DELIVERY_STATUS_LABELS, DELIVERY_STATUS_TONE } from '@/lib/delivery-types'
 import { StatusBadge } from '@/components/dashboard/status-badge'
 import { DetailHeader, mapsHref, telHref } from '@/components/dashboard/detail-header'
+import { DownloadMenu } from '@/components/dashboard/download-menu'
 import { Button } from '@/components/ui/button'
 import { getTraceForDelivery } from '@/lib/ops-trace'
 import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
@@ -36,25 +37,8 @@ export default async function DeliveryDetailPage({ params }: Props) {
         badge={<StatusBadge tone={DELIVERY_STATUS_TONE[delivery.status]}>{DELIVERY_STATUS_LABELS[delivery.status]}</StatusBadge>}
         title={delivery.customerName}
         actions={
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto" data-guide="delivery-note">
-            <Button
-              nativeButton={false}
-              render={<a href={`/api/deliveries/${delivery.id}/note`} />}
-              variant="outline"
-              className="h-10 sm:h-8"
-            >
-              <FileText aria-hidden="true" />
-              Delivery note
-            </Button>
-            <Button
-              nativeButton={false}
-              render={<a href={`/api/deliveries/${delivery.id}/note?inline=1`} target="_blank" rel="noreferrer" />}
-              variant="outline"
-              className="h-10 sm:h-8"
-            >
-              <Printer aria-hidden="true" />
-              Print
-            </Button>
+          <div className="w-full sm:w-auto" data-guide="delivery-note">
+            <DownloadMenu kind="delivery_note" id={delivery.id} label="Delivery note" />
           </div>
         }
       >

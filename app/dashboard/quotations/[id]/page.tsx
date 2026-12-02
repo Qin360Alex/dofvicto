@@ -1,3 +1,4 @@
+import { Copy } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireRole } from '@/lib/rbac'
@@ -7,6 +8,8 @@ import { DocumentLineItems } from '@/components/dashboard/document-line-items'
 import { QuotationActions } from '@/components/dashboard/quotation-actions'
 import { StatusBadge } from '@/components/dashboard/status-badge'
 import { DetailHeader } from '@/components/dashboard/detail-header'
+import { Button } from '@/components/ui/button'
+import { DownloadMenu } from '@/components/dashboard/download-menu'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getTraceForQuotation } from '@/lib/ops-trace'
 import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
@@ -30,7 +33,18 @@ export default async function QuotationDetailPage({ params }: Props) {
         backLabel="Back to quotations"
         badge={<StatusBadge tone={QUOTATION_STATUS_TONE[quote.status]}>{QUOTATION_STATUS_LABELS[quote.status]}</StatusBadge>}
         title={quote.quoteNumber}
-        actions={<QuotationActions quotationId={quote.id} status={quote.status} />}
+        actions={
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
+            <QuotationActions quotationId={quote.id} status={quote.status} />
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <DownloadMenu kind="quotation" id={quote.id} guideId="quote-download" />
+              <Button nativeButton={false} render={<Link href={`/dashboard/quotations/new?from=${quote.id}`} />} variant="outline" className="h-10 sm:h-8">
+                <Copy aria-hidden="true" />
+                Duplicate
+              </Button>
+            </div>
+          </div>
+        }
       >
         <p>
           <Link href={`/dashboard/customers/${quote.customerId}`} className="font-medium text-leaf underline-offset-2 hover:underline">

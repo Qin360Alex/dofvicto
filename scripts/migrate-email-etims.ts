@@ -13,6 +13,7 @@ const sql = `
 ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "mustChangePassword" boolean DEFAULT false NOT NULL;
 
 ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "taxCode" text;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "lpoReference" text;
 ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "kraPin" text;
 
 ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "grnReference" text;

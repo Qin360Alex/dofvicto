@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CheckCircle2, FileText, Mail, MapPin, Pencil, Phone, Plus, Receipt, Send, Settings2, ShoppingCart, Zap, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, FileText, Repeat2, Mail, MapPin, Pencil, Phone, Plus, Receipt, Send, Settings2, ShoppingCart, Zap, type LucideIcon } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getCustomerById } from '@/lib/customers'
 import { getInvoicesForCustomer } from '@/lib/invoices'
@@ -17,6 +17,7 @@ import type { StatusTone } from '@/lib/status-tone'
 import { OpsTracePanel } from '@/components/dashboard/ops-trace-panel'
 import { StatusBadge } from '@/components/dashboard/status-badge'
 import { DetailHeader, mapsHref, telHref } from '@/components/dashboard/detail-header'
+import { DownloadMenu } from '@/components/dashboard/download-menu'
 import { Button } from '@/components/ui/button'
 import { formatKes } from '@/lib/format-money'
 
@@ -104,12 +105,23 @@ export default async function CustomerHubPage({ params }: Props) {
         }
         title={customer.name}
         actions={
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-            <Button nativeButton={false} render={<Link href={`/dashboard/orders/new?customer=${customerId}`} />}>
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
+            <Button nativeButton={false} render={<Link href={`/dashboard/orders/new?customer=${customerId}`} />} className="h-10 sm:h-8">
               <Plus aria-hidden="true" />
               New order
             </Button>
-            <Button nativeButton={false} render={<Link href={`/dashboard/customers/${customerId}/edit`} />} variant="outline">
+            {orders[0] && (
+              <Button nativeButton={false} render={<Link href={`/dashboard/orders/new?repeat=${orders[0].id}`} />} variant="outline" className="h-10 sm:h-8">
+                <Repeat2 aria-hidden="true" />
+                Repeat last
+              </Button>
+            )}
+            <Button nativeButton={false} render={<Link href={`/dashboard/quotations/new?customer=${customerId}`} />} variant="outline" className="h-10 sm:h-8">
+              <FileText aria-hidden="true" />
+              New quote
+            </Button>
+            <DownloadMenu kind="statement" id={customerId} label="Statement" guideId="customer-statement" />
+            <Button nativeButton={false} render={<Link href={`/dashboard/customers/${customerId}/edit`} />} variant="ghost" className="h-10 sm:h-8">
               <Pencil aria-hidden="true" />
               Edit
             </Button>

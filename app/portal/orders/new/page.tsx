@@ -35,6 +35,7 @@ export default async function PortalNewOrderPage() {
           wholesalePrice: p.wholesalePrice,
         }))}
         defaultAddress={customer.location ?? ''}
+        useWholesale={customer.segment !== 'retail'}
       />
     </div>
   )

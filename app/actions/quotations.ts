@@ -1,5 +1,6 @@
 'use server'
 
+import { saveLearnedPrices } from '@/lib/learned-prices'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { eq } from 'drizzle-orm'
@@ -63,6 +64,7 @@ export async function createQuotation(
   )
 
   revalidatePath('/dashboard/quotations')
+  await saveLearnedPrices(formData)
   redirect(`/dashboard/quotations/${quote.id}`)
 }
 

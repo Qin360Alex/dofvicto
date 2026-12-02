@@ -40,7 +40,16 @@ export function LowStockPanel({ items }: { items: CatalogProduct[] }) {
                     {Number(item.reorderLevel).toLocaleString()}
                   </p>
                 </div>
-                <StockBadge status={getStockStatus(item.stockQty, item.reorderLevel)} />
+                <div className="flex shrink-0 items-center gap-2">
+                  <StockBadge status={getStockStatus(item.stockQty, item.reorderLevel)} />
+                  <Link
+                    href={`/dashboard/inventory?product=${item.id}#movement`}
+                    scroll={false}
+                    className="inline-flex h-8 items-center rounded-md border border-border bg-card px-2 text-xs font-medium hover:bg-muted"
+                  >
+                    Restock
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

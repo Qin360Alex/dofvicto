@@ -62,6 +62,39 @@ export const HELP_ARTICLES: HelpArticle[] = [
     related: ['etims', 'orders', 'invoices'],
   },
   {
+    slug: 'documents',
+    title: 'Documents & downloads (PDF, Word, Excel)',
+    summary: 'Every business document carries your logo and details — download it in the format you need.',
+    icon: 'FileText',
+    group: 'start',
+    kind: 'workflow',
+    roles: ['super_admin', 'sales', 'procurement', 'inventory', 'delivery'],
+    keywords: ['pdf', 'word', 'docx', 'excel', 'xlsx', 'download', 'print', 'logo', 'statement', 'export'],
+    sections: [
+      {
+        heading: 'Which document where',
+        steps: [
+          { text: 'Invoice — open it and tap Download.', go: { href: '/dashboard/invoices', target: 'page-list', tip: 'Open an invoice — Download is in the header.' } },
+          { text: 'Quotation — open it and tap Download (or Duplicate to start a similar one).', go: { href: '/dashboard/quotations', target: 'page-list' } },
+          { text: 'Purchase order — open it and tap Download to send the farmer a copy.', go: { href: '/dashboard/procurement', target: 'page-list' } },
+          { text: 'Delivery note — on the delivery run, tap Delivery note (drivers too).', go: { href: '/dashboard/deliveries', target: 'page-list' } },
+          { text: 'Customer statement — on the customer page, tap Statement.', go: { href: '/dashboard/customers', target: 'page-list' } },
+          { text: 'Reports and Books — Excel workbooks with totals and filters.', go: { href: '/dashboard/reports', target: 'report-exports' } },
+        ],
+      },
+      {
+        heading: 'Which format',
+        steps: [
+          { text: 'PDF — to print, share on WhatsApp or attach to an email. “Open PDF in a new tab” is quickest for printing.' },
+          { text: 'Word — when you want to edit wording before sending.' },
+          { text: 'Excel — when the numbers need working with (totals, filters, pivot tables).' },
+        ],
+      },
+    ],
+    tips: ['Company name, KRA PIN, address and payment details on every document come from Settings.'],
+    related: ['etims', 'customers'],
+  },
+  {
     slug: 'etims',
     title: 'eTIMS & sending invoices to buyers (e.g. Naivas)',
     summary:
@@ -195,20 +228,35 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     slug: 'customers',
-    title: 'Customers & invoice delivery setup',
-    summary: 'Buyer accounts with their KRA PIN, full history, and how their invoices should be sent.',
+    title: 'Customers, statements & invoice delivery',
+    summary: 'Buyer accounts with their KRA PIN and full history — repeat their last order, download a statement, and set how invoices reach them.',
     icon: 'Users',
     group: 'sell',
     kind: 'page',
     roles: SALES,
     pagePath: '/dashboard/customers',
-    keywords: ['buyer', 'client', 'kra pin', 'billing', 'accounts email', 'naivas'],
+    keywords: ['buyer', 'client', 'kra pin', 'billing', 'accounts email', 'naivas', 'statement', 'balance', 'ageing'],
     sections: [
       {
         heading: 'Add and manage buyers',
         steps: [
-          { text: 'Add a customer with their business name, phone, email and KRA PIN.', go: { href: '/dashboard/customers/new', target: 'form-save', tip: 'Fill in the form, then save here.' } },
+          {
+            text: 'Add a customer with business name, phone, email and KRA PIN.',
+            detail: 'In a hurry? While creating an order, type a new name in the customer search and choose “Add a new customer”.',
+            go: { href: '/dashboard/customers/new', target: 'form-save', tip: 'Fill in the form, then save here.' },
+          },
           { text: 'Open any customer to see every order, quote and invoice, plus what they owe.', go: { href: '/dashboard/customers', target: 'page-list' } },
+          { text: 'From the customer page: New order, Repeat last, New quote — all pre-filled for that buyer.' },
+        ],
+      },
+      {
+        heading: 'Statement of account',
+        steps: [
+          {
+            text: 'Tap “Statement” on the customer page and choose PDF, Word or Excel.',
+            detail: 'It lists invoices and payments with a running balance and an ageing summary (not yet due, 1–30, 31–60, over 60 days).',
+            go: { href: '/dashboard/customers', target: 'page-list', tip: 'Open a customer — Statement is in the top buttons.' },
+          },
         ],
       },
       {
@@ -223,28 +271,34 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
       },
     ],
-    related: ['etims', 'invoices'],
+    related: ['etims', 'invoices', 'documents'],
   },
   {
     slug: 'quotations',
     title: 'Quotations',
-    summary: 'Price offers to buyers — email them, then convert accepted ones straight into orders.',
+    summary: 'Price offers to buyers — download as PDF/Word/Excel, email, duplicate, and convert accepted ones straight into orders.',
     icon: 'FileText',
     group: 'sell',
     kind: 'page',
     roles: SALES,
     pagePath: '/dashboard/quotations',
+    keywords: ['quote', 'price offer', 'proforma'],
     sections: [
       {
         heading: 'Quote a buyer',
         steps: [
-          { text: 'Create a quotation: pick the customer and add products, quantities and prices.', go: { href: '/dashboard/quotations/new', target: 'sales-doc-form' } },
-          { text: 'Open it and tap “Email to customer”.', go: { href: '/dashboard/quotations', target: 'page-list' } },
+          {
+            text: 'Create a quotation: search the customer, then type products — prices fill in from their last order or the price list.',
+            detail: 'Pick “Valid until” with one tap (7, 14 or 30 days).',
+            go: { href: '/dashboard/quotations/new', target: 'sales-doc-form' },
+          },
+          { text: 'Open it and tap “Email to customer”, or Download for a branded PDF / Word / Excel copy.', go: { href: '/dashboard/quotations', target: 'page-list' } },
+          { text: 'Need a similar quote for someone else? Tap “Duplicate” and change the customer.' },
           { text: 'When they accept, tap “Convert to order” — the order is confirmed and delivery scheduled.' },
         ],
       },
     ],
-    related: ['orders'],
+    related: ['orders', 'documents'],
   },
   {
     slug: 'campaigns',
@@ -270,28 +324,52 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: 'orders',
     title: 'Orders',
-    summary: 'What each buyer is getting. Confirming an order schedules its delivery; delivered orders get invoiced.',
+    summary: 'Fast order entry with price memory and repeat orders. Confirming schedules the delivery; delivered orders get invoiced.',
     icon: 'ShoppingCart',
     group: 'fulfil',
     kind: 'page',
     roles: ['super_admin', 'sales', 'delivery'],
     pagePath: '/dashboard/orders',
+    keywords: ['new order', 'repeat', 'lpo', 'price', 'line items'],
     sections: [
       {
-        heading: 'Create and move an order',
+        heading: 'Enter an order in seconds',
         steps: [
-          { text: 'Create an order (or convert a quotation).', go: { href: '/dashboard/orders/new', target: 'sales-doc-form' } },
-          { text: 'Change the status from the Orders list — confirming it schedules the delivery automatically.', go: { href: '/dashboard/orders', target: 'page-list' } },
-          { text: 'Open the order to see its delivery, print the delivery note and follow progress.' },
+          {
+            text: 'Search the customer by name, phone or email — or add a new one without leaving the page.',
+            detail: 'Their delivery address, price tier, payment terms and required documents appear straight away.',
+            go: { href: '/dashboard/orders/new', target: 'sales-doc-form', tip: 'Start by searching the customer here.' },
+          },
+          {
+            text: 'Regular buyer? Tap “Repeat last order” to load everything they had last time, then adjust.',
+            go: { href: '/dashboard/orders/new', target: 'sales-doc-form', tip: 'Pick a customer with past orders — the Repeat button appears.' },
+          },
+          {
+            text: 'Type a product name; the price fills in from what this buyer paid last time (or the price list). Use + / − or the arrow keys for quantity, Enter for the next line.',
+            detail: 'Tap a “Usual” product chip to add it in one tap. Picking the same product twice just adds to its quantity.',
+            go: { href: '/dashboard/orders/new', target: 'line-items' },
+          },
+          {
+            text: 'Product with no price yet? Type the price and tick “Save as … price” — it is filled in on the product for next time.',
+          },
+          { text: 'Add the buyer’s LPO number — it is copied onto the invoice automatically.' },
+          { text: 'Leave “Confirm now” on to schedule the delivery immediately, or switch it off to keep a draft.' },
+        ],
+      },
+      {
+        heading: 'After the order',
+        steps: [
+          { text: 'Change the status from the Orders list or open the order.', go: { href: '/dashboard/orders', target: 'page-list' } },
+          { text: 'Print the delivery note from the order or delivery run.' },
           { text: 'After delivery, confirm the stock deduction so inventory stays correct.' },
           {
-            text: 'Tap “Generate invoice” — you’re taken straight to the new invoice.',
+            text: 'Tap “Generate invoice” — you’re taken straight to the new invoice. “Repeat order” starts a copy for next time.',
             go: { href: '/dashboard/orders', target: 'page-list', tip: 'Open a delivered order, then Generate invoice.' },
           },
         ],
       },
     ],
-    related: ['deliveries', 'invoices'],
+    related: ['deliveries', 'invoices', 'documents'],
   },
   {
     slug: 'deliveries',
@@ -308,7 +386,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         heading: 'For drivers',
         steps: [
           { text: 'Open your run from the list — only runs assigned to you appear.', go: { href: '/dashboard/deliveries', target: 'page-list' } },
-          { text: 'Print or download the delivery note and take it with the goods.' },
+          { text: 'Tap “Delivery note” to print it (PDF) or download Word/Excel, and take it with the goods.', go: { href: '/dashboard/deliveries', target: 'page-list', tip: 'Open a run — Delivery note is at the top.' } },
           { text: 'Tap “Start run” when you leave; use Directions and Call if needed.' },
           {
             text: 'At drop-off get the note signed and stamped, photograph it, then “Mark delivered”.',
@@ -351,7 +429,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         heading: 'On each invoice',
         steps: [
-          { text: 'Download or open the PDF (tax invoice with KRA PINs, VAT summary and payment details).', go: { href: '/dashboard/invoices', target: 'page-list', tip: 'Open any invoice to see its actions.' } },
+          { text: 'Download the invoice as PDF, Word or Excel (KRA PINs, VAT summary, payment details and your logo).', go: { href: '/dashboard/invoices', target: 'page-list', tip: 'Open any invoice — Download is at the top.' } },
           { text: 'Follow the four eTIMS steps on the invoice page — download, key in, upload, send.' },
           { text: 'Add documents (LPO, GRN, signed delivery note) in the Documents panel.' },
           { text: 'Mark paid (cash or M-Pesa) or record part-payments in Books.' },
@@ -376,7 +454,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
           { text: 'Record a customer or supplier payment.', go: { href: '/dashboard/books/payments/new', target: 'payment-form' } },
           { text: 'Log an expense (fuel, labour, packaging…).', go: { href: '/dashboard/books/expenses/new', target: 'form-save' } },
           { text: 'See who owes us in Receivable, and who we owe in Payable.', go: { href: '/dashboard/books', target: 'books-subnav' } },
-          { text: 'Export CSVs for your accountant from Exports.', go: { href: '/dashboard/books/reports', target: 'books-subnav' } },
+          {
+            text: 'Download Excel (with totals and filters) or CSV for your accountant — pick This month, Last month, Quarter or Year first.',
+            go: { href: '/dashboard/books/reports', target: 'books-exports' },
+          },
         ],
       },
     ],
@@ -396,6 +477,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         heading: 'Keep the catalogue right',
         steps: [
+          {
+            text: 'Set all prices at once with “Edit all prices” — type down the column, Enter jumps to the next product, then Save.',
+            detail: 'Orders and quotes fill prices from this list (retail for retail buyers, wholesale for everyone else).',
+            go: { href: '/dashboard/products', target: 'edit-prices' },
+          },
           { text: 'Add a product with unit, prices, reorder level and photo.', go: { href: '/dashboard/products/new', target: 'form-save' } },
           { text: 'Set its eTIMS tax type so invoices print the right VAT.', go: { href: '/dashboard/products', target: 'page-list', tip: 'Open a product → eTIMS tax type.' } },
         ],
@@ -424,7 +510,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: 'procurement',
     title: 'Purchase orders',
-    summary: 'Buying from farmers and suppliers: draft → approve → receive stock → pay.',
+    summary: 'Buying from farmers and suppliers: draft → approve → receive stock → pay. Repeat last PO and last-paid costs speed it up.',
     icon: 'ClipboardList',
     group: 'stock',
     kind: 'page',
@@ -435,12 +521,18 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         heading: 'Buy produce',
         steps: [
-          { text: 'Create a purchase order for a supplier.', go: { href: '/dashboard/procurement', target: 'page-primary-action' } },
+          {
+            text: 'Create a PO: search the supplier (or add one), pick the delivery day with one tap.',
+            detail: '“Repeat last PO” loads what you bought last time; each product shows what you last paid.',
+            go: { href: '/dashboard/procurement/new', target: 'line-items' },
+          },
           { text: 'Approve it, then “Receive stock” when the goods arrive — inventory updates automatically.', go: { href: '/dashboard/procurement', target: 'page-list' } },
+          { text: 'Download the PO as PDF, Word or Excel to send to the farmer.', go: { href: '/dashboard/procurement', target: 'page-list', tip: 'Open a PO — Download is at the top.' } },
           { text: 'Pay the supplier and record it in Books.', go: { href: '/dashboard/books/payments/new', target: 'payment-form' } },
         ],
       },
     ],
+    related: ['documents'],
   },
   {
     slug: 'suppliers',
@@ -466,13 +558,25 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: 'reports',
     title: 'Ops reports',
-    summary: 'Operations KPIs and CSV exports for sales, inventory, procurement and leads.',
+    summary: 'Operations KPIs plus branded Excel (or CSV) exports for sales, stock, purchasing and leads.',
     icon: 'BarChart3',
     group: 'manage',
     kind: 'page',
     roles: ['super_admin', 'sales', 'inventory', 'procurement'],
     pagePath: '/dashboard/reports',
-    sections: [{ heading: 'Use it to', steps: [{ text: 'Check the KPIs and download the CSV you need.', go: { href: '/dashboard/reports', target: 'page-stats' } }] }],
+    sections: [
+      {
+        heading: 'Use it to',
+        steps: [
+          { text: 'Check the KPIs at the top.', go: { href: '/dashboard/reports', target: 'page-stats' } },
+          {
+            text: 'Download Excel — logo, totals row, filters and frozen headers ready — or plain CSV.',
+            go: { href: '/dashboard/reports', target: 'report-exports' },
+          },
+        ],
+      },
+    ],
+    related: ['documents'],
   },
   {
     slug: 'team',

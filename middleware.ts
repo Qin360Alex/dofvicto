@@ -13,14 +13,19 @@ type SessionResponse = {
   }
 } | null
 
-async function getSession(request: NextRequest): Promise<SessionResponse> {
+/** `undefined` = could not tell (rate limit, network blip, 5xx) — never treated as "signed out". */
+async function getSession(request: NextRequest): Promise<SessionResponse | undefined> {
   const url = new URL('/api/auth/get-session', request.nextUrl.origin)
-  const response = await fetch(url, {
-    headers: request.headers,
-  })
-
-  if (!response.ok) return null
-  const data = await response.json()
+  let response: Response
+  try {
+    response = await fetch(url, { headers: request.headers })
+  } catch {
+    return undefined
+  }
+  if (response.status === 401) return null
+  if (!response.ok) return undefined
+  const data = await response.json().catch(() => undefined)
+  if (data === undefined) return undefined
   if (!data?.user) return null
   return data
 }
@@ -38,6 +43,10 @@ export async function middleware(request: NextRequest) {
   }
 
   const session = await getSession(request)
+
+  // Unknown session state: let the request through. Every dashboard/portal page re-checks the
+  // session server-side (requireRole), so nothing is exposed — we just avoid a false logout.
+  if (session === undefined) return NextResponse.next()
 
   if (isChangePassword) {
     if (!session?.user) return NextResponse.redirect(new URL('/login', request.url))

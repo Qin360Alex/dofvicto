@@ -13,16 +13,24 @@ export default async function NewPOPage() {
   ])
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <BackLink href="/dashboard/procurement" label="Back to purchase orders" />
       <POForm
-        suppliers={suppliers.map((s) => ({ id: s.id, name: s.name }))}
+        suppliers={suppliers.map((s) => ({
+          id: s.id,
+          name: s.name,
+          farmName: s.farmName,
+          location: s.location,
+          phone: s.phone,
+          productsSupplied: s.productsSupplied,
+        }))}
         products={products.map((p) => ({
           id: p.id,
           name: p.name,
           unit: p.unit,
           unitPrice: p.unitPrice,
           wholesalePrice: p.wholesalePrice,
+          stockQty: p.stockQty,
         }))}
       />
     </div>

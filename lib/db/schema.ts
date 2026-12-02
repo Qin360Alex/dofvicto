@@ -208,6 +208,8 @@ export const orders = pgTable('orders', {
   total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
   notes: text('notes'),
   deliveryAddress: text('deliveryAddress'),
+  /** Buyer's purchase-order (LPO) number, captured at order time and copied to the invoice. */
+  lpoReference: text('lpoReference'),
   awaitingStockConfirm: boolean('awaitingStockConfirm').notNull().default(false),
   stockDeductedAt: timestamp('stockDeductedAt'),
   createdBy: text('createdBy').notNull(),

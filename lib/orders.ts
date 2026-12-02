@@ -16,6 +16,7 @@ const orderSelect = {
   total: orders.total,
   notes: orders.notes,
   deliveryAddress: orders.deliveryAddress,
+  lpoReference: orders.lpoReference,
   awaitingStockConfirm: orders.awaitingStockConfirm,
   stockDeductedAt: orders.stockDeductedAt,
   createdBy: orders.createdBy,

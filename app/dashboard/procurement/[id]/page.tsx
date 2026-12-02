@@ -8,6 +8,7 @@ import { PODetailItems } from '@/components/dashboard/po-detail-items'
 import { POActions } from '@/components/dashboard/po-actions'
 import { StatusBadge } from '@/components/dashboard/status-badge'
 import { DetailHeader } from '@/components/dashboard/detail-header'
+import { DownloadMenu } from '@/components/dashboard/download-menu'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatKes } from '@/lib/format-money'
@@ -35,7 +36,12 @@ export default async function PODetailPage({ params }: Props) {
         backLabel="Back to purchase orders"
         badge={<StatusBadge tone={PO_STATUS_TONE[po.status]}>{PO_STATUS_LABELS[po.status]}</StatusBadge>}
         title={po.poNumber}
-        actions={<POActions poId={po.id} status={po.status} />}
+        actions={
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
+            <POActions poId={po.id} status={po.status} />
+            <DownloadMenu kind="purchase_order" id={po.id} guideId="po-download" />
+          </div>
+        }
       >
         <p className="font-medium text-foreground">{po.supplierName}</p>
         {po.expectedDate && (

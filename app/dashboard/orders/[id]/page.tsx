@@ -58,6 +58,7 @@ export default async function OrderDetailPage({ params }: Props) {
         title={order.orderNumber}
         actions={isSales ? <OrderActions orderId={order.id} invoiceId={invoice?.id ?? null} /> : undefined}
       >
+        {order.lpoReference && <p className="text-xs">LPO {order.lpoReference}</p>}
         <p>
           {canOpenTrail('customer', role) ? (
             <Link

@@ -1,4 +1,5 @@
-import { Download, FileSpreadsheet } from 'lucide-react'
+import { FileSpreadsheet } from 'lucide-react'
+import { BooksExportPanel } from '@/components/dashboard/books-export-panel'
 import { requireRole } from '@/lib/rbac'
 import type { Role } from '@/lib/roles'
 import { getBooksOverview } from '@/lib/books'
@@ -26,7 +27,7 @@ export default async function BooksReportsPage() {
 
   return (
     <div className="space-y-6">
-      <PageIntro description="CSV (UTF-8) files for your accountant — open in Excel or Google Sheets." />
+      <PageIntro description="Branded Excel workbooks (with totals and filters) or plain CSV for your accountant. Pick a period, then download." />
 
       <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm" aria-labelledby="snapshot-heading">
         <h3 id="snapshot-heading" className="border-b border-border bg-muted/30 px-4 py-3 text-sm font-semibold sm:px-5">
@@ -42,29 +43,12 @@ export default async function BooksReportsPage() {
         </dl>
       </section>
 
-      <section className="space-y-3" aria-labelledby="exports-heading">
+      <section className="space-y-3" aria-labelledby="exports-heading" data-guide="books-exports">
         <h3 id="exports-heading" className="flex items-center gap-2 font-heading text-lg font-semibold">
           <FileSpreadsheet className="sec-text h-5 w-5" aria-hidden="true" />
           Download
         </h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {exports.map((ex) => (
-            <a
-              key={ex.type}
-              href={`/api/books/export?type=${ex.type}`}
-              download
-              className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span className="sec-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                <Download className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{ex.label}</span>
-                <span className="block text-xs text-muted-foreground">{ex.hint} · CSV</span>
-              </span>
-            </a>
-          ))}
-        </div>
+        <BooksExportPanel exports={exports.map(({ type, label, hint }) => ({ type, label, hint }))} />
       </section>
     </div>
   )

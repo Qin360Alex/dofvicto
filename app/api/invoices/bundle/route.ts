@@ -9,12 +9,14 @@ import { invoiceBuyerName } from '@/lib/invoice-types'
 import { renderInvoicePdf } from '@/lib/pdf/render'
 import { getSettings } from '@/lib/settings'
 import { isTaxCode, TAX_CODE_INFO } from '@/lib/tax'
+import { companyFromSettings } from '@/lib/docs/model'
+import { renderTableXlsx } from '@/lib/docs/xlsx'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-const MAX = 60
+const MAX = 25
 
 function csvCell(v: string | number | null | undefined): string {
   const s = v == null ? '' : String(v)
@@ -64,11 +66,28 @@ export async function GET(request: NextRequest) {
         'invoice_total_kes',
       ].join(','),
     ]
+    const keyRows: Record<string, string | number | Date | null>[] = []
     for (const inv of rows) {
       const pdf = await renderInvoicePdf(inv)
       files[pdf.filename] = new Uint8Array(pdf.buffer)
       ;(inv.items ?? []).forEach((item, idx) => {
         const code = isTaxCode(item.taxCode) ? item.taxCode : settings.tax.defaultTaxCode
+        keyRows.push({
+          invoice: inv.invoiceNumber,
+          date: new Date(inv.createdAt),
+          buyer: invoiceBuyerName(inv),
+          pin: inv.customerKraPin ?? '',
+          lpo: inv.lpoReference ?? '',
+          line: idx + 1,
+          description: item.description,
+          qty: parseFloat(item.quantity) || 0,
+          unit: item.unit,
+          price: parseFloat(item.unitPrice) || 0,
+          tax: code,
+          rate: TAX_CODE_INFO[code].rate,
+          amount: parseFloat(item.lineTotal) || 0,
+          vat: parseFloat(item.taxAmount) || 0,
+        })
         csv.push(
           [
             inv.invoiceNumber,
@@ -92,7 +111,32 @@ export async function GET(request: NextRequest) {
         )
       })
     }
-    files['eTIMS-keying-sheet.csv'] = new TextEncoder().encode('﻿' + csv.join('\r\n'))
+    files['eTIMS-keying-sheet.csv'] = new TextEncoder().encode('\uFEFF' + csv.join('\r\n'))
+    files['eTIMS-keying-sheet.xlsx'] = new Uint8Array(
+      await renderTableXlsx({
+        company: companyFromSettings(settings),
+        title: 'eTIMS keying sheet',
+        subtitle: `${rows.length} invoice${rows.length === 1 ? '' : 's'}`,
+        columns: [
+          { key: 'invoice', label: 'Invoice', width: 16 },
+          { key: 'date', label: 'Date', width: 13 },
+          { key: 'buyer', label: 'Buyer', width: 24 },
+          { key: 'pin', label: 'Buyer KRA PIN', width: 15 },
+          { key: 'lpo', label: 'LPO', width: 12 },
+          { key: 'line', label: '#', width: 5 },
+          { key: 'description', label: 'Item', width: 26 },
+          { key: 'qty', label: 'Qty', width: 9, numFmt: '#,##0.00' },
+          { key: 'unit', label: 'Unit', width: 8 },
+          { key: 'price', label: 'Unit price', width: 13, numFmt: '#,##0.00' },
+          { key: 'tax', label: 'Tax type', width: 9 },
+          { key: 'rate', label: 'Rate %', width: 8 },
+          { key: 'amount', label: 'Amount (KES)', width: 15, numFmt: '#,##0.00' },
+          { key: 'vat', label: 'VAT (KES)', width: 12, numFmt: '#,##0.00' },
+        ],
+        rows: keyRows,
+        sumKeys: ['amount', 'vat'],
+      }),
+    )
 
     const zip = zipSync(files, { level: 6 })
 

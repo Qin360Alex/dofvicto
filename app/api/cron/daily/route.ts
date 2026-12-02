@@ -17,9 +17,9 @@ function authorised(request: NextRequest): boolean {
 }
 
 /**
- * Daily automation (Vercel Cron, see vercel.json — 04:00 UTC = 07:00 Nairobi):
+ * Daily automation — triggered by netlify/functions/daily-automation.mjs (04:00 UTC = 07:00 Nairobi):
  * mark overdue invoices · weekly overdue reminders · retry failed emails · morning digest.
- * Vercel sends `Authorization: Bearer $CRON_SECRET` automatically when CRON_SECRET is set.
+ * The scheduled function sends `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(request: NextRequest) {
   if (!process.env.CRON_SECRET?.trim()) {

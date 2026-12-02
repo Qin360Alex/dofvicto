@@ -1,25 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { headers } from 'next/headers'
-import { auth } from '@/lib/auth'
-import { isStaffRole, type Role } from '@/lib/roles'
-import {
-  getInventoryExportRows,
-  getMarketingExportRows,
-  getProcurementExportRows,
-  getSalesExportRows,
-} from '@/lib/ops-reports'
+import { apiRequireRole } from '@/lib/api-auth'
+import { MONEY_FMT, tableResponse, type ExportTable } from '@/lib/docs/table-export'
+import type { Role } from '@/lib/roles'
+import { getInventoryExportRows, getMarketingExportRows, getProcurementExportRows, getSalesExportRows } from '@/lib/ops-reports'
 
-function csvEscape(value: string): string {
-  if (value.includes(',') || value.includes('"') || value.includes('\n')) {
-    return `"${value.replace(/"/g, '""')}"`
-  }
-  return value
-}
-
-function rowsToCsv(headers: string[], rows: string[][]): string {
-  const lines = [headers.join(','), ...rows.map((r) => r.map(csvEscape).join(','))]
-  return lines.join('\n')
-}
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 const ACCESS: Record<string, Role[]> = {
   sales: ['super_admin', 'sales'],
@@ -28,82 +14,92 @@ const ACCESS: Record<string, Role[]> = {
   leads: ['super_admin', 'sales'],
 }
 
+/** GET /api/reports/export?type=sales|inventory|procurement|leads[&format=csv] — Excel by default. */
 export async function GET(request: NextRequest) {
-  const session = await auth.api.getSession({ headers: await headers() })
-  const role = session?.user?.role as Role | undefined
-  if (!role || !isStaffRole(role)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const type = request.nextUrl.searchParams.get('type') ?? ''
+  if (!ACCESS[type]) return NextResponse.json({ error: 'Invalid export type' }, { status: 400 })
+  const gate = await apiRequireRole(ACCESS[type])
+  if (gate instanceof NextResponse) return gate
 
-  const type = request.nextUrl.searchParams.get('type')
-  if (!type || !ACCESS[type]) {
-    return NextResponse.json({ error: 'Invalid export type' }, { status: 400 })
-  }
-  if (!ACCESS[type].includes(role)) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
-
-  let csv = ''
-  let filename = `dofvicto-${type}.csv`
-
+  let table: ExportTable
   if (type === 'sales') {
     const rows = await getSalesExportRows()
-    csv = rowsToCsv(
-      ['order_number', 'status', 'total_kes', 'delivery_address', 'created_at'],
-      rows.map((r) => [
-        r.orderNumber,
-        r.statusLabel,
-        r.total,
-        r.deliveryAddress ?? '',
-        new Date(r.createdAt).toISOString(),
-      ]),
-    )
+    table = {
+      title: 'Sales orders',
+      filenameBase: 'DOFVICTO-sales-orders',
+      columns: [
+        { key: 'orderNumber', label: 'Order', width: 16 },
+        { key: 'createdAt', label: 'Date', width: 14 },
+        { key: 'status', label: 'Status', width: 14 },
+        { key: 'deliveryAddress', label: 'Delivery address', width: 36 },
+        { key: 'total', label: 'Total (KES)', width: 16, numFmt: MONEY_FMT },
+      ],
+      rows: rows.map((r) => ({ orderNumber: r.orderNumber, createdAt: new Date(r.createdAt), status: r.statusLabel, deliveryAddress: r.deliveryAddress ?? '', total: parseFloat(r.total) || 0 })),
+      sumKeys: ['total'],
+    }
   } else if (type === 'inventory') {
     const rows = await getInventoryExportRows()
-    csv = rowsToCsv(
-      ['name', 'slug', 'unit', 'stock', 'reorder_level', 'unit_price', 'active'],
-      rows.map((r) => [
-        r.name,
-        r.slug,
-        r.unit,
-        r.stockQty,
-        r.reorderLevel,
-        r.unitPrice,
-        r.isActive ? 'yes' : 'no',
-      ]),
-    )
+    table = {
+      title: 'Stock on hand',
+      filenameBase: 'DOFVICTO-inventory',
+      columns: [
+        { key: 'name', label: 'Product', width: 30 },
+        { key: 'unit', label: 'Unit', width: 10 },
+        { key: 'stock', label: 'In stock', width: 12, numFmt: '#,##0.##' },
+        { key: 'reorder', label: 'Reorder level', width: 14, numFmt: '#,##0.##' },
+        { key: 'price', label: 'Retail price (KES)', width: 18, numFmt: MONEY_FMT },
+        { key: 'value', label: 'Stock value (KES)', width: 18, numFmt: MONEY_FMT },
+        { key: 'active', label: 'Active', width: 10 },
+      ],
+      rows: rows.map((r) => {
+        const stock = parseFloat(r.stockQty) || 0
+        const price = parseFloat(r.unitPrice) || 0
+        return { name: r.name, unit: r.unit, stock, reorder: parseFloat(r.reorderLevel) || 0, price, value: Math.round(stock * price * 100) / 100, active: r.isActive ? 'Yes' : 'No' }
+      }),
+      sumKeys: ['value'],
+    }
   } else if (type === 'procurement') {
     const rows = await getProcurementExportRows()
-    csv = rowsToCsv(
-      ['po_number', 'status', 'total_kes', 'paid_kes', 'expected_date', 'created_at'],
-      rows.map((r) => [
-        r.poNumber,
-        r.status,
-        r.total,
-        r.amountPaid,
-        r.expectedDate ? new Date(r.expectedDate).toISOString().slice(0, 10) : '',
-        new Date(r.createdAt).toISOString(),
-      ]),
-    )
-  } else if (type === 'leads') {
+    table = {
+      title: 'Purchase orders',
+      filenameBase: 'DOFVICTO-purchase-orders',
+      columns: [
+        { key: 'poNumber', label: 'PO', width: 16 },
+        { key: 'createdAt', label: 'Date', width: 14 },
+        { key: 'status', label: 'Status', width: 12 },
+        { key: 'expected', label: 'Expected', width: 14 },
+        { key: 'total', label: 'Total (KES)', width: 16, numFmt: MONEY_FMT },
+        { key: 'paid', label: 'Paid (KES)', width: 16, numFmt: MONEY_FMT },
+        { key: 'balance', label: 'Balance (KES)', width: 16, numFmt: MONEY_FMT },
+      ],
+      rows: rows.map((r) => {
+        const total = parseFloat(r.total) || 0
+        const paid = parseFloat(r.amountPaid) || 0
+        return { poNumber: r.poNumber, createdAt: new Date(r.createdAt), status: r.status, expected: r.expectedDate ? new Date(r.expectedDate) : null, total, paid, balance: Math.max(0, total - paid) }
+      }),
+      sumKeys: ['total', 'paid', 'balance'],
+    }
+  } else {
     const rows = await getMarketingExportRows()
-    csv = rowsToCsv(
-      ['name', 'phone', 'status', 'source', 'interest', 'created_at'],
-      rows.map((r) => [
-        r.name,
-        r.phone,
-        r.status,
-        r.source,
-        r.productInterest ?? '',
-        new Date(r.createdAt).toISOString(),
-      ]),
-    )
+    table = {
+      title: 'Leads',
+      filenameBase: 'DOFVICTO-leads',
+      columns: [
+        { key: 'name', label: 'Name', width: 24 },
+        { key: 'phone', label: 'Phone', width: 16 },
+        { key: 'status', label: 'Status', width: 14 },
+        { key: 'source', label: 'Source', width: 12 },
+        { key: 'interest', label: 'Interested in', width: 32 },
+        { key: 'createdAt', label: 'Date', width: 14 },
+      ],
+      rows: rows.map((r) => ({ name: r.name, phone: r.phone, status: r.status, source: r.source, interest: r.productInterest ?? '', createdAt: new Date(r.createdAt) })),
+    }
   }
 
-  return new NextResponse(csv, {
-    headers: {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${filename}"`,
-    },
-  })
+  try {
+    return await tableResponse(table, request.nextUrl.searchParams.get('format'))
+  } catch (err) {
+    console.error('[reports:export]', err)
+    return NextResponse.json({ error: 'Could not build the export.' }, { status: 500 })
+  }
 }

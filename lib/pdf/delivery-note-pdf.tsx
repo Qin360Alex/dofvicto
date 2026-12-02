@@ -1,4 +1,6 @@
 import { Document, Page, Text, View } from '@react-pdf/renderer'
+import { PdfBrandHeader } from '@/lib/docs/pdf'
+import { companyFromSettings } from '@/lib/docs/model'
 import type { AppSettings } from '@/lib/settings-types'
 import { PDF_COLORS, pdfDate, pdfQty, pdfStyles as s } from '@/lib/pdf/theme'
 
@@ -50,45 +52,13 @@ export function DeliveryNotePdf(d: DeliveryNotePdfData) {
         <View style={s.topBar} fixed />
         <View style={s.topBarAccent} fixed />
 
-        <View style={s.headerRow}>
-          <View style={{ maxWidth: 300 }}>
-            <Text style={s.brand}>{(biz.tradingName || biz.legalName).toUpperCase()}</Text>
-            <View style={{ marginTop: 6 }}>
-              {biz.physicalAddress ? <Text style={s.companyLine}>{biz.physicalAddress}</Text> : null}
-              <Text style={s.companyLine}>{[biz.phone, biz.email].filter(Boolean).join('  ·  ')}</Text>
-              {biz.kraPin ? <Text style={s.companyLine}>KRA PIN: {biz.kraPin}</Text> : null}
-            </View>
-          </View>
-          <View>
-            <Text style={s.docTitle}>DELIVERY NOTE</Text>
-            <View style={s.metaTable}>
-              <View style={s.metaRow}>
-                <Text style={s.metaLabel}>Delivery note</Text>
-                <Text style={s.metaValue}>{d.deliveryNumber}</Text>
-              </View>
-              <View style={s.metaRow}>
-                <Text style={s.metaLabel}>Date</Text>
-                <Text style={s.metaValue}>{pdfDate(d.date)}</Text>
-              </View>
-              <View style={s.metaRow}>
-                <Text style={s.metaLabel}>Order</Text>
-                <Text style={s.metaValue}>{d.orderNumber}</Text>
-              </View>
-              {d.lpoReference ? (
-                <View style={s.metaRow}>
-                  <Text style={s.metaLabel}>LPO no.</Text>
-                  <Text style={s.metaValue}>{d.lpoReference}</Text>
-                </View>
-              ) : null}
-              {d.invoiceNumber ? (
-                <View style={s.metaRow}>
-                  <Text style={s.metaLabel}>Invoice</Text>
-                  <Text style={s.metaValue}>{d.invoiceNumber}</Text>
-                </View>
-              ) : null}
-            </View>
-          </View>
-        </View>
+        <PdfBrandHeader company={companyFromSettings(d.settings)} title={'DELIVERY NOTE'} meta={[
+          { label: 'Delivery note', value: d.deliveryNumber },
+          { label: 'Date', value: pdfDate(d.date) },
+          { label: 'Order', value: d.orderNumber },
+          ...(d.lpoReference ? [{ label: 'LPO no.', value: d.lpoReference }] : []),
+          ...(d.invoiceNumber ? [{ label: 'Invoice', value: d.invoiceNumber }] : []),
+        ]} />
 
         <View style={s.divider} />
 
