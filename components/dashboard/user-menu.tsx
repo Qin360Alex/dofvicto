@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { LogOut, ChevronDown, Home, Loader2 } from 'lucide-react'
+import { LogOut, ChevronDown, Home, Loader2, KeyRound, LifeBuoy } from 'lucide-react'
 import { signOut } from '@/lib/auth-client'
 import { ROLE_LABELS, type Role } from '@/lib/roles'
 import { cn } from '@/lib/utils'
@@ -112,6 +112,24 @@ export function UserMenu({ name, email, role }: UserMenuProps) {
             </p>
           </div>
           <div className="p-1">
+            <Link
+              href="/dashboard/help"
+              role="menuitem"
+              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground lg:min-h-9"
+              onClick={() => setOpen(false)}
+            >
+              <LifeBuoy className="h-4 w-4" aria-hidden="true" />
+              Help & guides
+            </Link>
+            <Link
+              href="/change-password"
+              role="menuitem"
+              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground lg:min-h-9"
+              onClick={() => setOpen(false)}
+            >
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              Change password
+            </Link>
             <Link
               href="/"
               role="menuitem"

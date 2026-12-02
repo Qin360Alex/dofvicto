@@ -7,6 +7,7 @@ import { db } from '@/lib/db'
 import { products } from '@/lib/db/schema'
 import { requireRole } from '@/lib/rbac'
 import { slugify } from '@/lib/slug'
+import { isTaxCode } from '@/lib/tax'
 
 export type ProductActionState = {
   success: boolean
@@ -27,6 +28,7 @@ function parseProductForm(formData: FormData) {
   const featured = formData.get('featured') === 'on'
   const isActive = formData.get('isActive') === 'on'
   const sortOrder = Number(formData.get('sortOrder') ?? 0)
+  const taxCodeRaw = String(formData.get('taxCode') ?? '').trim()
 
   return {
     name,
@@ -42,6 +44,7 @@ function parseProductForm(formData: FormData) {
     featured,
     isActive,
     sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
+    taxCode: isTaxCode(taxCodeRaw) ? taxCodeRaw : null,
   }
 }
 

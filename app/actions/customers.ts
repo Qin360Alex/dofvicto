@@ -7,6 +7,7 @@ import { db } from '@/lib/db'
 import { customers } from '@/lib/db/schema'
 import { requireRole } from '@/lib/rbac'
 import { CUSTOMER_SEGMENTS, type CustomerSegment } from '@/lib/customer-types'
+import { isValidKraPin, normaliseKraPin } from '@/lib/tax'
 
 export type CustomerActionState = {
   success: boolean
@@ -22,6 +23,7 @@ function parseCustomerForm(formData: FormData) {
     email: String(formData.get('email') ?? '').trim() || null,
     location: String(formData.get('location') ?? '').trim() || null,
     segment: (CUSTOMER_SEGMENTS as readonly string[]).includes(segment) ? segment : 'retail',
+    kraPin: normaliseKraPin(String(formData.get('kraPin') ?? '')) || null,
     notes: String(formData.get('notes') ?? '').trim() || null,
   }
 }
@@ -35,6 +37,9 @@ export async function createCustomer(
   const data = parseCustomerForm(formData)
   if (!data.name || !data.phone) {
     return { success: false, message: 'Name and phone are required.' }
+  }
+  if (data.kraPin && !isValidKraPin(data.kraPin)) {
+    return { success: false, message: 'KRA PIN should look like P051234567X (letter, 9 digits, letter).' }
   }
 
   await db.insert(customers).values(data)
@@ -55,6 +60,9 @@ export async function updateCustomer(
   if (!data.name || !data.phone) {
     return { success: false, message: 'Name and phone are required.' }
   }
+  if (data.kraPin && !isValidKraPin(data.kraPin)) {
+    return { success: false, message: 'KRA PIN should look like P051234567X (letter, 9 digits, letter).' }
+  }
 
   await db
     .update(customers)
@@ -63,6 +71,7 @@ export async function updateCustomer(
 
   revalidatePath('/dashboard/customers')
   revalidatePath(`/dashboard/customers/${customerId}/edit`)
+  revalidatePath(`/dashboard/customers/${customerId}`)
   revalidatePath('/dashboard')
 
   return { success: true, message: 'Customer updated.' }

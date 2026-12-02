@@ -17,7 +17,7 @@ export function LeadPipeline({ leads }: { leads: LeadRow[] }) {
   )
 
   return (
-    <div className="grid grid-cols-3 gap-4 2xl:grid-cols-6">
+    <div data-guide="lead-pipeline" className="grid grid-cols-3 gap-4 2xl:grid-cols-6">
       {LEAD_STATUSES.map((status) => {
         const columnLeads = byStatus[status]
         return (

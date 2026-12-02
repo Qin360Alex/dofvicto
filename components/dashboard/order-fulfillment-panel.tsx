@@ -40,6 +40,7 @@ export function OrderFulfillmentPanel({
 
   return (
     <div
+      data-guide="order-fulfilment"
       className={cn(
         'rounded-2xl border p-4 shadow-sm sm:p-5',
         needsConfirm

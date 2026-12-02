@@ -36,6 +36,7 @@ export default async function EditProductPage({ params }: Props) {
           description: product.description,
           grade: product.grade,
           unit: product.unit,
+          taxCode: product.taxCode,
           unitPrice: product.unitPrice,
           wholesalePrice: product.wholesalePrice,
           reorderLevel: product.reorderLevel,

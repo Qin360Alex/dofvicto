@@ -5,12 +5,21 @@ import {
   isMailjetConfigured,
 } from '@/lib/email/config'
 
+export type EmailAttachment = {
+  filename: string
+  content: Buffer
+  contentType: string
+}
+
 export type SendEmailPayload = {
   to: string | string[]
+  cc?: string | string[]
+  bcc?: string | string[]
   subject: string
   html: string
   text?: string
   replyTo?: string
+  attachments?: EmailAttachment[]
 }
 
 export type SendEmailResult = {
@@ -19,9 +28,27 @@ export type SendEmailResult = {
   error?: string
 }
 
-function normalizeRecipients(to: string | string[]): string[] {
-  const list = Array.isArray(to) ? to : [to]
-  return list.map((e) => e.trim()).filter(Boolean)
+const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
+
+/** Accepts a string with commas/semicolons/newlines or an array; returns unique valid addresses. */
+export function normalizeRecipients(to: string | string[] | undefined | null): string[] {
+  if (!to) return []
+  const list = (Array.isArray(to) ? to : [to]).flatMap((e) => e.split(/[,;\n]/))
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of list) {
+    const e = raw.trim()
+    if (!e || !EMAIL_RE.test(e)) continue
+    const key = e.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(e)
+  }
+  return out
+}
+
+export function isValidEmail(value: string): boolean {
+  return EMAIL_RE.test(value.trim())
 }
 
 async function sendViaGmail(payload: SendEmailPayload): Promise<SendEmailResult> {
@@ -35,13 +62,22 @@ async function sendViaGmail(payload: SendEmailPayload): Promise<SendEmailResult>
   })
 
   try {
+    const cc = normalizeRecipients(payload.cc)
+    const bcc = normalizeRecipients(payload.bcc)
     await transporter.sendMail({
       from: `"${from.name}" <${from.email}>`,
       to: normalizeRecipients(payload.to).join(', '),
+      cc: cc.length ? cc.join(', ') : undefined,
+      bcc: bcc.length ? bcc.join(', ') : undefined,
       subject: payload.subject,
       html: payload.html,
       text: payload.text,
       replyTo: payload.replyTo,
+      attachments: payload.attachments?.map((a) => ({
+        filename: a.filename,
+        content: a.content,
+        contentType: a.contentType,
+      })),
     })
     return { ok: true, provider: 'gmail' }
   } catch (err) {
@@ -57,7 +93,9 @@ async function sendViaMailjet(payload: SendEmailPayload): Promise<SendEmailResul
   const privateKey = process.env.MJ_APIKEY_PRIVATE!.trim()
   const auth = Buffer.from(`${publicKey}:${privateKey}`).toString('base64')
 
-  const recipients = normalizeRecipients(payload.to).map((Email) => ({ Email }))
+  const toList = (v: string | string[] | undefined) => normalizeRecipients(v).map((Email) => ({ Email }))
+  const cc = toList(payload.cc)
+  const bcc = toList(payload.bcc)
 
   try {
     const res = await fetch('https://api.mailjet.com/v3.1/send', {
@@ -70,11 +108,22 @@ async function sendViaMailjet(payload: SendEmailPayload): Promise<SendEmailResul
         Messages: [
           {
             From: { Email: from.email, Name: from.name },
-            To: recipients,
+            To: toList(payload.to),
+            ...(cc.length ? { Cc: cc } : {}),
+            ...(bcc.length ? { Bcc: bcc } : {}),
             Subject: payload.subject,
             HTMLPart: payload.html,
             TextPart: payload.text ?? stripHtml(payload.html),
             ...(payload.replyTo ? { ReplyTo: { Email: payload.replyTo } } : {}),
+            ...(payload.attachments?.length
+              ? {
+                  Attachments: payload.attachments.map((a) => ({
+                    ContentType: a.contentType,
+                    Filename: a.filename,
+                    Base64Content: a.content.toString('base64'),
+                  })),
+                }
+              : {}),
           },
         ],
       }),
@@ -83,7 +132,7 @@ async function sendViaMailjet(payload: SendEmailPayload): Promise<SendEmailResul
     if (!res.ok) {
       const body = await res.text()
       console.error('[email:mailjet]', body)
-      return { ok: false, error: `Mailjet HTTP ${res.status}` }
+      return { ok: false, error: `Mailjet HTTP ${res.status}: ${body.slice(0, 300)}` }
     }
 
     return { ok: true, provider: 'mailjet' }
@@ -100,11 +149,12 @@ function stripHtml(html: string): string {
 
 /**
  * Sends email via Gmail SMTP first; falls back to Mailjet if Gmail fails or is unconfigured.
+ * Low level — prefer `deliverEmail` / `queueEmail` from `@/lib/email/outbox`, which also log.
  */
 export async function sendEmail(payload: SendEmailPayload): Promise<SendEmailResult> {
   const recipients = normalizeRecipients(payload.to)
   if (recipients.length === 0) {
-    return { ok: false, error: 'No recipients' }
+    return { ok: false, error: 'No valid recipient address' }
   }
 
   if (isGmailConfigured()) {
@@ -112,7 +162,8 @@ export async function sendEmail(payload: SendEmailPayload): Promise<SendEmailRes
     if (gmailResult.ok) return gmailResult
     if (isMailjetConfigured()) {
       console.warn('[email] Gmail failed, trying Mailjet fallback…')
-      return sendViaMailjet(payload)
+      const mj = await sendViaMailjet(payload)
+      return mj.ok ? mj : { ok: false, error: `Gmail: ${gmailResult.error} · Mailjet: ${mj.error}` }
     }
     return gmailResult
   }
@@ -122,16 +173,5 @@ export async function sendEmail(payload: SendEmailPayload): Promise<SendEmailRes
   }
 
   console.warn('[email] No provider configured (GMAIL_* or MJ_APIKEY_*)')
-  return { ok: false, error: 'Email not configured' }
-}
-
-/**
- * Fire-and-forget helper — logs failures but does not throw.
- */
-export function sendEmailAsync(payload: SendEmailPayload): void {
-  sendEmail(payload).then((result) => {
-    if (!result.ok) {
-      console.error('[email] Delivery failed:', result.error)
-    }
-  })
+  return { ok: false, error: 'Email is not configured on the server (GMAIL_* or MJ_APIKEY_*).' }
 }

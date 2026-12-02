@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/dashboard/sidebar'
 import { DashboardHeader } from '@/components/dashboard/header'
 import { MobileTabBar } from '@/components/dashboard/mobile-tab-bar'
 import { AccessNotice } from '@/components/dashboard/access-notice'
+import { GuideSpotlight } from '@/components/dashboard/guide-spotlight'
 import { getDashboardPageMeta } from '@/lib/dashboard-page-meta'
 import type { Role } from '@/lib/roles'
 
@@ -66,6 +67,9 @@ export function DashboardShell({ role, user, logoUrl, logoCacheKey, children }: 
 
       <Suspense fallback={null}>
         <AccessNotice />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GuideSpotlight />
       </Suspense>
     </div>
   )

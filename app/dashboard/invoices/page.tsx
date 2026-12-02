@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { AlertCircle, CheckCircle2, FileStack, Receipt, Wallet } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileStack, Receipt, ShieldCheck, Wallet } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { CASH_ONLY_POLICY } from '@/lib/company'
 import { getAllInvoices } from '@/lib/invoices'
@@ -23,13 +23,19 @@ export default async function InvoicesPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
       <PageIntro
-        description="One invoice per order, or consolidate several orders under one LPO."
-        note={CASH_ONLY_POLICY}
+        description="One invoice per order, or consolidate several orders under one LPO. Then run them through eTIMS and send."
+        note={`${CASH_ONLY_POLICY} Buyers with payment terms get their due date from their billing setup.`}
         actions={
-          <Button nativeButton={false} render={<Link href="/dashboard/invoices/consolidate" />} variant="outline">
-            <FileStack aria-hidden="true" />
-            Consolidate orders
-          </Button>
+          <>
+            <Button nativeButton={false} render={<Link href="/dashboard/invoices/consolidate" />} variant="outline" data-guide="invoice-consolidate">
+              <FileStack aria-hidden="true" />
+              Consolidate orders
+            </Button>
+            <Button nativeButton={false} render={<Link href="/dashboard/etims" />}>
+              <ShieldCheck aria-hidden="true" />
+              eTIMS & sending
+            </Button>
+          </>
         }
       />
 

@@ -42,6 +42,18 @@ export const auth = betterAuth({
 
       },
 
+      mustChangePassword: {
+
+        type: 'boolean',
+
+        required: false,
+
+        defaultValue: false,
+
+        input: false,
+
+      },
+
     },
 
   },

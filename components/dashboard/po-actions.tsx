@@ -51,7 +51,7 @@ export function POActions({ poId, status }: { poId: number; status: POStatus }) 
   }
 
   return (
-    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+    <div data-guide="po-actions" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
       {status === 'draft' && (
         <Button variant="outline" onClick={() => run('approve', () => updatePOStatus(poId, 'approved'))} disabled={pending}>
           {busy === 'approve' && <Loader2 className="animate-spin" />}

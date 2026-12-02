@@ -43,7 +43,17 @@ const EXACT: Record<string, MetaCopy> = {
   '/dashboard/reports': { title: 'Ops reports', subtitle: 'Operations KPIs & exports' },
   '/dashboard/users': { title: 'Team', subtitle: 'Roles & access' },
   '/dashboard/website': { title: 'Website', subtitle: 'Brand media' },
+  '/dashboard/etims': { title: 'eTIMS & sending', subtitle: 'Sign · upload · email' },
+  '/dashboard/settings': { title: 'Settings', subtitle: 'Business, tax & payments' },
+  '/dashboard/settings/email': { title: 'Email', subtitle: 'Delivery & log' },
+  '/dashboard/help': { title: 'Help', subtitle: 'Guides for every page' },
 }
+
+const PATTERNS: { pattern: RegExp; meta: MetaCopy }[] = [
+  { pattern: /^\/dashboard\/customers\/\d+\/billing$/, meta: { title: 'Invoice delivery', subtitle: 'Billing setup' } },
+  { pattern: /^\/dashboard\/customers\/\d+\/edit$/, meta: { title: 'Edit customer' } },
+  { pattern: /^\/dashboard\/help\/.+/, meta: { title: 'Help', subtitle: 'Guide' } },
+]
 
 const PREFIX: { prefix: string; meta: MetaCopy }[] = [
   { prefix: '/dashboard/products/', meta: { title: 'Edit product' } },
@@ -63,6 +73,9 @@ export function getDashboardPageMeta(pathname: string): DashboardPageMeta {
   const base = { section, sectionLabel: NAV_GROUP_LABELS[section] }
 
   if (EXACT[pathname]) return { ...EXACT[pathname], ...base }
+  for (const { pattern, meta } of PATTERNS) {
+    if (pattern.test(pathname)) return { ...meta, ...base }
+  }
   for (const { prefix, meta } of PREFIX) {
     if (pathname.startsWith(prefix)) return { ...meta, ...base }
   }

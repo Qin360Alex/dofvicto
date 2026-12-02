@@ -21,6 +21,10 @@ export async function requireStaffSession() {
     redirect('/login?error=staff_only')
   }
 
+  if ((session.user as { mustChangePassword?: boolean }).mustChangePassword) {
+    redirect('/change-password')
+  }
+
   const role = roleRaw
 
   return { ...session, role }

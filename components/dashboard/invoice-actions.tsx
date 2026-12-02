@@ -1,22 +1,15 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Banknote, CheckCircle, Loader2, Mail, Smartphone, X } from 'lucide-react'
+import { Banknote, CheckCircle, Loader2, Smartphone, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { markInvoicePaid, sendInvoice } from '@/app/actions/invoices'
+import { markInvoicePaid } from '@/app/actions/invoices'
 import { Button } from '@/components/ui/button'
 
+/** "Mark paid" (asks Cash vs M-Pesa). Sending lives in InvoiceHeaderActions. */
 export function InvoiceActions({ invoiceId, status }: { invoiceId: number; status: string }) {
   const [pending, startTransition] = useTransition()
   const [choosingMethod, setChoosingMethod] = useState(false)
-
-  function handleSend() {
-    startTransition(async () => {
-      const result = await sendInvoice(invoiceId)
-      if (result.success) toast.success(result.message)
-      else toast.error(result.message)
-    })
-  }
 
   function handlePaid(method: 'cash' | 'mpesa') {
     startTransition(async () => {
@@ -29,8 +22,9 @@ export function InvoiceActions({ invoiceId, status }: { invoiceId: number; statu
   }
 
   const canPay = status !== 'paid' && status !== 'cancelled'
+  if (!canPay) return null
 
-  if (choosingMethod && canPay) {
+  if (choosingMethod) {
     return (
       <div
         className="flex w-full flex-col gap-2 rounded-xl border border-border bg-muted/30 p-3 sm:w-auto"
@@ -39,11 +33,11 @@ export function InvoiceActions({ invoiceId, status }: { invoiceId: number; statu
       >
         <p className="text-xs font-medium text-muted-foreground">How was the full balance paid?</p>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => handlePaid('cash')} disabled={pending} className="flex-1 sm:flex-none">
+          <Button size="sm" onClick={() => handlePaid('cash')} disabled={pending} className="h-9 flex-1 sm:h-7 sm:flex-none">
             {pending ? <Loader2 className="animate-spin" /> : <Banknote />}
             Cash
           </Button>
-          <Button size="sm" onClick={() => handlePaid('mpesa')} disabled={pending} className="flex-1 sm:flex-none">
+          <Button size="sm" onClick={() => handlePaid('mpesa')} disabled={pending} className="h-9 flex-1 sm:h-7 sm:flex-none">
             {pending ? <Loader2 className="animate-spin" /> : <Smartphone />}
             M-Pesa
           </Button>
@@ -53,6 +47,7 @@ export function InvoiceActions({ invoiceId, status }: { invoiceId: number; statu
             onClick={() => setChoosingMethod(false)}
             disabled={pending}
             aria-label="Cancel marking paid"
+            className="h-9 sm:h-7"
           >
             <X />
           </Button>
@@ -62,19 +57,9 @@ export function InvoiceActions({ invoiceId, status }: { invoiceId: number; statu
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {(status === 'draft' || status === 'sent') && (
-        <Button size="sm" onClick={handleSend} disabled={pending}>
-          {pending ? <Loader2 className="animate-spin" /> : <Mail />}
-          Email to customer
-        </Button>
-      )}
-      {canPay && (
-        <Button size="sm" variant="outline" onClick={() => setChoosingMethod(true)} disabled={pending}>
-          <CheckCircle />
-          Mark paid
-        </Button>
-      )}
-    </div>
+    <Button variant="outline" onClick={() => setChoosingMethod(true)} disabled={pending} className="h-10 w-full sm:h-8 sm:w-auto">
+      <CheckCircle />
+      Mark paid
+    </Button>
   )
 }

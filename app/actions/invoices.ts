@@ -6,17 +6,18 @@ import { db } from '@/lib/db'
 import { CASH_ONLY_POLICY } from '@/lib/company'
 import { invoiceItems, invoiceOrders, invoices, orderItems, orders } from '@/lib/db/schema'
 import { nextInvoiceNumber } from '@/lib/document-numbers'
-import { sendInvoiceToCustomer } from '@/lib/email'
-import { getInvoiceById, getInvoiceByOrderId, orderIdsAlreadyInvoiced } from '@/lib/invoices'
+import { getBillingProfile } from '@/lib/billing-profiles'
+import { buildInvoiceLines, paymentTerms } from '@/lib/invoice-builder'
+import { getInvoiceByOrderId, orderIdsAlreadyInvoiced } from '@/lib/invoices'
 import { getOrdersForCustomer } from '@/lib/orders'
 import type { OrderRow } from '@/lib/order-types'
 import { requireRole } from '@/lib/rbac'
-import { toEmailLineItems } from '@/lib/sales-parse'
+import { getSettings } from '@/lib/settings'
 import { INVOICE_STATUSES, type InvoiceStatus } from '@/lib/invoice-types'
 import { recordInvoicePayment } from '@/app/actions/payments'
 import { parseMoney } from '@/lib/format-money'
 
-export type InvoiceActionState = { success: boolean; message: string }
+export type InvoiceActionState = { success: boolean; message: string; invoiceId?: number }
 
 async function orderAlreadyInvoiced(orderId: number): Promise<boolean> {
   return Boolean(await getInvoiceByOrderId(orderId))
@@ -47,8 +48,10 @@ export async function createInvoiceFromOrder(orderId: number): Promise<InvoiceAc
   }
 
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, orderId))
+  const [settings, profile] = await Promise.all([getSettings(), getBillingProfile(order.customerId)])
+  const built = await buildInvoiceLines(items, settings)
+  const terms = paymentTerms(profile.paymentTermsDays, CASH_ONLY_POLICY)
   const invoiceNumber = await nextInvoiceNumber()
-  const dueDate = new Date()
 
   const [invoice] = await db
     .insert(invoices)
@@ -58,10 +61,11 @@ export async function createInvoiceFromOrder(orderId: number): Promise<InvoiceAc
       customerId: order.customerId,
       isConsolidated: false,
       status: 'draft',
-      subtotal: order.subtotal,
-      total: order.total,
-      dueDate,
-      notes: CASH_ONLY_POLICY,
+      subtotal: built.subtotal,
+      taxTotal: built.taxTotal,
+      total: built.total,
+      dueDate: terms.dueDate,
+      notes: terms.note,
     })
     .returning({ id: invoices.id })
 
@@ -69,21 +73,18 @@ export async function createInvoiceFromOrder(orderId: number): Promise<InvoiceAc
 
   await db.insert(invoiceOrders).values({ invoiceId: invoice.id, orderId })
 
-  await db.insert(invoiceItems).values(
-    items.map((item) => ({
-      invoiceId: invoice.id,
-      description: item.description,
-      quantity: item.quantity,
-      unit: item.unit,
-      unitPrice: item.unitPrice,
-      lineTotal: item.lineTotal,
-    })),
-  )
+  if (built.lines.length) {
+    await db.insert(invoiceItems).values(built.lines.map((line) => ({ invoiceId: invoice.id, ...line })))
+  }
 
   revalidatePath('/dashboard/invoices')
   revalidatePath(`/dashboard/orders/${orderId}`)
 
-  return { success: true, message: `Invoice ${invoiceNumber} created (pay on delivery).` }
+  return {
+    success: true,
+    message: `Invoice ${invoiceNumber} created${profile.paymentTermsDays > 0 ? ` (${profile.paymentTermsDays}-day terms)` : ''}.`,
+    invoiceId: invoice.id,
+  }
 }
 
 export async function createConsolidatedInvoice(
@@ -126,13 +127,11 @@ export async function createConsolidatedInvoice(
     .from(orderItems)
     .where(inArray(orderItems.orderId, uniqueIds))
 
-  let subtotal = 0
-  for (const o of orderRows) subtotal += parseMoney(o.total)
-
+  const [settings, profile] = await Promise.all([getSettings(), getBillingProfile(customerId)])
+  const built = await buildInvoiceLines(lineItems, settings)
+  const terms = paymentTerms(profile.paymentTermsDays, CASH_ONLY_POLICY)
   const invoiceNumber = await nextInvoiceNumber()
-  const dueDate = new Date()
   const lpo = lpoReference?.trim() || null
-  const notes = lpo ? `${CASH_ONLY_POLICY}\nLPO / reference: ${lpo}` : CASH_ONLY_POLICY
 
   const [invoice] = await db
     .insert(invoices)
@@ -143,10 +142,11 @@ export async function createConsolidatedInvoice(
       isConsolidated: true,
       lpoReference: lpo,
       status: 'draft',
-      subtotal: subtotal.toFixed(2),
-      total: subtotal.toFixed(2),
-      dueDate,
-      notes,
+      subtotal: built.subtotal,
+      taxTotal: built.taxTotal,
+      total: built.total,
+      dueDate: terms.dueDate,
+      notes: terms.note,
     })
     .returning({ id: invoices.id })
 
@@ -156,16 +156,9 @@ export async function createConsolidatedInvoice(
     uniqueIds.map((orderId) => ({ invoiceId: invoice.id, orderId })),
   )
 
-  await db.insert(invoiceItems).values(
-    lineItems.map((item) => ({
-      invoiceId: invoice.id,
-      description: item.description,
-      quantity: item.quantity,
-      unit: item.unit,
-      unitPrice: item.unitPrice,
-      lineTotal: item.lineTotal,
-    })),
-  )
+  if (built.lines.length) {
+    await db.insert(invoiceItems).values(built.lines.map((line) => ({ invoiceId: invoice.id, ...line })))
+  }
 
   revalidatePath('/dashboard/invoices')
   for (const id of uniqueIds) revalidatePath(`/dashboard/orders/${id}`)
@@ -173,50 +166,8 @@ export async function createConsolidatedInvoice(
   return {
     success: true,
     message: `Consolidated invoice ${invoiceNumber} created for ${uniqueIds.length} orders.`,
+    invoiceId: invoice.id,
   }
-}
-
-export async function sendInvoice(invoiceId: number): Promise<InvoiceActionState> {
-  await requireRole(['super_admin', 'sales'])
-
-  const invoice = await getInvoiceById(invoiceId)
-  if (!invoice) return { success: false, message: 'Invoice not found.' }
-  if (!invoice.customerEmail) {
-    return { success: false, message: 'Customer has no email on file.' }
-  }
-
-  await db
-    .update(invoices)
-    .set({ status: 'sent', updatedAt: new Date() })
-    .where(eq(invoices.id, invoiceId))
-
-  const items = invoice.items ?? []
-  sendInvoiceToCustomer({
-    to: invoice.customerEmail,
-    customerName: invoice.customerName,
-    invoiceNumber: invoice.invoiceNumber,
-    orderNumber: invoice.orderNumber,
-    items: toEmailLineItems(
-      items.map((i) => ({
-        productId: null,
-        description: i.description,
-        quantity: i.quantity,
-        unit: i.unit,
-        unitPrice: i.unitPrice,
-        lineTotal: i.lineTotal,
-      })),
-    ),
-    total: invoice.total,
-    dueDate: invoice.dueDate
-      ? new Intl.DateTimeFormat('en-KE', { dateStyle: 'long' }).format(new Date(invoice.dueDate))
-      : undefined,
-    amountPaid: invoice.amountPaid,
-  })
-
-  revalidatePath('/dashboard/invoices')
-  revalidatePath(`/dashboard/invoices/${invoiceId}`)
-
-  return { success: true, message: `Invoice emailed to ${invoice.customerEmail}.` }
 }
 
 export async function updateInvoiceStatus(

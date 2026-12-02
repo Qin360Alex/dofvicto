@@ -4,6 +4,9 @@ import { ROLE_LABELS, STAFF_ROLES, type Role, type StaffRole } from '@/lib/roles
 import { db } from '@/lib/db'
 import { user } from '@/lib/db/schema'
 import { CreateUserForm } from '@/components/dashboard/create-user-form'
+import { ResetPasswordButton } from '@/components/dashboard/reset-password-button'
+import { getAppUrl } from '@/lib/email/config'
+import { generateTemporaryPassword } from '@/lib/staff-accounts'
 import { RoleSelect } from '@/components/dashboard/role-select'
 import { PageIntro } from '@/components/dashboard/page-intro'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -24,7 +27,14 @@ export default async function UsersPage() {
   const session = await requireRole(['super_admin'])
 
   const staff = await db
-    .select({ id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt })
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      mustChangePassword: user.mustChangePassword,
+      createdAt: user.createdAt,
+    })
     .from(user)
     .orderBy(desc(user.createdAt))
 
@@ -33,9 +43,19 @@ export default async function UsersPage() {
     (r) => r.count > 0,
   )
 
+  const loginUrl = `${getAppUrl()}/login`
+  const pendingFirstLogin = teamMembers.filter((m) => m.mustChangePassword).length
+
   return (
     <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
-      <PageIntro description="Create staff accounts and choose what each person can see. Only Super Admins can open this page." />
+      <PageIntro
+        description="Add staff, choose what each person can see, and reset passwords. New people get their sign-in details by email."
+        note={
+          pendingFirstLogin > 0
+            ? `${pendingFirstLogin} team member${pendingFirstLogin === 1 ? ' has' : 's have'} not signed in and set a password yet.`
+            : undefined
+        }
+      />
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3 lg:order-last">
@@ -65,12 +85,25 @@ export default async function UsersPage() {
                             )}
                           </p>
                           <p className="truncate text-sm text-muted-foreground">{member.email}</p>
-                          <p className="text-xs text-muted-foreground">
-                            Joined {member.createdAt.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                            <span>
+                              Joined {member.createdAt.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </span>
+                            {member.mustChangePassword && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                                Awaiting first sign-in
+                              </span>
+                            )}
                           </p>
                         </div>
                       </div>
-                      <RoleSelect userId={member.id} currentRole={member.role as Role} isSelf={isSelf} />
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        {!isSelf && (
+                          <ResetPasswordButton userId={member.id} name={member.name} email={member.email} loginUrl={loginUrl} />
+                        )}
+                        <RoleSelect userId={member.id} currentRole={member.role as Role} isSelf={isSelf} />
+                      </div>
                     </li>
                   )
                 })}
@@ -83,7 +116,7 @@ export default async function UsersPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <CreateUserForm />
+          <CreateUserForm loginUrl={loginUrl} initialPassword={generateTemporaryPassword()} />
         </div>
       </div>
     </div>

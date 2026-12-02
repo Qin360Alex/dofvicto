@@ -4,6 +4,8 @@ const proxyMaxBody =
   process.env.PROXY_CLIENT_MAX_BODY_SIZE?.trim() || bodySizeLimit
 
 const nextConfig = {
+  // PDF rendering uses Node APIs and its own font/yoga assets — keep it out of the server bundle.
+  serverExternalPackages: ['@react-pdf/renderer'],
   async redirects() {
     return [
       // Retail now lives on the homepage shop and /produce.

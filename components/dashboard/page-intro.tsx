@@ -27,7 +27,7 @@ export function PageIntro({
 
   return (
     <>
-      <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', className)}>
+      <div data-guide="page-intro" className={cn('flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', className)}>
         {(description || note) && (
           <div className="min-w-0 space-y-1">
             {description && <div className="max-w-2xl text-sm text-muted-foreground">{description}</div>}
@@ -42,6 +42,7 @@ export function PageIntro({
                 nativeButton={false}
                 render={<Link href={primaryAction.href} />}
                 className="hidden sm:inline-flex"
+                data-guide="page-primary-action"
               >
                 {PrimaryIcon && <PrimaryIcon aria-hidden="true" />}
                 {primaryAction.label}
@@ -54,6 +55,7 @@ export function PageIntro({
       {primaryAction && (
         <Link
           href={primaryAction.href}
+          data-guide="page-primary-action"
           className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 inline-flex h-12 items-center gap-2 rounded-full bg-primary pr-5 pl-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 outline-none ring-ring/50 transition-transform focus-visible:ring-4 active:scale-95 sm:hidden"
         >
           {PrimaryIcon && <PrimaryIcon className="h-5 w-5" aria-hidden="true" />}

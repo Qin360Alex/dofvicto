@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import {
+  ShieldCheck,
+  Send,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
@@ -33,6 +35,7 @@ import { getOrderStats, getOrdersAwaitingStockConfirm, getOrdersReadyToInvoice }
 import { getDeliveriesForStaff, getDeliveryStats } from '@/lib/deliveries'
 import { getBooksOverview } from '@/lib/books'
 import { getPOStats } from '@/lib/purchase-orders'
+import { getEtimsQueue } from '@/lib/etims-queue'
 import { formatKes, formatKesCompact } from '@/lib/format-money'
 import { STAFF_ROLES } from '@/lib/roles'
 import { cn } from '@/lib/utils'
@@ -87,6 +90,7 @@ export default async function DashboardPage() {
     poStats,
     myRuns,
     deliveryStats,
+    etims,
   ] = await Promise.all([
     isStock
       ? db
@@ -109,6 +113,7 @@ export default async function DashboardPage() {
     isProcurement ? getPOStats() : Promise.resolve({ total: 0, open: 0, received: 0 }),
     isDriver ? getDeliveriesForStaff(role, session.user.id) : Promise.resolve([]),
     isAdmin ? getDeliveryStats() : Promise.resolve({ total: 0, active: 0, inTransit: 0, delivered: 0 }),
+    isSales ? getEtimsQueue().then((q) => q.counts) : Promise.resolve(null),
   ])
 
   const stats = productStats[0] ?? { total: 0, active: 0 }
@@ -128,6 +133,24 @@ export default async function DashboardPage() {
   }
   if (isSales && readyToInvoice.length > 0) {
     attention.push({ label: 'Orders ready to invoice', detail: `${readyToInvoice.length} without an invoice`, href: '/dashboard/invoices', icon: Receipt, section: 'money' })
+  }
+  if (etims && etims.submit + etims.signed > 0) {
+    attention.push({
+      label: 'Invoices to put through eTIMS',
+      detail: `${etims.submit} to key in · ${etims.signed} awaiting signed copy`.replace(/^0 to key in · /, '').replace(/ · 0 awaiting signed copy$/, ''),
+      href: etims.submit > 0 ? '/dashboard/etims?tab=submit' : '/dashboard/etims?tab=signed',
+      icon: ShieldCheck,
+      section: 'money',
+    })
+  }
+  if (etims && etims.ready + etims.docs > 0) {
+    attention.push({
+      label: 'Signed invoices to send',
+      detail: etims.docs > 0 ? `${etims.ready} ready · ${etims.docs} missing documents` : `${etims.ready} ready for the buyer`,
+      href: etims.ready > 0 ? '/dashboard/etims?tab=ready' : '/dashboard/etims?tab=docs',
+      icon: Send,
+      section: 'money',
+    })
   }
   if (isSales && books && books.arOverdue > 0) {
     attention.push({ label: 'Overdue payments', detail: `${formatKes(books.arOverdue)} to collect`, href: '/dashboard/books/ar', icon: AlertTriangle, section: 'money', tone: 'danger' })

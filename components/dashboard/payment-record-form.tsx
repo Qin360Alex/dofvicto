@@ -56,7 +56,7 @@ export function PaymentRecordForm({
   const today = new Date().toISOString().slice(0, 10)
 
   return (
-    <form action={action} className="mx-auto max-w-xl space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
+    <form data-guide="payment-form" action={action} className="mx-auto max-w-xl space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
       <input type="hidden" name="referenceType" value={type} />
 
       {type === 'invoice' && (

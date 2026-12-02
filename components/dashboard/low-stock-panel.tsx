@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export function LowStockPanel({ items }: { items: CatalogProduct[] }) {
   return (
-    <Card className={items.length > 0 ? 'border-amber-200/60 bg-amber-50/30 dark:bg-amber-950/10' : ''}>
+    <Card data-guide="low-stock" className={items.length > 0 ? 'border-amber-200/60 bg-amber-50/30 dark:bg-amber-950/10' : ''}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <AlertTriangle

@@ -48,8 +48,15 @@ export function LoginForm() {
       }
 
       const session = await authClient.getSession()
-      const role = (session.data?.user as { role?: string } | undefined)?.role
+      const sessionUser = session.data?.user as { role?: string; mustChangePassword?: boolean } | undefined
+      const role = sessionUser?.role
       const destination = resolvePostLoginPath(role, callbackParam)
+
+      if (sessionUser?.mustChangePassword) {
+        router.push(`/change-password?callbackUrl=${encodeURIComponent(destination)}`)
+        router.refresh()
+        return
+      }
 
       router.push(destination)
       router.refresh()

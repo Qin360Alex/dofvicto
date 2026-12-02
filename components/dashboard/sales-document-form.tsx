@@ -51,7 +51,7 @@ export function SalesDocumentForm({ mode, customers, products, defaultCustomerId
   }
 
   return (
-    <Card>
+    <Card data-guide="sales-doc-form">
       <CardContent>
         <form action={formAction} className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">

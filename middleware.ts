@@ -9,6 +9,7 @@ type SessionResponse = {
     name: string
     email: string
     role?: string
+    mustChangePassword?: boolean
   }
 } | null
 
@@ -28,14 +29,27 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   const isAuthRoute = pathname === '/login'
+  const isChangePassword = pathname === '/change-password'
   const isDashboard = pathname.startsWith('/dashboard')
   const isPortal = pathname.startsWith('/portal')
 
-  if (!isDashboard && !isAuthRoute && !isPortal) {
+  if (!isDashboard && !isAuthRoute && !isPortal && !isChangePassword) {
     return NextResponse.next()
   }
 
   const session = await getSession(request)
+
+  if (isChangePassword) {
+    if (!session?.user) return NextResponse.redirect(new URL('/login', request.url))
+    return NextResponse.next()
+  }
+
+  // Temporary password issued by an admin — nothing else opens until they choose their own.
+  if (session?.user?.mustChangePassword && (isDashboard || isPortal || isAuthRoute)) {
+    const url = new URL('/change-password', request.url)
+    if (isDashboard || isPortal) url.searchParams.set('callbackUrl', pathname)
+    return NextResponse.redirect(url)
+  }
 
   if (isPortal) {
     if (!session?.user) {
@@ -78,5 +92,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/portal/:path*', '/login'],
+  matcher: ['/dashboard/:path*', '/portal/:path*', '/login', '/change-password'],
 }

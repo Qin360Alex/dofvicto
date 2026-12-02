@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FileText, Mail, MapPin, Pencil, Phone, Plus, Receipt, ShoppingCart, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, FileText, Mail, MapPin, Pencil, Phone, Plus, Receipt, Send, Settings2, ShoppingCart, Zap, type LucideIcon } from 'lucide-react'
 import { requireRole } from '@/lib/rbac'
 import { getCustomerById } from '@/lib/customers'
 import { getInvoicesForCustomer } from '@/lib/invoices'
 import { getOrdersForCustomer } from '@/lib/orders'
 import { getQuotationsForCustomer } from '@/lib/quotations'
 import { getTraceForCustomer } from '@/lib/ops-trace'
+import { getBillingProfile } from '@/lib/billing-profiles'
+import { DOCUMENT_KIND_INFO } from '@/lib/billing-types'
 import { CUSTOMER_SEGMENT_LABELS } from '@/lib/customer-types'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_TONE } from '@/lib/order-types'
 import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONE } from '@/lib/invoice-types'
@@ -76,12 +78,13 @@ export default async function CustomerHubPage({ params }: Props) {
   const customerId = Number(id)
   if (!Number.isFinite(customerId)) notFound()
 
-  const [customer, trace, orders, invoices, quotes] = await Promise.all([
+  const [customer, trace, orders, invoices, quotes, billing] = await Promise.all([
     getCustomerById(customerId),
     getTraceForCustomer(customerId),
     getOrdersForCustomer(customerId),
     getInvoicesForCustomer(customerId),
     getQuotationsForCustomer(customerId),
+    getBillingProfile(customerId),
   ])
   if (!customer || !trace) notFound()
 
@@ -132,12 +135,74 @@ export default async function CustomerHubPage({ params }: Props) {
             </a>
           )}
         </p>
+        {customer.kraPin && <p className="text-xs">KRA PIN {customer.kraPin}</p>}
         {outstanding > 0 && (
           <p className="font-medium text-foreground">
             Balance owed: <span className="tabular-nums">{formatKes(outstanding)}</span>
           </p>
         )}
       </DetailHeader>
+
+      <section
+        data-section="money"
+        className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+        aria-labelledby="billing-summary-title"
+        data-guide="customer-billing-card"
+      >
+        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="sec-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+              <Send className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <h3 id="billing-summary-title" className="font-semibold leading-tight">
+                Invoice delivery {billing.configured ? '' : '· not set up'}
+              </h3>
+              {billing.configured ? (
+                <>
+                  <p className="truncate text-sm text-muted-foreground">
+                    To {billing.toEmails || '— no email yet'}
+                    {billing.ccEmails ? ` · cc ${billing.ccEmails}` : ''}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {billing.requiredDocs.map((k) => (
+                      <span
+                        key={k}
+                        className="inline-flex h-6 items-center gap-1 rounded-full border border-border bg-muted/50 px-2 text-[11px] font-medium text-muted-foreground"
+                      >
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        {DOCUMENT_KIND_INFO[k].short}
+                      </span>
+                    ))}
+                    <span className="inline-flex h-6 items-center rounded-full border border-border bg-muted/50 px-2 text-[11px] font-medium text-muted-foreground">
+                      {billing.paymentTermsDays ? `${billing.paymentTermsDays}-day terms` : 'Pay on delivery'}
+                    </span>
+                    {billing.autoSend && (
+                      <span className="inline-flex h-6 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 text-[11px] font-medium text-emerald-800">
+                        <Zap className="h-3 w-3" aria-hidden="true" />
+                        Auto-send
+                      </span>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Tell the system who receives invoices and which documents (eTIMS, LPO, signed delivery note, GRN) they need.
+                </p>
+              )}
+            </div>
+          </div>
+          <Button
+            nativeButton={false}
+            render={<Link href={`/dashboard/customers/${customerId}/billing`} />}
+            variant={billing.configured ? 'outline' : 'default'}
+            className="h-10 shrink-0 sm:h-8"
+          >
+            <Settings2 aria-hidden="true" />
+            {billing.configured ? 'Edit setup' : 'Set up'}
+          </Button>
+        </div>
+      </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         <RecordList

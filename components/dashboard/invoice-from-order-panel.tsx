@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { ChevronDown, Loader2, Receipt } from 'lucide-react'
 import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
 import { createInvoiceFromOrder } from '@/app/actions/invoices'
 import type { OrderRow } from '@/lib/order-types'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ const PREVIEW = 3
 export function InvoiceFromOrderPanel({ orders }: { orders: OrderRow[] }) {
   const [pending, startTransition] = useTransition()
   const [busyId, setBusyId] = useState<number | null>(null)
+  const router = useRouter()
   const [expanded, setExpanded] = useState(false)
 
   if (orders.length === 0) return null
@@ -25,8 +27,10 @@ export function InvoiceFromOrderPanel({ orders }: { orders: OrderRow[] }) {
     setBusyId(orderId)
     startTransition(async () => {
       const result = await createInvoiceFromOrder(orderId)
-      if (result.success) toast.success(result.message)
-      else toast.error(result.message)
+      if (result.success) {
+        const id = result.invoiceId
+        toast.success(result.message, id ? { action: { label: 'Open', onClick: () => router.push(`/dashboard/invoices/${id}`) } } : undefined)
+      } else toast.error(result.message)
       setBusyId(null)
     })
   }
@@ -34,7 +38,7 @@ export function InvoiceFromOrderPanel({ orders }: { orders: OrderRow[] }) {
   const visible = expanded ? orders : orders.slice(0, PREVIEW)
 
   return (
-    <section className="sec-border overflow-hidden rounded-2xl border bg-card shadow-sm" aria-labelledby="ready-to-invoice">
+    <section data-guide="invoice-from-order" className="sec-border overflow-hidden rounded-2xl border bg-card shadow-sm" aria-labelledby="ready-to-invoice">
       <div className="flex items-start gap-3 border-b border-border/60 px-4 py-3 sm:px-5">
         <span className="sec-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
           <Receipt className="h-4 w-4" aria-hidden="true" />

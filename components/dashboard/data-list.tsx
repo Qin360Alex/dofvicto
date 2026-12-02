@@ -17,6 +17,7 @@ export function MobileList({
 }) {
   return (
     <ul
+      data-guide="page-list"
       className={cn('divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:hidden', className)}
       aria-label={label}
     >
@@ -85,6 +86,7 @@ export function MobileListItem({
 export function DesktopTable({ children, className, pending }: { children: React.ReactNode; className?: string; pending?: boolean }) {
   return (
     <div
+      data-guide="page-list"
       className={cn(
         'hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block',
         pending && 'opacity-70',

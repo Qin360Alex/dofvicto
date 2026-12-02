@@ -16,6 +16,9 @@ import {
   BarChart3,
   Send,
   Tractor,
+  ShieldCheck,
+  Settings,
+  LifeBuoy,
 } from 'lucide-react'
 import type { Role } from '@/lib/roles'
 import { STAFF_ROLES } from '@/lib/roles'
@@ -60,6 +63,7 @@ export const DASHBOARD_NAV: NavItem[] = [
   { label: 'Deliveries', href: '/dashboard/deliveries', icon: Truck, roles: ['super_admin', 'sales', 'delivery'], group: 'fulfil' },
 
   { label: 'Invoices', href: '/dashboard/invoices', icon: Receipt, roles: ['super_admin', 'sales'], group: 'money' },
+  { label: 'eTIMS & sending', shortLabel: 'eTIMS', href: '/dashboard/etims', icon: ShieldCheck, roles: ['super_admin', 'sales'], group: 'money' },
   { label: 'Books', href: '/dashboard/books', icon: Landmark, roles: ['super_admin', 'sales', 'procurement', 'inventory'], group: 'money' },
 
   { label: 'Products', href: '/dashboard/products', icon: Package, roles: ['super_admin', 'inventory', 'sales'], group: 'stock' },
@@ -70,6 +74,8 @@ export const DASHBOARD_NAV: NavItem[] = [
   { label: 'Ops reports', shortLabel: 'Reports', href: '/dashboard/reports', icon: BarChart3, roles: ['super_admin', 'sales', 'inventory', 'procurement'], group: 'manage' },
   { label: 'Team', href: '/dashboard/users', icon: UserCog, roles: ['super_admin'], group: 'manage' },
   { label: 'Website', href: '/dashboard/website', icon: Globe, roles: ['super_admin'], group: 'manage' },
+  { label: 'Settings', href: '/dashboard/settings', icon: Settings, roles: ['super_admin'], group: 'manage' },
+  { label: 'Help & guides', shortLabel: 'Help', href: '/dashboard/help', icon: LifeBuoy, roles: STAFF_ROLES, group: 'manage' },
 ]
 
 /** Four most-used destinations per role for the mobile bottom bar (a fifth "More" opens the sidebar). */

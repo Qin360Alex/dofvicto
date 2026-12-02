@@ -1,9 +1,8 @@
 import { getInventoryNotificationEmail, getSalesNotificationEmail } from '@/lib/email/config'
-import { sendEmailAsync } from '@/lib/email/transport'
+import { queueEmail } from '@/lib/email/outbox'
 import * as templates from '@/lib/email/templates/messages'
 import type { LeadStatus } from '@/lib/lead-types'
 import type { OrderStatus } from '@/lib/order-types'
-import type { Role } from '@/lib/roles'
 import type { LineItemEmail } from '@/lib/email/templates/messages'
 
 export { isEmailConfigured } from '@/lib/email/config'
@@ -17,13 +16,13 @@ export function sendNewLeadNotification(payload: {
   message?: string
 }): void {
   const msg = templates.newLeadStaffEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: getSalesNotificationEmail(),
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
     replyTo: payload.email,
-  })
+  }, { kind: 'lead_staff', relatedType: 'lead', relatedId: payload.leadId })
 }
 
 export function sendQuoteConfirmationToCustomer(payload: {
@@ -33,12 +32,12 @@ export function sendQuoteConfirmationToCustomer(payload: {
   message?: string
 }): void {
   const msg = templates.quoteConfirmationCustomerEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: payload.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'lead_customer' })
 }
 
 export function sendLeadAssignedNotification(payload: {
@@ -50,12 +49,12 @@ export function sendLeadAssignedNotification(payload: {
   productInterest?: string
 }): void {
   const msg = templates.leadAssignedStaffEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: payload.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'lead_assigned', relatedType: 'lead', relatedId: payload.leadId })
 }
 
 export function sendLeadStatusToCustomer(payload: {
@@ -67,27 +66,12 @@ export function sendLeadStatusToCustomer(payload: {
 }): void {
   if (!['quoted', 'won', 'interested'].includes(payload.status)) return
   const msg = templates.leadStatusCustomerEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: payload.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
-}
-
-export function sendStaffWelcomeEmail(payload: {
-  to: string
-  name: string
-  email: string
-  role: Role
-}): void {
-  const msg = templates.staffWelcomeEmail(payload)
-  sendEmailAsync({
-    to: payload.to,
-    subject: msg.subject,
-    html: msg.html,
-    text: msg.text,
-  })
+  }, { kind: 'lead_status' })
 }
 
 export function sendQuotationToCustomer(payload: {
@@ -101,12 +85,12 @@ export function sendQuotationToCustomer(payload: {
   notes?: string
 }): void {
   const msg = templates.quotationCustomerEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: payload.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'quotation' })
 }
 
 export function sendOrderStatusToCustomer(payload: {
@@ -118,31 +102,12 @@ export function sendOrderStatusToCustomer(payload: {
   total?: string
 }): void {
   const msg = templates.orderStatusCustomerEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: payload.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
-}
-
-export function sendInvoiceToCustomer(payload: {
-  to: string
-  customerName: string
-  invoiceNumber: string
-  orderNumber: string
-  items: LineItemEmail[]
-  total: string
-  dueDate?: string
-  amountPaid?: string
-}): void {
-  const msg = templates.invoiceCustomerEmail(payload)
-  sendEmailAsync({
-    to: payload.to,
-    subject: msg.subject,
-    html: msg.html,
-    text: msg.text,
-  })
+  }, { kind: 'order_status' })
 }
 
 export function sendOrderStaffNotification(payload: {
@@ -152,12 +117,12 @@ export function sendOrderStaffNotification(payload: {
   total: string
 }): void {
   const msg = templates.orderStaffNotificationEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: getSalesNotificationEmail(),
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'order_staff' })
 }
 
 export function sendDeliveryScheduledToStaff(payload: {
@@ -169,12 +134,12 @@ export function sendDeliveryScheduledToStaff(payload: {
   source: 'auto' | 'manual'
 }): void {
   const msg = templates.deliveryScheduledStaffEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: getSalesNotificationEmail(),
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'delivery_staff' })
 }
 
 export function sendDeliveryScheduledToCustomer(payload: {
@@ -186,12 +151,12 @@ export function sendDeliveryScheduledToCustomer(payload: {
   scheduledDate?: Date
 }): void {
   const msg = templates.deliveryScheduledCustomerEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: payload.to,
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'delivery_customer' })
 }
 
 export function sendStockConfirmReminderToStaff(payload: {
@@ -201,12 +166,12 @@ export function sendStockConfirmReminderToStaff(payload: {
   total: string
 }): void {
   const msg = templates.stockConfirmStaffEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: getInventoryNotificationEmail(),
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'stock_confirm', relatedType: 'order', relatedId: payload.orderId })
 }
 
 export function sendLowStockNotification(payload: {
@@ -217,10 +182,10 @@ export function sendLowStockNotification(payload: {
   unit: string
 }): void {
   const msg = templates.lowStockStaffEmail(payload)
-  sendEmailAsync({
+  queueEmail({
     to: getInventoryNotificationEmail(),
     subject: msg.subject,
     html: msg.html,
     text: msg.text,
-  })
+  }, { kind: 'low_stock', relatedType: 'product', relatedId: payload.productId })
 }

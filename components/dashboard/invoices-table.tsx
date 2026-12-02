@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Receipt } from 'lucide-react'
 import type { InvoiceRow } from '@/lib/invoice-types'
-import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONE } from '@/lib/invoice-types'
+import { ETIMS_STATUS_SHORT, ETIMS_STATUS_TONE, INVOICE_STATUS_LABELS, INVOICE_STATUS_TONE, invoiceBuyerName } from '@/lib/invoice-types'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/dashboard/status-badge'
 import {
@@ -47,10 +47,17 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
             <MobileListItem
               key={inv.id}
               href={`/dashboard/invoices/${inv.id}`}
-              title={inv.customerName}
+              title={invoiceBuyerName(inv)}
               subtitle={`${inv.invoiceNumber} · ${inv.isConsolidated ? 'Consolidated' : inv.orderNumber}`}
               value={formatKes(inv.total)}
-              badge={<StatusBadge tone={INVOICE_STATUS_TONE[inv.status]}>{INVOICE_STATUS_LABELS[inv.status]}</StatusBadge>}
+              badge={
+                <>
+                  <StatusBadge tone={INVOICE_STATUS_TONE[inv.status]}>{INVOICE_STATUS_LABELS[inv.status]}</StatusBadge>
+                  {inv.status !== 'cancelled' && (
+                    <StatusBadge tone={ETIMS_STATUS_TONE[inv.etimsStatus]}>eTIMS · {ETIMS_STATUS_SHORT[inv.etimsStatus]}</StatusBadge>
+                  )}
+                </>
+              }
               meta={
                 bal > 0 && inv.status !== 'cancelled' ? (
                   <span className="tabular-nums">Balance {formatKes(String(bal))}</span>
@@ -62,7 +69,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
       </MobileList>
 
       <DesktopTable>
-        <table className="w-full min-w-170 text-sm">
+        <table className="w-full min-w-200 text-sm">
           <thead>
             <tr className={THEAD_ROW}>
               <th className={TH}>Invoice #</th>
@@ -71,6 +78,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
               <th className={cn(TH, 'text-right')}>Total</th>
               <th className={cn(TH, 'text-right')}>Balance</th>
               <th className={TH}>Status</th>
+              <th className={TH}>eTIMS</th>
               <th className={cn(TH, 'text-right')}>
                 <span className="sr-only">Actions</span>
               </th>
@@ -98,7 +106,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
                   </td>
                   <td className={TD}>
                     <Link href={`/dashboard/customers/${inv.customerId}`} className="underline-offset-2 hover:text-leaf hover:underline">
-                      {inv.customerName}
+                      {invoiceBuyerName(inv)}
                     </Link>
                   </td>
                   <td className={cn(TD, 'text-right tabular-nums')}>{formatKes(inv.total)}</td>
@@ -107,6 +115,13 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
                   </td>
                   <td className={TD}>
                     <StatusBadge tone={INVOICE_STATUS_TONE[inv.status]}>{INVOICE_STATUS_LABELS[inv.status]}</StatusBadge>
+                  </td>
+                  <td className={TD}>
+                    {inv.status === 'cancelled' ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <StatusBadge tone={ETIMS_STATUS_TONE[inv.etimsStatus]}>{ETIMS_STATUS_SHORT[inv.etimsStatus]}</StatusBadge>
+                    )}
                   </td>
                   <td className={cn(TD, 'text-right')}>
                     <Button nativeButton={false} render={<Link href={`/dashboard/invoices/${inv.id}`} />} variant="ghost" size="sm">

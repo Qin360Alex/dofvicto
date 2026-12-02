@@ -179,37 +179,62 @@ export function leadStatusCustomerEmail(payload: {
   }
 }
 
-export function staffWelcomeEmail(payload: {
+export function staffCredentialsEmail(payload: {
   name: string
   email: string
   role: Role
+  temporaryPassword: string
+  mode: 'invite' | 'reset'
+  invitedBy?: string
   loginUrl?: string
 }) {
   const login = payload.loginUrl ?? `${getAppUrl()}/login`
+  const first = escapeHtml(payload.name.split(' ')[0] || payload.name)
+  const isInvite = payload.mode === 'invite'
+  const intro = isInvite
+    ? `${payload.invitedBy ? `${escapeHtml(payload.invitedBy)} has added you` : 'You have been added'} to the DOFVICTO operations portal as <strong>${escapeHtml(ROLE_LABELS[payload.role])}</strong>. Here are your sign-in details.`
+    : 'An administrator has reset your DOFVICTO portal password. Use the temporary password below to sign in.'
+
   const html = renderEmailLayout({
-    preheader: 'Your DOFVICTO staff portal account is ready.',
-    title: 'Welcome to the team',
+    preheader: isInvite ? 'Your DOFVICTO staff account is ready — sign-in details inside.' : 'Your temporary DOFVICTO password.',
+    title: isInvite ? 'Welcome to the team' : 'Your password was reset',
     bodyHtml: `
-      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">
-        Hi ${escapeHtml(payload.name.split(' ')[0])}, your staff account for the DOFVICTO operations portal has been created.
-      </p>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3d5248;">Hi ${first}, ${intro}</p>
       ${detailsTable(
         [
+          detailRow('Sign-in page', `<a href="${escapeHtml(login)}" style="color:#1e4d3a;">${escapeHtml(login.replace(/^https?:\/\//, ''))}</a>`),
           detailRow('Email', escapeHtml(payload.email)),
+          detailRow(
+            'Temporary password',
+            `<span style="display:inline-block;font-family:SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:0.04em;background:#eef5ef;border:1px dashed #9cc5a6;border-radius:8px;padding:6px 10px;color:#1e4d3a;">${escapeHtml(payload.temporaryPassword)}</span>`,
+          ),
           detailRow('Role', escapeHtml(ROLE_LABELS[payload.role])),
         ].join(''),
       )}
       <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#3d5248;">
-        Sign in with the password provided by your administrator. Change it after your first login if your organisation requires it.
+        <strong>You will be asked to choose your own password the first time you sign in.</strong>
+        The temporary password stops working once you change it.
+      </p>
+      <p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#5c6b63;">
+        Tip: after signing in, open <strong>Help</strong> in the menu for step-by-step guides to every page.
       </p>`,
-    cta: { label: 'Sign in to portal', href: login },
-    footerNote: 'Confidential — for authorised staff only.',
+    cta: { label: 'Sign in now', href: login },
+    footerNote: 'Confidential — do not forward this email. If you were not expecting it, tell your administrator.',
   })
 
   return {
-    subject: 'Your DOFVICTO staff portal account',
+    subject: isInvite ? 'Your DOFVICTO staff account — sign-in details' : 'Your DOFVICTO password was reset',
     html,
-    text: `Welcome ${payload.name}. Sign in at ${login} as ${ROLE_LABELS[payload.role]}.`,
+    text: [
+      `Hi ${payload.name},`,
+      isInvite
+        ? `You have been added to the DOFVICTO operations portal as ${ROLE_LABELS[payload.role]}.`
+        : 'Your DOFVICTO portal password was reset.',
+      `Sign in: ${login}`,
+      `Email: ${payload.email}`,
+      `Temporary password: ${payload.temporaryPassword}`,
+      'You will be asked to choose your own password the first time you sign in.',
+    ].join('\n'),
   }
 }
 

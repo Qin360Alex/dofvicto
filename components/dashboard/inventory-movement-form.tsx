@@ -31,7 +31,7 @@ export function InventoryMovementForm({ products }: { products: ProductOption[] 
   }, [state])
 
   return (
-    <Card>
+    <Card data-guide="inventory-movement">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <span className="sec-tile flex h-9 w-9 items-center justify-center rounded-lg">

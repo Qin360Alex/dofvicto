@@ -34,7 +34,7 @@ export function MarketingMediaManager({
   const videoLimit = uploadLimits?.video ?? '25 MB'
 
   return (
-    <div className="space-y-8">
+    <div data-guide="website-media" className="space-y-8">
       <div className="rounded-2xl border border-accent/20 bg-gradient-to-br from-accent/5 to-primary/5 p-6">
         <h2 className="font-heading text-lg font-semibold text-foreground">How this works</h2>
         <ul className="mt-3 space-y-2 text-sm text-muted-foreground">

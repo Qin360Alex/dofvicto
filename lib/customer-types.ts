@@ -26,6 +26,7 @@ export type CustomerRow = {
   email: string | null
   location: string | null
   segment: CustomerSegment
+  kraPin: string | null
   notes: string | null
   leadId: number | null
   userId: string | null

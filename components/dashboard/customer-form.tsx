@@ -119,6 +119,23 @@ export function CustomerForm({ mode, customerId, initial: customerInitial }: Cus
               ))}
             </select>
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="kraPin">KRA PIN</Label>
+            <Input
+              id="kraPin"
+              name="kraPin"
+              placeholder="P051234567X"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={14}
+              pattern="[A-Za-z]\s*\d(\s*\d){8}\s*[A-Za-z]"
+              title="Letter, 9 digits, letter — e.g. P051234567X"
+              defaultValue={customerInitial?.kraPin ?? ''}
+              disabled={pending}
+              className="font-mono uppercase"
+            />
+            <p className="text-xs text-muted-foreground">Needed on eTIMS invoices for business buyers.</p>
+          </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="notes">Notes</Label>
             <Textarea

@@ -27,6 +27,7 @@ export function BooksSubnav({ role }: { role: Role }) {
 
   return (
     <nav
+      data-guide="books-subnav"
       className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-xl lg:border lg:bg-card/95 lg:p-1 lg:shadow-sm"
       aria-label="Books sections"
     >

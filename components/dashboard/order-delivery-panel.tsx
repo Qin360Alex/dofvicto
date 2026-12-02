@@ -44,7 +44,7 @@ export function OrderDeliveryPanel({
   const blocked = orderStatus === 'draft' || orderStatus === 'cancelled'
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <div data-guide="order-delivery" className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
         <Truck className="h-4 w-4 text-leaf" aria-hidden="true" />
         Delivery
@@ -70,16 +70,21 @@ export function OrderDeliveryPanel({
               })}
             </p>
           )}
-          {canOpenDelivery && (
-            <Button
-              nativeButton={false}
-              render={<Link href={`/dashboard/deliveries/${delivery.id}`} />}
-              size="sm"
-              variant="outline"
-            >
-              Open delivery run
+          <div className="flex flex-wrap gap-2">
+            {canOpenDelivery && (
+              <Button
+                nativeButton={false}
+                render={<Link href={`/dashboard/deliveries/${delivery.id}`} />}
+                size="sm"
+                variant="outline"
+              >
+                Open delivery run
+              </Button>
+            )}
+            <Button nativeButton={false} render={<a href={`/api/deliveries/${delivery.id}/note`} />} size="sm" variant="outline">
+              Delivery note PDF
             </Button>
-          )}
+          </div>
         </div>
       ) : canSchedule ? (
         <form action={schedule} className="space-y-3">

@@ -11,6 +11,7 @@ import {
   type ProductActionState,
 } from '@/app/actions/products'
 import { slugify } from '@/lib/slug'
+import { TAX_CODE_INFO, TAX_CODES } from '@/lib/tax'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -40,6 +41,7 @@ type ProductFormProps = {
     featured: boolean
     isActive: boolean
     sortOrder: number
+    taxCode?: string | null
   }
 }
 
@@ -237,6 +239,27 @@ export function ProductForm({ categories, mode, productId, initial }: ProductFor
                   disabled={pending}
                 />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="taxCode">eTIMS tax type</Label>
+              <select
+                id="taxCode"
+                name="taxCode"
+                defaultValue={initial?.taxCode ?? ''}
+                disabled={pending}
+                className={SELECT_CLASS}
+              >
+                <option value="">Business default (set in Settings)</option>
+                {TAX_CODES.map((c) => (
+                  <option key={c} value={c}>
+                    {TAX_CODE_INFO[c].label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                Printed on every invoice line and used when keying the invoice into eTIMS. Fresh produce is usually A (exempt).
+              </p>
             </div>
 
             <div className="flex flex-wrap gap-6 pt-2">

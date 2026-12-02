@@ -89,6 +89,7 @@ export async function getProductById(id: number) {
     .select({
       ...productSelect,
       categoryId: products.categoryId,
+      taxCode: products.taxCode,
     })
     .from(products)
     .leftJoin(categories, eq(products.categoryId, categories.id))

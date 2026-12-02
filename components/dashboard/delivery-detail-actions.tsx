@@ -104,7 +104,7 @@ export function DeliveryDetailActions({
     driverNotes !== (delivery.driverNotes ?? '')
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div data-guide="delivery-actions" className="space-y-5 sm:space-y-6">
       {isAdmin && (
         <section className="space-y-2 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
           <Label htmlFor="driver">Assigned driver</Label>

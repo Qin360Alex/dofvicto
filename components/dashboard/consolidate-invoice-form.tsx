@@ -70,7 +70,7 @@ export function ConsolidateInvoiceForm({ customers }: { customers: CustomerRow[]
       const result = await createConsolidatedInvoice(ids, lpoReference || null)
       if (result.success) {
         toast.success(result.message)
-        router.push('/dashboard/invoices')
+        router.push(result.invoiceId ? `/dashboard/invoices/${result.invoiceId}` : '/dashboard/invoices')
         router.refresh()
       } else {
         toast.error(result.message)

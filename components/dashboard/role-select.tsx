@@ -33,6 +33,7 @@ export function RoleSelect({ userId, currentRole, isSelf }: RoleSelectProps) {
 
   return (
     <select
+      data-guide="team-role-select"
       value={currentRole}
       onChange={handleChange}
       disabled={pending || (isSelf && currentRole === 'super_admin')}

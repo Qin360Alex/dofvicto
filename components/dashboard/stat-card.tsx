@@ -76,6 +76,7 @@ export function StatCard({ label, value, hint, icon: Icon, trend, emphasis, href
 export function StatGrid({ children, cols = 4, className }: { children: React.ReactNode; cols?: 2 | 3 | 4; className?: string }) {
   return (
     <div
+      data-guide="page-stats"
       className={cn(
         'grid grid-cols-2 gap-3 sm:gap-4',
         cols === 3 && 'lg:grid-cols-3',

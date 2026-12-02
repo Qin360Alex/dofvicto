@@ -7,6 +7,7 @@ import {
   integer,
   numeric,
   primaryKey,
+  jsonb,
 } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
@@ -20,6 +21,8 @@ export const user = pgTable('user', {
   image: text('image'),
   // RBAC: super_admin | inventory | procurement | sales | delivery | customer
   role: text('role').notNull().default('customer'),
+  /** Set when an admin issues a temporary password; cleared after the user picks their own. */
+  mustChangePassword: boolean('mustChangePassword').notNull().default(false),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
@@ -102,6 +105,8 @@ export const products = pgTable('products', {
     .notNull()
     .default('0'),
   imageUrl: text('imageUrl'),
+  /** KRA eTIMS tax type (A-E). Null = use the business default from Settings. */
+  taxCode: text('taxCode'),
   isActive: boolean('isActive').notNull().default(true),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
@@ -154,6 +159,8 @@ export const customers = pgTable('customers', {
   location: text('location'),
   // retail | wholesale | hotel | restaurant | supermarket | export
   segment: text('segment').notNull().default('retail'),
+  /** Buyer's KRA PIN, printed on invoices and keyed into eTIMS. */
+  kraPin: text('kraPin'),
   notes: text('notes'),
   leadId: integer('leadId'),
   userId: text('userId').references(() => user.id, { onDelete: 'set null' }),
@@ -236,13 +243,26 @@ export const invoices = pgTable('invoices', {
   customerId: integer('customerId').notNull(),
   isConsolidated: boolean('isConsolidated').notNull().default(false),
   lpoReference: text('lpoReference'),
+  /** Buyer's goods-received note number (supermarkets issue one on delivery). */
+  grnReference: text('grnReference'),
   // draft | sent | paid | overdue | cancelled
   status: text('status').notNull().default('draft'),
+  /** Net of VAT. Equals total when no VAT applies. */
   subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
+  taxTotal: numeric('taxTotal', { precision: 12, scale: 2 }).notNull().default('0'),
   total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
   amountPaid: numeric('amountPaid', { precision: 12, scale: 2 }).notNull().default('0'),
   dueDate: timestamp('dueDate'),
   notes: text('notes'),
+  // KRA eTIMS workflow: pending | downloaded | signed | sent
+  etimsStatus: text('etimsStatus').notNull().default('pending'),
+  etimsInvoiceNumber: text('etimsInvoiceNumber'),
+  etimsCuSerial: text('etimsCuSerial'),
+  etimsDownloadedAt: timestamp('etimsDownloadedAt'),
+  etimsSignedAt: timestamp('etimsSignedAt'),
+  sentToCustomerAt: timestamp('sentToCustomerAt'),
+  sentToCustomerTo: text('sentToCustomerTo'),
+  lastReminderAt: timestamp('lastReminderAt'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
@@ -250,11 +270,86 @@ export const invoices = pgTable('invoices', {
 export const invoiceItems = pgTable('invoice_items', {
   id: serial('id').primaryKey(),
   invoiceId: integer('invoiceId').notNull(),
+  productId: integer('productId'),
   description: text('description').notNull(),
   quantity: numeric('quantity', { precision: 12, scale: 2 }).notNull(),
   unit: text('unit').notNull().default('kg'),
   unitPrice: numeric('unitPrice', { precision: 10, scale: 2 }).notNull(),
   lineTotal: numeric('lineTotal', { precision: 12, scale: 2 }).notNull(),
+  /** eTIMS tax type frozen at invoice time (A-E); rate in percent. */
+  taxCode: text('taxCode'),
+  taxRate: numeric('taxRate', { precision: 5, scale: 2 }).notNull().default('0'),
+  taxAmount: numeric('taxAmount', { precision: 12, scale: 2 }).notNull().default('0'),
+})
+
+/** Files attached to an invoice: KRA-signed eTIMS copy, LPO, signed delivery note, GRN... */
+export const invoiceDocuments = pgTable('invoice_documents', {
+  id: serial('id').primaryKey(),
+  invoiceId: integer('invoiceId').notNull(),
+  // etims_invoice | lpo | delivery_note | grn | proof_of_delivery | statement | other
+  kind: text('kind').notNull(),
+  fileName: text('fileName').notNull(),
+  mimeType: text('mimeType').notNull(),
+  sizeBytes: integer('sizeBytes').notNull().default(0),
+  // cloudinary (authenticated, served via /api/documents/[id]) | url (e.g. delivery POD photo)
+  storage: text('storage').notNull().default('cloudinary'),
+  publicId: text('publicId'),
+  resourceType: text('resourceType'),
+  url: text('url'),
+  /** Document number, e.g. LPO or GRN number. */
+  reference: text('reference'),
+  uploadedBy: text('uploadedBy').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+/** Per-customer invoice delivery setup: who receives invoices and which documents they require. */
+export const customerBillingProfiles = pgTable('customer_billing_profiles', {
+  customerId: integer('customerId').primaryKey(),
+  contactName: text('contactName'),
+  toEmails: text('toEmails'),
+  ccEmails: text('ccEmails'),
+  /** Comma list of document kinds that must be attached before sending. */
+  requiredDocs: text('requiredDocs').notNull().default('etims_invoice'),
+  /** Attach DOFVICTO's own invoice PDF as well. */
+  attachSystemPdf: boolean('attachSystemPdf').notNull().default(false),
+  subjectTemplate: text('subjectTemplate'),
+  bodyTemplate: text('bodyTemplate'),
+  autoSend: boolean('autoSend').notNull().default(false),
+  paymentTermsDays: integer('paymentTermsDays').notNull().default(0),
+  overdueReminders: boolean('overdueReminders').notNull().default(false),
+  notes: text('notes'),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+/** Every email the system sends, for audit, troubleshooting and resend. */
+export const emailLog = pgTable('email_log', {
+  id: serial('id').primaryKey(),
+  kind: text('kind').notNull(),
+  toAddr: text('toAddr').notNull(),
+  ccAddr: text('ccAddr'),
+  subject: text('subject').notNull(),
+  // sent | failed
+  status: text('status').notNull(),
+  provider: text('provider'),
+  error: text('error'),
+  attempts: integer('attempts').notNull().default(1),
+  relatedType: text('relatedType'),
+  relatedId: integer('relatedId'),
+  html: text('html'),
+  textBody: text('textBody'),
+  replyTo: text('replyTo'),
+  /** Attachment recipe so a resend can rebuild the files. */
+  attachments: jsonb('attachments'),
+  sentBy: text('sentBy'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+/** Business-wide settings (company tax details, invoice footer, email options). */
+export const appSettings = pgTable('app_settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
 
 // --- Procurement -----------------------------------------------------------
